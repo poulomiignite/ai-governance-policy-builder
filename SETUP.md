@@ -7,6 +7,7 @@
 | `public/index.html` | The builder, with a fix so "Download Word" works outside claude.ai |
 | `netlify/edge-functions/login.js` | Shows the Ignite login page and checks the username and password on the server before the builder opens |
 | `netlify.toml` | Tells Netlify to publish the `public` folder |
+| `package.json` | Adds Netlify Blobs, which stores each login's saved work |
 | `make-site.py` | Rebuilds `public/index.html` from the latest builder whenever the builder changes |
 
 The logins are **not** stored in any file. You set them in Netlify, so nobody can read them from the code.
@@ -41,6 +42,13 @@ Netlify's drag-and-drop upload (Netlify Drop) publishes only the page and skips 
 
 Run `python3 make-site.py path/to/ai-policy-builder-v2.html`, then upload the new `public/index.html` to GitHub. Netlify publishes it automatically. If the script says "Download code not found", the builder's download code has changed and the script needs a small update.
 
+## Saved work
+
+- **Automatic saving to the account:** every login's answers, custom sections and text changes save to the site's own storage (Netlify Blobs, store `builder-progress`, free on Netlify's plan) about a second after each change. Signing in on another computer, or after clearing the browser, brings the work back. Each login can only read and write its own saved work.
+- **Save to file / Open file (in the Menu):** downloads one small `.aipolicy` file with everything in it. Clients can keep it on their own computer, server or SharePoint, and open it again later or pass it to a colleague.
+- **Deleting a client's saved work:** in Netlify, open the site, then Blobs (under Project/Site configuration or the Storage tab), store `builder-progress`, and delete the entry `user/<username>`. Removing a login does not delete its saved work on its own.
+- Both computers can be open at once: the last change saved wins.
+
 ## Privacy note for clients
 
-The builder runs entirely in the visitor's browser. Their answers are never sent to you or to Netlify. They're kept only in that browser so the visitor can pick up where they left off. The page loads one font from Google Fonts.
+The builder runs in the visitor's browser. Their answers and text changes are saved to their own login on the site's storage (Netlify, on Ignite's account), so they can carry on from any computer. Only that login can open them in the builder; Ignite's Netlify administrators can technically see the stored data. A copy is also kept in the browser. "Save to file" makes a file the client keeps themselves. The page loads one font from Google Fonts.
