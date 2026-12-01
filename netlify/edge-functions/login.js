@@ -134,7 +134,7 @@ export default async (request, context) => {
     headers.set("Cache-Control", "no-store");
     return new Response(html, { status: res.status, headers });
   }
-  return page({ status: 401, note: url.searchParams.has("signedout") ? "You're signed out." : "" });
+  return page({ status: 401, note: url.searchParams.has("signedout") ? "You're signed out. Your answers are saved in this browser, so you can carry on when you sign in again." : "" });
 };
 
 export const config = { path: "/*" };

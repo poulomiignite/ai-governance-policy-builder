@@ -348,12 +348,16 @@ const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['
 
 /* ---------------- state ---------------- */
 let S={},step=0,view='q';
-const KEY='aipb2';
+// On the hosted site each signed-in user gets their own saved answers, so people sharing a browser don't see each other's work.
+const BU=window.__BUILDER_USER__&&window.__BUILDER_USER__.user?String(window.__BUILDER_USER__.user):'';
+const KEY=BU?'aipb2:u:'+BU:'aipb2';
+try{if(BU&&!localStorage.getItem(KEY)&&localStorage.getItem('aipb2')){localStorage.setItem(KEY,localStorage.getItem('aipb2'));localStorage.removeItem('aipb2')}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.a){S=j.a;step=Math.min(j.s|0,STEPS.length-1)}}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.data&&hot.data.a){S=hot.data.a;step=hot.data.s|0}
 for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({a:S,s:step}))}catch(e){}}
+addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist()});
 try{hot&&hot.snapshot&&hot.snapshot(()=>({a:S,s:step}))}catch(e){}
 const clean=v=>String(v).replace(/[⟦⟧⟪⟫*]/g,'').trim();
 function val(id){const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto){const a=f.auto(S);if(a) return a}return typeof v==='string'?clean(v):v}
@@ -769,7 +773,7 @@ function setView(v){view=v;document.body.dataset.view=v;$('tQ').setAttribute('ar
 $('tQ').onclick=()=>setView('q');$('tP').onclick=()=>setView('p');
 $('fLoad').onchange=e=>{const fl=e.target.files[0];if(!fl) return;fl.text().then(t=>{try{const j=JSON.parse(t);if(j.app!=='ai-policy-builder-v2'||typeof j.answers!=='object') throw 0;S=Object.assign({},DEF,j.answers);render();toast('Answers loaded')}catch(x){toast('That file is not a saved answers file.')}});e.target.value=''};
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
-{const U=window.__BUILDER_USER__;if(U&&(U.name||U.user)){const n=String(U.name||U.user),c=String(U.company||'');$('whoName').textContent=n;$('whoCo').textContent=c;$('whoAv').textContent=n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();const pf=$('whoPf');pf.setAttribute('aria-label','Signed in as '+n+(c?', '+c:''));pf.setAttribute('aria-describedby','whoTip');pf.addEventListener('click',e=>{e.stopPropagation();pf.classList.toggle('open')});document.addEventListener('click',()=>pf.classList.remove('open'));$('who').hidden=false}}
+{const U=window.__BUILDER_USER__;if(U&&(U.name||U.user)){const n=String(U.name||U.user),c=String(U.company||'');$('whoName').textContent=n;$('whoCo').textContent=c;$('whoAv').textContent=n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();const pf=$('whoPf');pf.setAttribute('aria-label','Signed in as '+n+(c?', '+c:''));pf.setAttribute('aria-describedby','whoTip');pf.addEventListener('click',e=>{e.stopPropagation();pf.classList.toggle('open')});document.addEventListener('click',()=>pf.classList.remove('open'));document.querySelector('#who .out').addEventListener('click',()=>persist());$('who').hidden=false}}
 const setHH=()=>document.documentElement.style.setProperty('--hh',($('top').offsetHeight||70)+'px');
 new ResizeObserver(setHH).observe($('top'));
 
