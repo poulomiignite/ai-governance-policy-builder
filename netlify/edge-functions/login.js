@@ -49,27 +49,28 @@ function page({ error = "", user = "", status = 200, note = "" } = {}) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;color:#fff;
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#fff;
 font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
 background:radial-gradient(ellipse at 85% -10%,rgba(81,0,194,.55),transparent 55%),radial-gradient(ellipse at 10% 110%,rgba(218,63,246,.16),transparent 50%),linear-gradient(135deg,#0A0A0A 0%,#1A1A2E 55%,#16102E 100%);background-attachment:fixed}
-main{width:100%;max-width:400px}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:36px}
-.brand h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
-.brand .sep{width:1px;align-self:stretch;min-height:26px;background:rgba(255,255,255,.3)}
-.brand img{height:28px;width:auto;display:block}
+header{padding:56px 16px 40px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+header img{height:44px;width:auto;display:block;margin:0 auto 18px}
+header h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+main{flex:1;display:flex;justify-content:center;padding:48px 16px 40px}
+.form{width:100%;max-width:400px}
 h2{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em}
 p.sub{margin:0 0 28px;color:#A7A7B8;font-size:15px;line-height:1.5}
 label{display:block;font-size:14px;font-weight:500;margin:0 0 8px;color:#E4E4EC}
-input{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:13px 14px;margin:0 0 18px;outline:none;transition:border-color .15s,background .15s}
+input{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:13px 14px;margin:0 0 18px;outline:none;transition:border-color .15s,box-shadow .15s}
 input:focus{border-color:#DA3FF6;background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(218,63,246,.22)}
 button{width:100%;font:inherit;font-size:16px;font-weight:600;color:#fff;background:#5100C2;border:0;border-radius:10px;padding:14px;margin-top:6px;cursor:pointer;transition:background .15s}
 button:hover{background:#6411E0}button:focus-visible{outline:3px solid #DA3FF6;outline-offset:2px}
 .err{background:rgba(255,92,92,.12);border:1px solid rgba(255,92,92,.45);color:#FFC9C9;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
 .note{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#E4E4EC;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
 .foot{margin-top:28px;color:#8A8A9C;font-size:13px;line-height:1.5}
-@media (max-width:420px){.brand h1{font-size:19px}h2{font-size:24px}}
-</style></head><body><main>
-<div class="brand"><h1>AI Governance Policy Builder</h1><span class="sep" aria-hidden="true"></span><img src="${LOGO}" alt="Ignite" width="69" height="28"></div>
+@media (max-width:640px){header{padding:36px 16px 28px}header img{height:36px;margin-bottom:14px}header h1{font-size:28px}main{padding:32px 16px}h2{font-size:24px}}
+</style></head><body>
+<header><img src="${LOGO}" alt="Ignite" width="108" height="44"><h1>AI Governance Policy Builder</h1></header>
+<main><div class="form">
 <h2>Sign in</h2><p class="sub">Enter the username and password you received from Ignite.</p>
 ${note ? `<div class="note" role="status">${esc(note)}</div>` : ""}${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
 <form method="post" action="/login" autocomplete="on">
@@ -77,7 +78,8 @@ ${note ? `<div class="note" role="status">${esc(note)}</div>` : ""}${error ? `<d
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required${user ? " autofocus" : ""}>
 <button type="submit">Sign in</button></form>
 <p class="foot">No login yet, or forgot your password? Contact Ignite to get access.</p>
-</main></body></html>`;
+</div></main>
+</body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", ...noStore } });
 }
 
