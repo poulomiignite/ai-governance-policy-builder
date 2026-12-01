@@ -10,5 +10,12 @@ new = ("if(!DL){try{const b=data instanceof Blob?data:new Blob([data]);const u=U
 if old not in html:
     sys.exit("Download code not found: the builder changed, update make-site.py")
 out = pathlib.Path(__file__).parent / "public" / "index.html"
-out.write_text(html.replace(old, new, 1), encoding="utf-8")
+html = html.replace(old, new, 1)
+# The builder file is a page body without a document skeleton (claude.ai adds one when it publishes).
+# Add it here, so browsers use standards mode, UTF-8 and the phone layout.
+if not html.lstrip().lower().startswith("<!doctype"):
+    html = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+            '<meta name="robots" content="noindex,nofollow">\n' + html + '\n</html>\n')
+out.write_text(html, encoding="utf-8")
 print("Wrote", out)

@@ -21,19 +21,20 @@ Netlify's drag-and-drop upload (Netlify Drop) publishes only the page and skips 
 2. **In Netlify:** Add new site → Import an existing project → GitHub → pick the repository. Leave the build command empty, set the publish directory to `public` (it's already set in `netlify.toml`), and click Deploy.
 3. **Set the logins:** Site configuration → Environment variables → Add a variable.
    - Key: `BUILDER_LOGINS`
-   - Value: one or more logins separated by commas, each written as `username:password`, for example:
-     `innoser:Choose-A-Long-Password, acme:Another-Long-Password`
-   - Don't use commas in a username or password, or a colon in a username.
+   - Value: one or more logins separated by commas, each written as `username:password:Full name:Company`, for example:
+     `harcourt:Choose-A-Long-Password:Eleanor Whitfield:Harcourt & Lane LLP, acme:Another-Long-Password:Sam Lee:Acme Ltd`
+   - The name and company show at the top right of the builder, next to the Log out button. They are optional: `username:password` still works, and the header then shows the username.
+   - Don't use commas anywhere, or a colon in a username, name or company.
 4. **Redeploy:** Deploys → Trigger deploy → Deploy site. Do this every time you change the logins.
 5. **Test it:** open the site address in a private browser window. The login page appears. A wrong password is refused, and the right one opens the builder. Then click through to step 12 and download the Word file.
 6. **Optional:** under Domain management you can use your own address, for example `policy.weignitegrowth.com`.
 
 ## Day to day
 
-- **Add a client:** add `client:password` to `BUILDER_LOGINS`, then redeploy.
+- **Add a client:** add `client:password:Name:Company` to `BUILDER_LOGINS`, then redeploy.
 - **Remove a client:** delete their entry, then redeploy. Their access stops at once.
 - **If no logins are set:** nobody gets in. This is deliberate, so the site is never open by accident.
-- **Staying signed in:** a client stays signed in for 7 days on that browser. To sign out, go to `/logout` (for example `https://your-site.netlify.app/logout`).
+- **Staying signed in:** a client stays signed in for 7 days on that browser. To sign out, click **Log out** at the top right of the builder (or go to `/logout`).
 - **Removing or changing a login** also signs that person out on their next visit.
 
 ## When the builder changes

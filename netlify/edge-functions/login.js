@@ -3,10 +3,13 @@
 // then keeps the visitor signed in with a signed cookie.
 //
 // Logins live in the Netlify environment variable BUILDER_LOGINS, written as
-//   client1:password1,client2:password2
+//   username:password:Full Name:Company,username2:password2:Full Name:Company
+// The name and company are optional and show in the builder header as "who is signed in".
+// The older form username:password still works (the header then shows the username).
+// Don't use commas inside any part. A password may contain ":" only when name and company are given.
 // Never put logins in this file. If the variable is empty, nobody gets in.
 // Removing someone (or changing their password) signs them out on their next visit.
-// Signing out: visit /logout
+// Signing out: the Log out button in the header, or visit /logout
 
 const COOKIE = "apb_session";
 const DAYS = 7;
@@ -15,7 +18,15 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALIAAABICAYAAABSg68X
 const enc = new TextEncoder();
 const getLogins = () =>
   (Netlify.env.get("BUILDER_LOGINS") || "").split(",").map((s) => s.trim()).filter((s) => s.includes(":"))
-    .map((s) => { const i = s.indexOf(":"); return { user: s.slice(0, i).trim(), pass: s.slice(i + 1).trim() }; });
+    .map((s) => {
+      const p = s.split(":");
+      if (p.length >= 4) {
+        // username:password:Name:Company (the password may itself contain ":")
+        return { user: p[0].trim(), pass: p.slice(1, -2).join(":").trim(), name: p[p.length - 2].trim(), company: p[p.length - 1].trim() };
+      }
+      const i = s.indexOf(":");
+      return { user: s.slice(0, i).trim(), pass: s.slice(i + 1).trim(), name: "", company: "" };
+    });
 
 async function key(logins) {
   const secret = Netlify.env.get("SESSION_SECRET") || "apb:" + logins.map((l) => l.user + ":" + l.pass).join(",");
@@ -103,13 +114,27 @@ export default async (request, context) => {
     return new Response(null, { status: 303, headers: { Location: "/", "Set-Cookie": `${COOKIE}=${value}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`, ...noStore } });
   }
 
-  if (await sessionUser(request, logins)) {
+  const signedIn = await sessionUser(request, logins);
+  if (signedIn) {
     if (url.pathname === "/login") return new Response(null, { status: 303, headers: { Location: "/" } });
     const res = await context.next();
-    res.headers.set("Cache-Control", "no-store");
-    return res;
+    if (!(res.headers.get("content-type") || "").includes("text/html")) {
+      res.headers.set("Cache-Control", "no-store");
+      return res;
+    }
+    // Tell the builder page who is signed in, so the header can show their name, company and Log out.
+    const l = logins.find((x) => x.user === signedIn) || {};
+    const who = JSON.stringify({ user: signedIn, name: l.name || "", company: l.company || "" }).replace(/</g, "\\u003c");
+    const tag = `<script>window.__BUILDER_USER__=${who};</script>`;
+    const page = await res.text();
+    const at = page.indexOf("<script");
+    const html = at >= 0 ? page.slice(0, at) + tag + page.slice(at) : page + tag;
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    headers.set("Cache-Control", "no-store");
+    return new Response(html, { status: res.status, headers });
   }
-  return page({ status: 401, note: url.searchParams.has("signedout") ? "You're signed out." : "" });
+  return page({ status: 401, note: url.searchParams.has("signedout") ? "You're signed out. Your answers are saved in this browser, so you can carry on when you sign in again." : "" });
 };
 
 export const config = { path: "/*" };
