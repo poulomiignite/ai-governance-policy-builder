@@ -87,6 +87,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper h2{font-size:19px;margin:30px 0 8px;letter-spacing:-.01em}
 .paper h3{font-size:16px;margin:20px 0 6px}
 .paper p{margin:8px 0}
+.paper [data-fine]{font-size:12px;font-style:italic;line-height:1.5;color:light-dark(#555,#aaa)}
+.paper h2[data-fine]{font-size:12px;font-weight:600;margin:40px 0 4px;padding-top:12px;border-top:1px solid light-dark(#ddd,#444);letter-spacing:0}
+.paper h2[data-fine].cur{border-left:none;padding-left:0;margin-left:0}
+.paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
+.paper [data-fine] table{font-size:11px}
 .paper ul,.paper ol{padding-left:22px;margin:8px 0}
 .paper li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}
@@ -429,7 +434,7 @@ const STEPS=[
   {id:'lcouncil',type:'one',label:'Is works council consultation or consent required?',show:s=>s.record==='yes'&&s.council!=='no',opts:[['consent','Consent required'],['consult','Consultation only'],['none','Not required']]},
   {id:'lrecord',type:'one',label:'Do any countries or states need stricter consent for recordings?',help:'All-party consent in some US states.',show:s=>s.record==='yes',opts:[['yes','Yes'],['no','No']]},
   {id:'lrecordtext',type:'text',label:'Which ones, and what is required?',ph:'California: every participant agrees',show:s=>s.record==='yes'&&s.lrecord==='yes'},
-  {id:'lregs',type:'rows',label:'Legal requirements to add to the policy',help:'One per regulation. Each one becomes a row in Appendix A.',cols:[['reg','Regulation','Swiss Federal Act on Data Protection'],['where','Countries where it applies','Switzerland'],['what','How we align','Personal data is stored in Switzerland or the EU']]},
+  {id:'lregs',type:'rows',label:'Legal requirements to add to the policy',help:'One per regulation. Each one becomes a row in the Legal regulations appendix.',cols:[['reg','Regulation','Swiss Federal Act on Data Protection'],['where','Countries where it applies','Switzerland'],['what','How we align','Personal data is stored in Switzerland or the EU']]},
  ]},
  {key:'extra',name:'Add more',title:'Anything else to add?',lead:'Add your own sections to the policy, such as a topic that is specific to your company. Name each section, choose where it goes and write what it says. The sections after it are renumbered.',fields:[
   {id:'xadd',type:'one',label:'Do you want to add a section of your own?',opts:[['yes','Yes'],['no','No']]},
@@ -701,11 +706,10 @@ function build(){
  P('For questions about this policy, due diligence requests or data processing agreements: '+need('email','contact email')+'. Data protection: '+need('dpoemail','data protection email')+'.');
  P(co+', '+need('address','company address')+'. '+need('website','website'));
  cs=0;
- cs=SI('legal');B.push({t:'h2',x:'Appendix A: Legal regulations',s:cs});
+ cs=SI('legal');B.push({t:'h2',x:'Appendix: Legal regulations',s:cs});
  P('Our AI use aligns with these laws and regulations:');
  const hasEU=!ctry.length||ctry.some(c=>!['UK','US','IN','SG','AU','XX'].includes(c));
  UL((hasEU?['General Data Protection Regulation (EU) 2016/679: lawful processing, data minimisation, processors (Article 28), impact assessments (Article 35), breach notification (Article 33).','EU Artificial Intelligence Act, Regulation (EU) 2024/1689: AI literacy (Article 4), prohibited practices (Article 5), transparency (Article 50).']:[]).concat(ctry.map(c=>CTRY[c].label+((c==='EU'||c==='XX')&&val('countriesother')?' ('+val('countriesother')+')':'')+': '+CTRY[c].law+'.')));
-  if(val('lawyer')) P('This policy was reviewed by '+val('lawyer')+(S.ldate?' on '+fmtDate(S.ldate):'')+'.');
   {const li=[lc==='consent'&&'**Works council.** We ask our works council for consent before we introduce or change an AI meeting tool.',lc==='consult'&&'**Works council.** We consult our works council before we introduce or change an AI meeting tool.',S.record==='yes'&&S.lrecord==='yes'&&'**Stricter recording consent.** In '+need('lrecordtext','where stricter recording consent applies')+', we get the agreement of every participant before we record.'].concat(lx).filter(Boolean);if(li.length)UL(li)}
   if(lrg.length){P('We also align with these legal requirements:');T([['No.','Regulation','Where it applies','How we align']].concat(lrg.map((r,i)=>[String(i+1),clean(r.reg||'')||'⟦regulation⟧',clean(r.where||'')||'All countries where we work',clean(r.what||'')||'⟦what the policy should include⟧'])))}
  cs=0;
@@ -755,7 +759,7 @@ function build(){
   if(!bl.length){const lb='text for '+(nm||'your added section');OPEN.push({id:'xsecs',label:lb});bl.push({t:'p',x:'⟦'+lb+'⟧',s:XK})}
   XS.push({i,at:r.at||'',x:nm||'⟦name of your added section⟧',h:{t:'h2',s:XK},bl})});
  const pre=[],secs=[],app=[];{let cur=null,inApp=false;
-  B.forEach(b=>{if(b.t==='h2'&&/^Appendix/.test(b.x)) inApp=true;if(inApp){app.push(b);return}if(b.t==='h2'){cur={x:b.x.replace(/^\d+\.\s*/,''),h:b,bl:[]};secs.push(cur);return}(cur?cur.bl:pre).push(b)})}
+  B.forEach(b=>{if(b.t==='h2'&&/^Appendix/.test(b.x)) inApp=true;if(inApp){b.f=1;app.push(b);return}if(b.t==='h2'){cur={x:b.x.replace(/^\d+\.\s*/,''),h:b,bl:[]};secs.push(cur);return}(cur?cur.bl:pre).push(b)})}
  const base=secs.map(q=>q.x),out=XS.filter(c=>c.at==='^');
  secs.forEach(q=>{out.push(q);XS.filter(c=>c.at==='after:'+q.x).forEach(c=>out.push(c))});
  XS.filter(c=>c.at!=='^'&&!base.includes(c.at.slice(6))).forEach(c=>out.push(c));
@@ -821,7 +825,7 @@ function renderPaper(R){
  const cell=(tag,x,k,ed)=>E?'<'+tag+'><div'+ea(k,ed)+'>'+inl(x)+'</div></'+tag+'>':'<'+tag+'>'+inl(x)+'</'+tag+'>';
  const li=(b,i,j)=>E?'<li'+ea(b.ks[j],b.es[j])+'>'+inl(i)+'</li>':'<li>'+inl(i)+'</li>';
  const h=R.B.map(b=>{
-  const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"';
+  const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"'+(b.f?' data-fine="1"':'');
   if(b.t==='h1') return '<h1'+d+(E?ea(b.k,b.e):'')+'>'+inl(b.x)+'</h1>';
   if(b.t==='h2') return E?'<h2'+d+c+'>'+(b.n?'<span class="hn">'+esc(b.n)+'</span>':'')+'<span'+ea(b.k,b.e)+'>'+inl(b.x.slice(b.n.length))+'</span></h2>':'<h2'+d+c+'>'+inl(b.x)+'</h2>';
   if(b.t==='h3') return '<h3'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</h3>';
@@ -881,7 +885,7 @@ function renderQ(R){
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
-  x+='<div class="big"><button class="dl" id="dlBig">Download Word policy (.docx)</button><span class="note">The Word file has a cover page, contents, page numbers and the legal and industry appendices.</span></div>';
+  x+='<div class="big"><button class="dl" id="dlBig">Download Word policy (.docx)</button><span class="note">The Word file has a cover page, contents, page numbers, and the legal regulations as fine print at the end.</span></div>';
   x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
@@ -1147,9 +1151,9 @@ const LOGO_DOCX='iVBORw0KGgoAAAANSUhEUgAAATAAAACACAYAAACMRjUyAABE40lEQVR42u2deZx
 function toDocx(kind){
  const chk=kind==='chk',dtitle=chk?'AI Governance Policy Checklist':'AI Governance Policy',r=build(),co=clean(S.company||'')||'[Company name]';
  const para=(st,rx,ppr)=>'<w:p><w:pPr>'+(st?'<w:pStyle w:val="'+st+'"/>':'')+(ppr||'')+'</w:pPr>'+rx+'</w:p>';
- const tbl=(rows,hdr)=>{const n=rows[0].length,w=Math.floor(9500/n);
+ const tbl=(rows,hdr,fr)=>{const n=rows[0].length,w=Math.floor(9500/n);
   return '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(s=>'<w:'+s+' w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>').join('')+'</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+rows[0].map(()=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>'+
-  rows.map((row,ri)=>'<w:tr>'+(ri===0&&hdr?'<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>':'<w:trPr><w:cantSplit/></w:trPr>')+row.map((z,ci)=>{const head=(hdr&&ri===0)||(!hdr&&ci===0);return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+''+'</w:tcPr>'+para('TableText',runs(z,head?'<w:b/>':''))+'</w:tc>'}).join('')+'</w:tr>').join('')+'</w:tbl>'+para('','')};
+  rows.map((row,ri)=>'<w:tr>'+(ri===0&&hdr?'<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>':'<w:trPr><w:cantSplit/></w:trPr>')+row.map((z,ci)=>{const head=(hdr&&ri===0)||(!hdr&&ci===0);return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+''+'</w:tcPr>'+para('TableText',runs(z,(head?'<w:b/>':'')+(fr||'')))+'</w:tc>'}).join('')+'</w:tr>').join('')+'</w:tbl>'+para('','')};
  let body='';
  if(chk){
   const L=ckList(r.gov).map(([g,it])=>[g,it.filter(i=>!i.x)]).filter(g=>g[1].length);
@@ -1165,9 +1169,16 @@ function toDocx(kind){
  body+=para('Small',runs('This document is guidance, not legal advice; have it reviewed before use.'));
  body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
  body+=para('Heading1',runs('Contents'));
- r.B.filter(b=>b.t==='h2').forEach(b=>{body+=para('TOCLine',runs(b.x))});
+ r.B.filter(b=>b.t==='h2'&&!b.f).forEach(b=>{body+=para('TOCLine',runs(b.x))});
  body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+ const FI='<w:i/><w:sz w:val="16"/><w:color w:val="595959"/>';
  r.B.forEach(b=>{
+  if(b.f){
+   if(b.t==='h2') body+=para('FineHead',runs(b.x));
+   else if(b.t==='p') body+=para('Fine',runs(b.x,FI));
+   else if(b.items) b.items.forEach(i=>{body+=para('Fine',runs('•  '+i,FI),'<w:ind w:left="340" w:hanging="227"/>')});
+   else if(b.t==='tbl') body+=tbl(b.rows,true,FI);
+   return}
   if(b.t==='h2') body+=para('Heading1',runs(b.x));
   else if(b.t==='h3') body+=para('Heading2',runs(b.x));
   else if(b.t==='p') body+=para('',runs(b.x));
@@ -1193,6 +1204,8 @@ function toDocx(kind){
   st('ListPara','List Paragraph','<w:spacing w:after="60"/>','')+
   st('TableText','Table Text','<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>','<w:sz w:val="20"/>')+
   st('TOCLine','Contents Line','<w:spacing w:after="60"/>','')+
+  st('FineHead','Fine Print Heading','<w:keepNext/><w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="BFBFBF"/></w:pBdr><w:spacing w:before="480" w:after="60"/>','<w:b/><w:i/><w:sz w:val="16"/><w:color w:val="595959"/>','<w:next w:val="Fine"/>')+
+  st('Fine','Fine Print','<w:keepNext/><w:spacing w:after="40"/>','<w:i/><w:sz w:val="16"/><w:color w:val="595959"/>')+
   st('Small','Small','<w:spacing w:after="0"/>','<w:sz w:val="17"/>'+(chk?'<w:color w:val="64748B"/>':''))+'</w:styles>';
  const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+(chk?'<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>':'')+'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
  const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
