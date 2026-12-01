@@ -119,7 +119,8 @@ export default async (request, context) => {
     if (url.pathname === "/login") return new Response(null, { status: 303, headers: { Location: "/" } });
     const res = await context.next();
     if (!(res.headers.get("content-type") || "").includes("text/html")) {
-      res.headers.set("Cache-Control", "no-store");
+      // The spell-check dictionaries are large and never change, so the browser may keep them for a week.
+      res.headers.set("Cache-Control", url.pathname.startsWith("/spell/") ? "private, max-age=604800" : "no-store");
       return res;
     }
     // Tell the builder page who is signed in, so the header can show their name, company and Log out.
