@@ -788,8 +788,10 @@ function build(){
  B.length=0;B.push(...pre);out.forEach((q,k)=>{B.push(Object.assign({},q.h,{x:(k+1)+'. '+q.x}));B.push(...q.bl)});B.push(...app);
  B.forEach(b=>{if(b.t==='p') b.x=b.x.replace(/§§(.+?)§§/g,(m,t)=>snum[t]?'section '+snum[t]:'this policy')});
  /* open (yellow) blocks: anything holding a slot or a not-yet-confirmed default */
- const PD=s=>!isEx()&&typeof s==='string'&&(s.includes('⟬')||s.includes('⟦')),UN=s=>typeof s==='string'?s.replace(/⟬/g,''):s;
- B.forEach(b=>{if(b.x!=null){b.pd=PD(b.x);b.x=UN(b.x)}if(b.items){b.pds=b.items.map(PD);b.items=b.items.map(UN)}if(b.rows){b.pdr=b.rows.map(r=>r.some(PD));b.rows=b.rows.map(r=>r.map(UN))}});
+ const PD=s=>{if(isEx()||typeof s!=='string'||!s.includes('⟦')) return false;const m=(s.match(/⟦[^⟧]*⟧/g)||[]).join('').length;return m/s.replace(/[⟬*]/g,'').length>=0.28},UN=s=>typeof s==='string'?s.replace(/⟬/g,''):s;
+ B.forEach(b=>{if(b.x!=null){b.pd=PD(b.x);b.x=UN(b.x)}if(b.items){b.pds=b.items.map(PD);b.items=b.items.map(UN)}if(b.rows){b.pdr=b.rows.map(r=>b.t!=='meta'&&PD(r.join(' ')));b.rows=b.rows.map(r=>r.map(UN))}});
+ /* whole sections that stay yellow until filled: Industry regulations (until the industry step has content) and the Legal regulations appendix (until a legal reviewer is named) */
+ if(!isEx()){const IS=SI('indus'),wi=!hasA,wl=!val('lawyer');B.forEach(b=>{if(!((wi&&b.s===IS&&!b.f)||(wl&&b.f))) return;b.pd=true;if(b.items) b.pds=b.items.map(()=>true);if(b.rows) b.pdr=b.rows.map(()=>true)})}
  const seen={},op=OPEN.filter(o=>!seen[o.label]&&(seen[o.label]=1));
  const op2=applyEdits(B,op);
  const PH=s=>!isEx()&&typeof s==='string'&&s.includes('⟦');
@@ -1210,12 +1212,12 @@ function toDocx(kind){
  const FI='<w:i/><w:sz w:val="16"/><w:color w:val="595959"/>';
  r.B.forEach(b=>{
   if(b.f){
-   if(b.t==='h2') body+=para('FineHead',runs(b.x));
-   else if(b.t==='p') body+=para('Fine',runs(b.x,FI));
-   else if(b.items) b.items.forEach(i=>{body+=para('Fine',runs('•  '+i,FI),'<w:ind w:left="340" w:hanging="227"/>')});
-   else if(b.t==='tbl') body+=tbl(b.rows,true,FI);
+   if(b.t==='h2') body+=para('FineHead',runs(b.x),b.pd?PY:'');
+   else if(b.t==='p') body+=para('Fine',runs(b.x,FI),b.pd?PY:'');
+   else if(b.items) b.items.forEach((i,k)=>{body+=para('Fine',runs('•  '+i,FI),(b.pds&&b.pds[k]?PY:'')+'<w:ind w:left="340" w:hanging="227"/>')});
+   else if(b.t==='tbl') body+=tbl(b.rows,true,FI,b.pdr);
    return}
-  if(b.t==='h2') body+=para('Heading1',runs(b.x));
+  if(b.t==='h2') body+=para('Heading1',runs(b.x),b.pd?PY:'');
   else if(b.t==='h3') body+=para('Heading2',runs(b.x));
   else if(b.t==='p') body+=para('',runs(b.x),b.pd?PY:'');
   else if(b.t==='ul'||b.t==='check') b.items.forEach((i,k)=>{body+=para('ListPara',runs((b.t==='check'?'☐  ':'•  ')+i),(b.pds&&b.pds[k]?PY:'')+'<w:ind w:left="567" w:hanging="283"/>')});
