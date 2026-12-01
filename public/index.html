@@ -78,6 +78,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper th,.paper td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
 .paper th{background:var(--panel);font-weight:600}
 .paper tbody th{white-space:nowrap}
+.paper strong.ans,.ptools strong.ans{color:light-dark(#B5179E,#F07CF5);background:light-dark(#FCE7F9,#3A1838);padding:0 3px;border-radius:3px;font-weight:700}
 .paper mark{background:var(--yel);color:var(--yelink);padding:0 4px;border-radius:3px;font-weight:600;font-size:.92em}
 .paper h2.cur{border-left:4px solid var(--ink);padding-left:10px;margin-left:-14px}
 .paper .credit{margin-top:36px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
@@ -627,7 +628,7 @@ function renderPaper(R){
   return '';
  }).join('');
  $('paper').innerHTML=h+'<p class="credit">Built with the Ignite AI Governance Policy Framework. This template is guidance, not legal advice.</p>';
- $('pstat').innerHTML=(isEx()?'<span class="exhint">Example: <strong>bold text</strong> comes from the answers.</span> ':'')+(R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>');
+ $('pstat').innerHTML=(isEx()?'<span class="exhint">Example: <strong class="ans">fuchsia text</strong> comes from the answers.</span> ':'')+(R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>');
 }
 
 /* ---------------- render: questions ---------------- */
@@ -766,7 +767,7 @@ function runs(s,base){
  return String(s).split(/(\*\*.+?\*\*|⟦.+?⟧|⟪.+?⟫)/).filter(Boolean).map(p=>{
   let rp=base||'',t=p;
   if(p.startsWith('**')){t=p.slice(2,-2);rp+='<w:b/>'}
-  else if(p.startsWith('⟪')){t=p.slice(1,-1);rp+='<w:b/>'}
+  else if(p.startsWith('⟪')){t=p.slice(1,-1);rp+='<w:b/><w:color w:val="B5179E"/>'}
   else if(p.startsWith('⟦')){t='[TO COMPLETE: '+p.slice(1,-1)+']';rp+='<w:b/><w:color w:val="B00020"/>'}
   return '<w:r>'+(rp?'<w:rPr>'+rp+'</w:rPr>':'')+'<w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>'}).join('');
 }
