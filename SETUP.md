@@ -5,7 +5,7 @@
 | File | What it does |
 |---|---|
 | `public/index.html` | The builder, with a fix so "Download Word" works outside claude.ai |
-| `netlify/edge-functions/login.js` | Asks for a username and password before the page opens |
+| `netlify/edge-functions/login.js` | Shows the Ignite login page and checks the username and password on the server before the builder opens |
 | `netlify.toml` | Tells Netlify to publish the `public` folder |
 | `make-site.py` | Rebuilds `public/index.html` from the latest builder whenever the builder changes |
 
@@ -23,9 +23,9 @@ Netlify's drag-and-drop upload (Netlify Drop) publishes only the page and skips 
    - Key: `BUILDER_LOGINS`
    - Value: one or more logins separated by commas, each written as `username:password`, for example:
      `innoser:Choose-A-Long-Password, acme:Another-Long-Password`
-   - Don't use commas or colons inside a password.
+   - Don't use commas in a username or password, or a colon in a username.
 4. **Redeploy:** Deploys → Trigger deploy → Deploy site. Do this every time you change the logins.
-5. **Test it:** open the site address in a private browser window. The browser asks for a username and password. A wrong one is refused, and the right one opens the builder. Then click through to step 12 and download the Word file.
+5. **Test it:** open the site address in a private browser window. The login page appears. A wrong password is refused, and the right one opens the builder. Then click through to step 12 and download the Word file.
 6. **Optional:** under Domain management you can use your own address, for example `policy.weignitegrowth.com`.
 
 ## Day to day
@@ -33,7 +33,8 @@ Netlify's drag-and-drop upload (Netlify Drop) publishes only the page and skips 
 - **Add a client:** add `client:password` to `BUILDER_LOGINS`, then redeploy.
 - **Remove a client:** delete their entry, then redeploy. Their access stops at once.
 - **If no logins are set:** nobody gets in. This is deliberate, so the site is never open by accident.
-- **Signing out:** the browser remembers the login until it's closed. On a shared computer, clients should close the browser when they're done.
+- **Staying signed in:** a client stays signed in for 7 days on that browser. To sign out, go to `/logout` (for example `https://your-site.netlify.app/logout`).
+- **Removing or changing a login** also signs that person out on their next visit.
 
 ## When the builder changes
 
