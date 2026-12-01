@@ -39,6 +39,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .f>.h{display:block;color:var(--mute);font-size:13.5px;margin-bottom:8px;line-height:1.4}
 .f input[type=text],.f input[type=email],.f input[type=date],.f textarea{width:100%;border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:10px 12px;font-size:16px}
 .f textarea{min-height:72px;resize:vertical}
+.f select{width:100%;border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:10px 12px;font-size:16px}.f select:focus{outline:2px solid var(--ink);outline-offset:1px}.rw textarea{min-height:120px}.rw .h{margin:6px 0 0;display:block;font-size:13px;color:var(--mute)}.rw .link{margin-top:10px}
 .rw{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:0 0 10px;background:var(--bg)}.rw legend{font-weight:700;padding:0 4px}.rw .sl{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
 .f input:focus,.f textarea:focus{outline:2px solid var(--ink);outline-offset:1px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -296,6 +297,10 @@ const STEPS=[
   {id:'lrecordtext',type:'text',label:'Which ones, and what is required?',ph:'California: every participant agrees',show:s=>s.record==='yes'&&s.lrecord==='yes'},
   {id:'lregs',type:'rows',label:'Legal requirements to add to the policy',help:'One per regulation. Each one becomes a row in Appendix A.',cols:[['reg','Regulation','Swiss Federal Act on Data Protection'],['where','Countries where it applies','Switzerland'],['what','How we align','Personal data is stored in Switzerland or the EU']]},
  ]},
+ {key:'extra',name:'Add more',title:'Anything else to add?',lead:'Add your own sections to the policy, such as a topic that is specific to your company. Name each section, choose where it goes and write what it says. The sections after it are renumbered.',fields:[
+  {id:'xadd',type:'one',label:'Do you want to add a section of your own?',opts:[['yes','Yes'],['no','No']]},
+  {id:'xsecs',type:'secs',label:'Your sections',help:'Write in the same voice as the rest of the policy: what your company does, in line with the rules that apply. Start a line with a dash (-) to make a bullet point.',show:s=>s.xadd==='yes'}
+ ]},
  {key:'review',name:'Download',title:'Check and download',lead:'',fields:[]}
 ];
 const SI=k=>STEPS.findIndex(x=>x.key===k);
@@ -303,7 +308,7 @@ const FIELDS={};STEPS.forEach((st,i)=>st.fields.forEach(f=>{f.step=i;if(!FIELDS[
 const today=new Date().toISOString().slice(0,10);
 const DEF={restricted:['passwords','keys','bank','nationalid','clientban','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],itime:'immediately',version:'1.0',effdate:today,review:'once a year',training:'at onboarding and once a year'};
 const hasAny=()=>Object.keys(S).some(k=>k!=='_ex'&&!(k in DEF&&JSON.stringify(S[k])===JSON.stringify(DEF[k]))&&S[k]!==''&&S[k]!=null&&!(Array.isArray(S[k])&&!S[k].length));
-const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'GROUP',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','clientban','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],itime:'immediately',retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],clientlimits:'yes',record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',owner:'COO',approver:'GROUP',revs:['champs','arch'],aipm:'Priya Shah',ownername:'James Whitfield',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'All client work',what:'We keep client information confidential and a qualified accountant checks AI output before it is relied on.'},{rule:'ISQM (UK) 1',where:'Audit and assurance work',what:'Our system of quality management covers the AI tools we use.'},{rule:'Money Laundering Regulations 2017',where:'Client onboarding',what:'Qualified staff carry out customer due diligence. AI only supports them.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',lawyer:'Sarah Bennett, Bennett & Moore LLP',ldate:today,lrecord:'no',lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision about a person is made by AI alone, and people can ask for a human review.'},{reg:'EU AI Act',where:'Work for clients in the EU',what:'We align with its AI literacy and transparency duties.'}]};
+const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'GROUP',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','clientban','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],itime:'immediately',retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],clientlimits:'yes',record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',owner:'COO',approver:'GROUP',revs:['champs','arch'],aipm:'Priya Shah',ownername:'James Whitfield',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'All client work',what:'We keep client information confidential and a qualified accountant checks AI output before it is relied on.'},{rule:'ISQM (UK) 1',where:'Audit and assurance work',what:'Our system of quality management covers the AI tools we use.'},{rule:'Money Laundering Regulations 2017',where:'Client onboarding',what:'Qualified staff carry out customer due diligence. AI only supports them.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',lawyer:'Sarah Bennett, Bennett & Moore LLP',ldate:today,lrecord:'no',xadd:'yes',xsecs:[{name:'AI in tax and audit work',at:'after:How we use AI',body:'We use AI to prepare first drafts of tax computations, audit working papers and client letters.\n- A qualified accountant checks every figure against the source records before anything is filed or signed.\n- AI never files a tax return or signs an audit opinion.\n- We note in the working papers where AI helped prepare a document.'}],lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision about a person is made by AI alone, and people can ask for a human review.'},{reg:'EU AI Act',where:'Work for clients in the EU',what:'We align with its AI literacy and transparency duties.'}]};
 
 /* ---------------- state ---------------- */
 let S={},step=0,view='q';
@@ -314,7 +319,7 @@ if(hot&&hot.data&&hot.data.a){S=hot.data.a;step=hot.data.s|0}
 for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({a:S,s:step}))}catch(e){}}
 try{hot&&hot.snapshot&&hot.snapshot(()=>({a:S,s:step}))}catch(e){}
-const clean=v=>String(v).replace(/[⟦⟧*]/g,'').trim();
+const clean=v=>String(v).replace(/[⟦⟧⟪⟫*]/g,'').trim();
 function val(id){const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto){const a=f.auto(S);if(a) return a}return typeof v==='string'?clean(v):v}
 function list(a){a=(a||[]).map(clean).filter(Boolean);if(a.length<2) return a[0]||'';return a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 
@@ -486,7 +491,7 @@ function build(){
  UL([S.ilog==='yes'&&'**Incident log.** We record every report with its date, what happened, the tool, the data involved, the actions taken and when it was closed.',S.ireview&&'**Review.** We review all incidents '+S.ireview+' to spot patterns.']);
  cs=SI('people');
  H('AI providers and audits');
- P('Our AI providers are the companies behind the approved AI tools in section 3. Before we approve a provider, we check that it holds independent security certifications, such as ISO/IEC 27001 or SOC 2, and we sign a data processing agreement with it. These certifications belong to the provider, not to us. Our AI providers appear in our list of sub-processors.');
+ P('Our AI providers are the companies behind the approved AI tools in §§Approved AI tools§§. Before we approve a provider, we check that it holds independent security certifications, such as ISO/IEC 27001 or SOC 2, and we sign a data processing agreement with it. These certifications belong to the provider, not to us. Our AI providers appear in our list of sub-processors.');
  P('We answer client security questionnaires, share evidence of these controls on request and cooperate with audits under our agreements.');
 
  cs=SI('data');H('Working with our clients');
@@ -564,13 +569,50 @@ function build(){
  if(istd.includes('ISO/IEC 27001')||istd.includes('ISO/IEC 42001')) gI.push('Add your AI tools, the AI register and this policy to the scope of your '+list(istd.filter(x=>x.startsWith('ISO/IEC')))+' management system.');
  if(istd.includes('GxP (GLP, GCP or GMP)')) gI.push('Validate any AI tool used in GxP work, and keep the validation records.');
  const GOV=[['Before you publish',g1.filter(Boolean)],['Contracts and settings',g2]].concat(g3.length?[['Meetings and recordings',g3]]:[]).concat([['People',g4]]).concat(gL.length?[['From the legal review',gL]]:[]).concat(gI.length?[['From the industry review',gI]]:[]);
+ /* own sections: insert where chosen, then renumber */
+ const XS=[],XK=SI('extra');
+ if(S.xadd==='yes') (S.xsecs||[]).forEach((r,i)=>{if(!r) return;const nm=clean(r.name||''),bd=String(r.body||'').trim();if(!nm&&!bd) return;
+  const bl=[];let ul=null;
+  bd.split(/\n/).forEach(l=>{const m=l.match(/^\s*[-•*–]\s+(.*)$/);if(m){const t=clean(m[1]);if(t){if(!ul){ul={t:'ul',items:[],s:XK};bl.push(ul)}ul.items.push(t)}}else{ul=null;const t=clean(l);if(t) bl.push({t:'p',x:t,s:XK})}});
+  if(!nm) OPEN.push({id:'xsecs',label:'name of your added section'});
+  if(!bl.length){const lb='text for '+(nm||'your added section');OPEN.push({id:'xsecs',label:lb});bl.push({t:'p',x:'⟦'+lb+'⟧',s:XK})}
+  XS.push({i,at:r.at||'',x:nm||'⟦name of your added section⟧',h:{t:'h2',s:XK},bl})});
+ const pre=[],secs=[],app=[];{let cur=null,inApp=false;
+  B.forEach(b=>{if(b.t==='h2'&&/^Appendix/.test(b.x)) inApp=true;if(inApp){app.push(b);return}if(b.t==='h2'){cur={x:b.x.replace(/^\d+\.\s*/,''),h:b,bl:[]};secs.push(cur);return}(cur?cur.bl:pre).push(b)})}
+ const base=secs.map(q=>q.x),out=XS.filter(c=>c.at==='^');
+ secs.forEach(q=>{out.push(q);XS.filter(c=>c.at==='after:'+q.x).forEach(c=>out.push(c))});
+ XS.filter(c=>c.at!=='^'&&!base.includes(c.at.slice(6))).forEach(c=>out.push(c));
+ const snum={},xnum={};out.forEach((q,k)=>{if(q.i==null) snum[q.x]=k+1;else xnum[q.i]=k+1});
+ B.length=0;B.push(...pre);out.forEach((q,k)=>{B.push(Object.assign({},q.h,{x:(k+1)+'. '+q.x}));B.push(...q.bl)});B.push(...app);
+ B.forEach(b=>{if(b.t==='p') b.x=b.x.replace(/§§(.+?)§§/g,(m,t)=>snum[t]?'section '+snum[t]:'this policy')});
  const seen={},op=OPEN.filter(o=>!seen[o.label]&&(seen[o.label]=1));
- return {B,open:op,gov:GOV};
+ if(isEx()) markAnswers(B);
+ return {B,open:op,gov:GOV,secs:base.map(t=>[t,snum[t]]),xnum,last:out.length};
+}
+/* example mode: wrap text that comes from the answers in ⟪ ⟫ so it shows in bold */
+function answerTerms(){
+ const T=new Set(),skip=/^(yes|no|none|other|unsure|one|group)$/i;
+ const add=v=>{if(v==null) return;if(Array.isArray(v)) return v.forEach(add);if(typeof v==='object') return Object.values(v).forEach(add);v=clean(v);if(v.length>2&&!skip.test(v)) T.add(v)};
+ STEPS.forEach(st=>st.fields.forEach(f=>{const v=S[f.id];if(v==null||v==='') return;
+  if(f.type==='date') return add(fmtDate(v));
+  if(f.type==='secs') return S.xadd==='yes'&&[].concat(v).forEach(r=>{if(r&&typeof r==='object'){add(r.name);String(r.body||'').split(/\n/).forEach(l=>add(l.replace(/^\s*[-•*–]\s+/,'')))}});
+  if(f.type!=='one'&&f.type!=='many') return add(v);
+  const opts=typeof f.opts==='function'?f.opts(S):(f.opts||[]);
+  [].concat(v).forEach(k=>{const o=opts.find(x=>x[0]===k);if(o&&o[0]===o[1]) add(k);else if(o&&o[0].toLowerCase()===o[1].toLowerCase()) add(k)})}));
+ ['owner','approver','cowner','ito'].forEach(k=>{if(RL[S[k]]) add(RL[S[k]])});
+ (S.countries||[]).forEach(c=>{if(CTRY[c]&&c!=='EU'&&c!=='XX') add(CTRY[c].label)});
+ return [...T].sort((a,b)=>b.length-a.length);
+}
+function markAnswers(B){
+ const t=answerTerms();if(!t.length) return;
+ const re=new RegExp('(⟦.+?⟧)|(?<![\\w@.])('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w@]| Code\\b)','gi');
+ const m=x=>typeof x==='string'?x.replace(re,(a,ph,w)=>ph||'⟪'+w+'⟫'):x;
+ B.forEach(b=>{if(b.t==='h1') return;if(b.x) b.x=m(b.x);if(b.items) b.items=b.items.map(m);if(b.rows) b.rows=b.rows.map(r=>r.map(m))});
 }
 function fmtDate(d){const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
 
 /* ---------------- render: inline markup ---------------- */
-function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/⟦(.+?)⟧/g,'<mark>$1</mark>')}
+function inl(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/⟪(.+?)⟫/g,'<strong class="ans">$1</strong>').replace(/⟦(.+?)⟧/g,'<mark>$1</mark>')}
 function renderPaper(R){
  const h=R.B.map(b=>{
   const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"';
@@ -585,7 +627,7 @@ function renderPaper(R){
   return '';
  }).join('');
  $('paper').innerHTML=h+'<p class="credit">Built with the Ignite AI Governance Policy Framework. This template is guidance, not legal advice.</p>';
- $('pstat').innerHTML=R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>';
+ $('pstat').innerHTML=(isEx()?'<span class="exhint">Example: <strong>bold text</strong> comes from the answers.</span> ':'')+(R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>');
 }
 
 /* ---------------- render: questions ---------------- */
@@ -603,6 +645,17 @@ function fieldHtml(f){
   for(let i=0;i<n;i++){const r=arr[i]||{};x+='<fieldset class="rw"><legend>'+(i+1)+'.</legend>'+f.cols.map(([k,l,ph])=>'<label class="sl" for="in-'+f.id+i+k+'">'+esc(l)+'</label><input type="text" id="in-'+f.id+i+k+'" data-f="'+f.id+'" data-i="'+i+'" data-k="'+k+'" value="'+esc(r[k]||'')+'" placeholder="'+esc(ph)+'" autocomplete="off">').join('')+'</fieldset>'}
   x+='<button type="button" class="link" data-addrow="'+f.id+'">'+esc(f.add||'Add another requirement')+'</button>';
   {const a=f.act&&f.act(S);if(a) x+='<p class="act"><b>Action</b>'+esc(a)+'</p>';}
+ } else if(f.type==='secs'){
+  const arr=(S.xsecs&&S.xsecs.length)?S.xsecs:[{}];
+  arr.forEach((r,i)=>{r=r||{};
+   x+='<fieldset class="rw"><legend>Section '+(i+1)+'</legend>'
+   +'<label class="sl" for="in-xsecs'+i+'name">Section name</label><input type="text" id="in-xsecs'+i+'name" data-f="xsecs" data-i="'+i+'" data-k="name" value="'+esc(r.name||'')+'" placeholder="AI in client deliverables" autocomplete="off">'
+   +'<label class="sl" for="in-xsecs'+i+'at">Where should it go?</label><select class="xsel" id="in-xsecs'+i+'at" data-f="xsecs" data-i="'+i+'" data-k="at">'+secOpts(r.at||'')+'</select>'
+   +'<span class="h" data-secno="'+i+'">'+secNo(i)+'</span>'
+   +'<label class="sl" for="in-xsecs'+i+'body">What should it say?</label><textarea id="in-xsecs'+i+'body" data-f="xsecs" data-i="'+i+'" data-k="body" placeholder="We use AI to prepare first drafts of client reports.&#10;- A qualified person checks every report before it is sent.&#10;- AI never signs off work on its own.">'+esc(r.body||'')+'</textarea>'
+   +((arr.length>1||r.name||r.body||r.at)?'<button type="button" class="link" data-delsec="'+i+'">Remove this section</button>':'')
+   +'</fieldset>'});
+  x+='<button type="button" class="link" data-addsec="1">Add another section</button>';
  } else if(f.type==='area'){
   x+='<textarea id="in-'+f.id+'" data-f="'+f.id+'">'+esc(S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'')+'</textarea>';
  } else {
@@ -611,6 +664,9 @@ function fieldHtml(f){
  }
  return x+'</div>';
 }
+function secOpts(at){const L=(R&&R.secs)||[],last=L[L.length-1];
+ return [['','At the end'+(last?', after '+last[1]+'. '+last[0]:'')],['^','At the start, as section 1']].concat(L.map(([t,k])=>['after:'+t,'After '+k+'. '+t])).map(([v,l])=>'<option value="'+esc(v)+'"'+(v===at?' selected':'')+'>'+esc(l)+'</option>').join('')}
+function secNo(i){const k=R&&R.xnum&&R.xnum[i];return k?'This becomes section '+k+'. The sections after it move down one number.':'It appears in the policy once you give it a name or text.'}
 function renderQ(R){
  const st=STEPS[step];let x='<h1>'+esc(st.title)+'</h1>'+(st.lead?'<p class="lead">'+esc(st.lead)+'</p>':'');
  if(step===0) x+='<div class="intro"><p>Answer the steps above and your AI governance policy writes itself as you go. The Industry and Legal steps are for your industry expert and your lawyer. Most questions are one tap. Skip anything you are unsure of: it stays marked in yellow and appears on the checklist.</p>'+'</div>';
@@ -632,7 +688,7 @@ function renderQ(R){
 let R=null;
 function render(full){
  R=build();renderPaper(R);if(full!==false) renderQ(R);
- else{const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>!f.show||f.show(S));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
+ else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>!f.show||f.show(S));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
  {const t=$('togTop');if(!t.dataset.c){const blank=!hasAny();t.textContent=blank?'See example':'Start over';t.title=blank?'Fill the form with an example company':'Clear all answers and start again';t.classList.toggle('ex',blank)}}
  persist();
 }
@@ -650,6 +706,8 @@ $('qpanel').addEventListener('click',e=>{
   else{b.setAttribute('aria-pressed',String(f.type==='many'?S[f.id].includes(v):S[f.id]===v));if(f.type==='one') b.parentNode.querySelectorAll('button').forEach(o=>{if(o!==b) o.setAttribute('aria-pressed','false')});render(false)}
   return}
  if(b.dataset.addrow){const id=b.dataset.addrow,a=(S[id]||[]).slice();while(a.length<3)a.push({});a.push({});S[id]=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$('in-'+id+(a.length-1)+FIELDS[id].cols[0][0]);el&&el.focus();return}
+ if(b.dataset.addsec){const a=(S.xsecs&&S.xsecs.length?S.xsecs:[{}]).slice();a.push({});S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$('in-xsecs'+(a.length-1)+'name');el&&el.focus();return}
+ if(b.dataset.delsec!=null){const a=(S.xsecs||[]).slice();a.splice(+b.dataset.delsec,1);S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('Section removed.');return}
  if(b.id==='nx') return go(step+1);
  if(b.id==='bk') return go(step-1);
  if(b.dataset.go!=null) return go(+b.dataset.go,b.dataset.fid);
@@ -662,6 +720,7 @@ $('qpanel').addEventListener('click',e=>{
  if(b.id==='rs'){if(b.dataset.c){S=Object.assign({},DEF);step=0;render();toast('Answers cleared')}else{b.dataset.c='1';b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Start over'}},3000)}}
 });
 $('qpanel').addEventListener('input',e=>{const id=e.target.dataset.f;if(!id) return;if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
+$('qpanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f==='xsecs'){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$(e.target.id);el&&el.focus({preventScroll:true})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b) go(+b.dataset.step)});
 $('paper').addEventListener('click',e=>{const m=e.target.closest('mark');if(!m||!R) return;const o=R.open.find(x=>x.label===m.textContent);if(o&&FIELDS[o.id]){setView('q');go(FIELDS[o.id].step,o.id)}});
 const doReset=()=>{S=Object.assign({},DEF);step=0;render();window.scrollTo({top:0});toast('All answers cleared. The form is blank.')};
@@ -704,9 +763,10 @@ function zip(files){
 }
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function runs(s,base){
- return String(s).split(/(\*\*.+?\*\*|⟦.+?⟧)/).filter(Boolean).map(p=>{
+ return String(s).split(/(\*\*.+?\*\*|⟦.+?⟧|⟪.+?⟫)/).filter(Boolean).map(p=>{
   let rp=base||'',t=p;
   if(p.startsWith('**')){t=p.slice(2,-2);rp+='<w:b/>'}
+  else if(p.startsWith('⟪')){t=p.slice(1,-1);rp+='<w:b/>'}
   else if(p.startsWith('⟦')){t='[TO COMPLETE: '+p.slice(1,-1)+']';rp+='<w:b/><w:color w:val="B00020"/>'}
   return '<w:r>'+(rp?'<w:rPr>'+rp+'</w:rPr>':'')+'<w:t xml:space="preserve">'+xe(t)+'</w:t></w:r>'}).join('');
 }
