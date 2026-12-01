@@ -48,39 +48,37 @@ function page({ error = "", user = "", status = 200, note = "" } = {}) {
 <meta name="robots" content="noindex,nofollow"><title>Sign in · AI Governance Policy Builder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F4F4F7,#121218);--card:light-dark(#FFFFFF,#1C1C26);--ink:light-dark(#111111,#EDEDF2);--mute:light-dark(#5C5C68,#A7A7B8);--line:light-dark(#D8D8E0,#34343F);--field:light-dark(#FFFFFF,#15151D)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
-font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
-header{color:#fff;background:radial-gradient(ellipse at 88% -40%,rgba(81,0,194,.55),transparent 55%),radial-gradient(ellipse at 10% 140%,rgba(218,63,246,.16),transparent 50%),linear-gradient(135deg,#0A0A0A 0%,#1A1A2E 55%,#16102E 100%);border-bottom:3px solid #5100C2}
-.hin{max-width:1200px;margin:0 auto;padding:40px 24px;display:flex;align-items:center;gap:24px}
-.hin img{height:44px;width:auto;display:block;flex:none}
-.hin .sep{width:1px;height:48px;background:rgba(255,255,255,.35);flex:none}
-.hin h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
-main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:64px 16px 48px}
-.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px 32px;box-shadow:0 10px 30px rgba(17,17,40,.08)}
-h2{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-.01em}
-p.sub{margin:0 0 26px;color:var(--mute);font-size:15px;line-height:1.5}
-label{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
-input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin:0 0 18px;outline:none;transition:border-color .15s,box-shadow .15s}
-input:focus{border-color:#9037E9;box-shadow:0 0 0 3px rgba(144,55,233,.22)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#fff;
+font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+background:radial-gradient(ellipse at 85% -10%,rgba(81,0,194,.55),transparent 55%),radial-gradient(ellipse at 10% 110%,rgba(218,63,246,.16),transparent 50%),linear-gradient(135deg,#0A0A0A 0%,#1A1A2E 55%,#16102E 100%);background-attachment:fixed}
+header{padding:56px 16px 40px;text-align:center;border-bottom:1px solid rgba(255,255,255,.12)}
+header img{height:44px;width:auto;display:block;margin:0 auto 18px}
+header h1{margin:0;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+main{flex:1;display:flex;justify-content:center;padding:48px 16px 40px}
+.form{width:100%;max-width:400px}
+h2{margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+p.sub{margin:0 0 28px;color:#A7A7B8;font-size:15px;line-height:1.5}
+label{display:block;font-size:14px;font-weight:500;margin:0 0 8px;color:#E4E4EC}
+input{width:100%;font:inherit;font-size:16px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:13px 14px;margin:0 0 18px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:#DA3FF6;background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(218,63,246,.22)}
 button{width:100%;font:inherit;font-size:16px;font-weight:600;color:#fff;background:#5100C2;border:0;border-radius:10px;padding:14px;margin-top:6px;cursor:pointer;transition:background .15s}
 button:hover{background:#6411E0}button:focus-visible{outline:3px solid #DA3FF6;outline-offset:2px}
-.err{background:light-dark(#FDECEC,rgba(255,92,92,.12));border:1px solid light-dark(#F2B8B8,rgba(255,92,92,.45));color:light-dark(#8A1C1C,#FFC9C9);border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
-.note{background:light-dark(#F1ECFB,rgba(255,255,255,.06));border:1px solid light-dark(#D9CCF5,rgba(255,255,255,.14));border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
-.foot{margin:22px 0 0;color:var(--mute);font-size:13px;line-height:1.5;text-align:center}
-@media (max-width:640px){.hin{flex-direction:column;align-items:flex-start;gap:14px;padding:28px 16px}.hin .sep{display:none}.hin img{height:36px}.hin h1{font-size:28px}main{padding:32px 16px}.card{padding:28px 20px}}
+.err{background:rgba(255,92,92,.12);border:1px solid rgba(255,92,92,.45);color:#FFC9C9;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
+.note{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#E4E4EC;border-radius:10px;padding:11px 14px;font-size:14px;margin:0 0 20px}
+.foot{margin-top:28px;color:#8A8A9C;font-size:13px;line-height:1.5}
+@media (max-width:640px){header{padding:36px 16px 28px}header img{height:36px;margin-bottom:14px}header h1{font-size:28px}main{padding:32px 16px}h2{font-size:24px}}
 </style></head><body>
-<header><div class="hin"><img src="${LOGO}" alt="Ignite" width="108" height="44"><span class="sep" aria-hidden="true"></span><h1>AI Governance Policy Builder</h1></div></header>
-<main><div class="card">
+<header><img src="${LOGO}" alt="Ignite" width="108" height="44"><h1>AI Governance Policy Builder</h1></header>
+<main><div class="form">
 <h2>Sign in</h2><p class="sub">Enter the username and password you received from Ignite.</p>
 ${note ? `<div class="note" role="status">${esc(note)}</div>` : ""}${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
 <form method="post" action="/login" autocomplete="on">
 <label for="u">Username</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(user)}"${user ? "" : " autofocus"}>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required${user ? " autofocus" : ""}>
 <button type="submit">Sign in</button></form>
+<p class="foot">No login yet, or forgot your password? Contact Ignite to get access.</p>
 </div></main>
-<p class="foot" style="margin:0 0 28px">No login yet, or forgot your password? Contact Ignite to get access.</p>
 </body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", ...noStore } });
 }
