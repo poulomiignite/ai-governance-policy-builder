@@ -565,7 +565,7 @@ function build(){
  if(!isEx()){
   const iT=!indSet?'⟦your industry⟧':S.industry==='other'?(val('industryother')?'the '+A(val('industryother'))+' sector':'⟦your industry⟧'):'the '+A(lc1(OPL('industry',S.industry)))+' sector';
   const cT=ctry.length?A(list(cNames(true))):'⟦countries you work in⟧';
-  P('We work in '+iT+', in '+cT+'.');
+  P('We work in '+iT+(multi&&ctry.length?'':', in '+cT)+'.'); // a group already names its countries in the scope sentence above
   const g=S.group?A(lc1(OPL('group',S.group))):sl('group','one company or a group of companies'),z=S.size?A(lc1(OPL('size',S.size)))+' people':sl('size','how many people work for us');
   if(g||z) P('This policy covers '+(g||'our company')+(z?', with '+z:'')+'.')}
 
