@@ -514,21 +514,25 @@ const unconf=id=>!isEx()&&(id in DEF)&&JSON.stringify(S[id])===JSON.stringify(DE
 function okField(id){if(!(id in DEF)) return;const a=(S._ok||[]).slice();if(!a.includes(id)){a.push(id);S._ok=a}}
 function okStep(i){(STEPS[i]?STEPS[i].fields:[]).forEach(f=>{if((!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!=='') okField(f.id)})}
 let FLASH=0;
+/* ⟮text⟯ = text written from an answer. Shown in fuchsia outside the example; ignored by text edits. */
+const A=t=>(isEx()||t==null||t===''||String(t).includes('⟦'))?t:'⟮'+String(t).replace(/[⟮⟯]/g,'')+'⟯';
+function OPL(id,v){const f=FIELDS[id];if(!f) return v;const o=(typeof f.opts==='function'?f.opts(S):(f.opts||[])).find(x=>x[0]===v);return o?o[1]:v}
+const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
 function val(id){const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto){const a=f.auto(S);if(a) return a}return typeof v==='string'?clean(v):v}
 function list(a){a=(a||[]).map(clean).filter(Boolean);if(a.length<2) return a[0]||'';return a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 
 /* ---------------- policy generator ---------------- */
 let OPEN=[];
-function need(id,label){const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)) return (unconf(id)?'⟬':'')+(Array.isArray(v)?list(v):v);OPEN.push({id,label});return '⟦'+label+'⟧'}
-function role(id,label){const v=S[id];if(v==='OTHER'){const t=clean(S[id+'other']||'');if(t) return 'the '+t;OPEN.push({id:id+'other',label});return '⟦'+label+'⟧'}if(!v){OPEN.push({id,label});return '⟦'+label+'⟧'}return v==='GROUP'?'the AI governance group':'the '+RL[v]}
-const cap=s=>s.charAt(0)==='⟬'?'⟬'+cap(s.slice(1)):s.charAt(0).toUpperCase()+s.slice(1);
+function need(id,label){const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)){const t=Array.isArray(v)?list(v):v;return unconf(id)?'⟬'+t:A(t)}OPEN.push({id,label});return '⟦'+label+'⟧'}
+function role(id,label){const v=S[id];if(v==='OTHER'){const t=clean(S[id+'other']||'');if(t) return 'the '+A(t);OPEN.push({id:id+'other',label});return '⟦'+label+'⟧'}if(!v){OPEN.push({id,label});return '⟦'+label+'⟧'}return v==='GROUP'?'the '+A('AI governance group'):'the '+A(RL[v])}
+const cap=s=>(s.charAt(0)==='⟬'||s.charAt(0)==='⟮')?s.charAt(0)+cap(s.slice(1)):s.charAt(0).toUpperCase()+s.slice(1);
 /* blank policy: a field nobody has answered yet shows as a yellow slot where its text will go */
 function sl(id,label){if(isEx()) return '';const f=FIELDS[id];if(!f||(f.show&&!f.show(S))) return '';const v=val(id);if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) return '';OPEN.push({id,label});return '⟦'+label+'⟧'}
 function build(){
  OPEN=[];const B=[];let n=0,cs=0;
  const RV={lead:'our AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague'};
  const rvs=(S.revs||[]).filter(k=>RV[k]).map(k=>RV[k]);
- const revT=()=>{if(rvs.length) return rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0];if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'who checks AI output'});return '⟦who checks AI output⟧'};
+ const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'who checks AI output'});return '⟦who checks AI output⟧'};
  const P=(x,s)=>B.push({t:'p',x,s:s??cs});
  const H=(x,s)=>{n++;B.push({t:'h2',x:n+'. '+x,s:s??cs})};
  const H3=x=>B.push({t:'h3',x,s:cs});
@@ -547,19 +551,23 @@ function build(){
  const spec=oth(S.spec,S.specother).flatMap(x=>x.split(/\s*[,;\n]\s*|\s+and\s+/)).filter(Boolean);
  const mtools=oth(S.mtools,S.mtoolsother);
  const big=S.size==='l'||S.size==='xl';
- const aup='our '+(val('aup')||'AI Acceptable Use Policy');
+ const aup='our '+(S.aupdone?A(val('aup')||'AI Acceptable Use Policy'):(val('aup')||'AI Acceptable Use Policy'));
  if(!indSet) OPEN.push({id:'industry',label:'your industry'});
  else if(S.industry==='other'&&!val('industryother')) OPEN.push({id:'industryother',label:'your industry'});
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
 
  cs=0;B.push({t:'h1',x:co+': AI Governance Policy',s:0});
- B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?'⟬':'')+fmtDate(S.effdate):need('effdate','effective date')],['Policy owner',cap(role('owner','policy owner').replace(/^the /,''))],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Applies to','All staff, contractors and interns'+(multi?' in every company and country of the group':'')]]});
+ B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?'⟬'+fmtDate(S.effdate):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',cap(role('owner','policy owner').replace(/^the /,''))],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Applies to','All staff, contractors and interns'+(multi?' in every company and country of the group':'')]]});
 
  cs=0;H('Purpose and scope');
  P('This policy explains to our clients, partners, vendors and auditors how '+co+' uses artificial intelligence (AI): which tools we allow, how we protect business and client data, and how people stay in charge of every decision.');
  P('It applies to all employees, contractors, interns and temporary staff'+(multi?' in all our companies and offices'+(ctry.length?' in '+list(cNames(true)):''):'')+', and to every AI tool used for company or client work, including AI features built into software we already use. Staff follow the detailed day-to-day rules in '+aup+', which puts this policy into practice.');
- if(!isEx()){const w=[!indSet&&'⟦your industry⟧',!ctry.length&&'⟦countries you work in⟧'].filter(Boolean);if(w.length) P('We work in '+w.join(', in ')+'.');
-  const g=sl('group','one company or a group of companies'),z=sl('size','how many people work for us');if(g||z) P('This policy covers '+(g||'our company')+(z?', with '+z:'')+'.')}
+ if(!isEx()){
+  const iT=!indSet?'⟦your industry⟧':S.industry==='other'?(val('industryother')?'the '+A(val('industryother'))+' sector':'⟦your industry⟧'):'the '+A(lc1(OPL('industry',S.industry)))+' sector';
+  const cT=ctry.length?A(list(cNames(true))):'⟦countries you work in⟧';
+  P('We work in '+iT+', in '+cT+'.');
+  const g=S.group?A(lc1(OPL('group',S.group))):sl('group','one company or a group of companies'),z=S.size?A(lc1(OPL('size',S.size)))+' people':sl('size','how many people work for us');
+  if(g||z) P('This policy covers '+(g||'our company')+(z?', with '+z:'')+'.')}
 
  H('Our AI principles');
  OL(['**Approved tools only.** Company and client work happens in AI tools we have approved, on company accounts.','**People decide.** AI assists; a qualified person checks the result and is responsible for it.','**Data is protected.** Confidential and sensitive data stays out of AI tools unless this policy allows it.','**We are open.** We tell clients when AI played a meaningful part in work they rely on, and we answer questions about it.','**Problems are reported.** Staff report mistakes, data exposure or misuse straight away, and we act on every report.']);
@@ -568,7 +576,7 @@ function build(){
  if(tools.length||builtin.length||spec.length){
   const rows=[['Tool','Used for','Plan']];
   const PLAN={team:'Company Team or Business plan',ent:'Company Enterprise plan',both:'Company Team, Business or Enterprise plan'};
-  tools.forEach(t=>rows.push([t,'Drafting, research, summaries and analysis',PLAN[S.accounts]||sl('accounts','which plan your AI tools are on')||'Company business plan']));
+  tools.forEach(t=>rows.push([t,'Drafting, research, summaries and analysis',(PLAN[S.accounts]?A(PLAN[S.accounts]):sl('accounts','which plan your AI tools are on')||'Company business plan')]));
   const SU={DeepL:'Translation',Grammarly:'Writing and editing','Perplexity':'Research with sources','GitHub Copilot':'Writing and reviewing code',Cursor:'Writing and reviewing code',Midjourney:'Images and visuals','Adobe Firefly':'Images and visuals',ElevenLabs:'Voice and audio',Gemini:'Research, drafting and analysis',Firecrawl:'Web research and data collection',Apify:'Web research and data collection',Clay:'Lead research and data enrichment'};
   spec.forEach(t=>rows.push([t,SU[t]||'Specialist tasks','Company account']));
   builtin.forEach(t=>rows.push([t+' (built-in AI features)','AI features inside '+t,'Company account']));
@@ -577,12 +585,14 @@ function build(){
  {const x=sl('builtin','work tools with AI built in');if(x) P('Work tools with AI built in: '+x+'.');const y=sl('spec','other AI tools in use across the company');if(y) P('Other AI tools in use: '+y+'.')}
  P('Staff use only these tools for company and client work. Personal, free or unapproved AI accounts are not allowed. New tools are added only after approval (see Approving new AI tools).');
  P('**No training on your data.** We only use plans whose terms say the provider does not use our or our clients’ inputs and outputs to train its models.');
- if(S.retention==='zero') P('**Data retention.** Our AI provider deletes prompts and answers right after it responds, under a zero data retention agreement.');
- else if(S.retention==='workspace') P('**Data retention.** Conversations with AI (prompts, uploaded files and answers) are stored in our company account, encrypted, for '+need('retdays','how long conversations are stored')+', then they are deleted. Only the user and authorised administrators can see them.');
+ if(S.retention==='zero') P('**Data retention.** '+A('Our AI provider deletes prompts and answers right after it responds, under a zero data retention agreement.'));
+ else if(S.retention==='workspace') P('**Data retention.** '+A('Conversations with AI (prompts, uploaded files and answers) are stored in our company account, encrypted')+', for '+need('retdays','how long conversations are stored')+', then they are deleted. Only the user and authorised administrators can see them.');
+ else if(S.retention==='unsure') P('**Data retention.** '+A('We are confirming how long our AI provider keeps conversations')+'.');
  else P('**Data retention.** '+need('retention','how long the AI provider keeps conversations')+'.');
  const LOCT={eu:'Our AI provider processes and stores our data in the European Union only.',euus:'Our AI provider processes and stores our data in the European Union and the United States. Transfers to the United States are covered by the EU-U.S. Data Privacy Framework or the EU Standard Contractual Clauses.',us:'Our AI provider processes and stores our data in the United States. Transfers are covered by the EU-U.S. Data Privacy Framework or the EU Standard Contractual Clauses.'};
- if(LOCT[S.location]) P('**Data location.** '+LOCT[S.location]);
- else if(S.location==='other') P('**Data location.** Our AI provider processes and stores our data in '+need('locationother','where AI data is stored')+'. Any transfer outside the European Economic Area is covered by an adequacy decision or the EU Standard Contractual Clauses.');
+ if(LOCT[S.location]) P('**Data location.** '+A(LOCT[S.location]));
+ else if(S.location==='other') P('**Data location.** '+A('Our AI provider processes and stores our data in')+' '+need('locationother','where AI data is stored')+'. Any transfer outside the European Economic Area is covered by an adequacy decision or the EU Standard Contractual Clauses.');
+ else if(S.location==='unsure') P('**Data location.** '+A('We are confirming where our AI provider processes and stores our data')+'.');
  else {OPEN.push({id:'location',label:'where the AI provider processes and stores data'});P('**Data location.** ⟦where the AI provider processes and stores data⟧.')}
 
  cs=SI('data');H('How we protect data');
@@ -593,25 +603,30 @@ function build(){
  const red=rs.filter(k=>RM[k]).map(k=>RM[k]);
  if(rs.includes('ind')&&IND[S.industry]&&S.industry!=='general'&&S.industry!=='other') red.push(IND[S.industry].never);
  if(rs.includes('other')&&S.restrictedother&&clean(S.restrictedother)) red.push(clean(S.restrictedother));
- if(sens.includes('health')&&!rs.includes('health')) red.push('health data');
- if(sens.includes('criminal')&&!rs.includes('criminal')) red.push('criminal records');
- if(sens.includes('children')&&!rs.includes('children')) red.push('data about children');
- const conf=['client information, prices and contracts','names and personal data of '+(list([sens.includes('customer')&&'customers',sens.includes('employee')&&'employees'].filter(Boolean))||'clients, partners and staff')];
- if(sens.includes('financial')) conf.push('financial data');
- if(sens.includes('secrets')) conf.push('client trade secrets');
- if(sens.includes('other')&&S.sensitiveother&&clean(S.sensitiveother)) conf.push(clean(S.sensitiveother));
+ if(sens.includes('health')&&!rs.includes('health')) red.push(A('health data'));
+ if(sens.includes('criminal')&&!rs.includes('criminal')) red.push(A('criminal records'));
+ if(sens.includes('children')&&!rs.includes('children')) red.push(A('data about children'));
+ const ce=list([sens.includes('customer')&&'customers',sens.includes('employee')&&'employees'].filter(Boolean));
+ const conf=['client information, prices and contracts','names and personal data of '+(ce?A(ce):'clients, partners and staff')];
+ if(sens.includes('financial')) conf.push(A('financial data'));
+ if(sens.includes('secrets')) conf.push(A('client trade secrets'));
+ if(sens.includes('other')&&S.sensitiveother&&clean(S.sensitiveother)) conf.push(A(clean(S.sensitiveother)));
+ {const SL={health:'health data',criminal:'criminal records',children:'data about children'};sens.filter(k=>SL[k]&&!rs.includes(k)).forEach(k=>conf.push(A(SL[k])+' (never put into AI, see Restricted)'))}
  if(!red.length) OPEN.push({id:'restricted',label:'data that never goes into AI'});
  T([['Category','What it covers','Rule'],
   ['Public','Website text, published papers, brochures, public regulations','Allowed in any approved AI tool.'],
   ['Internal','Meeting notes, process maps, plans, internal procedures','Approved company AI tools only.'],
   ['Confidential',(!isEx()&&!sens.length?'⟬':'')+cap(list(conf)),'Approved company AI tools only, unless a client agreement bans AI. Names and identifiers are removed where the task allows.'],
-  ['Restricted',red.length?(unconf('restricted')?'⟬':'')+cap(list(red)):'⟦data that never goes into AI⟧','Never entered into any AI tool, approved tools included.']]);
+  ['Restricted',red.length?(unconf('restricted')?'⟬'+cap(list(red)):A(cap(list(red)))):'⟦data that never goes into AI⟧','Never entered into any AI tool, approved tools included.']]);
  P((!isEx()&&!indSet?'⟬':'')+'Original records, such as '+ind.records+', stay in our core systems. AI may read copies where this policy allows it, but never changes the original.');
  P('We process personal data under the GDPR'+(ctry.includes('UK')?' and the UK GDPR':'')+': only for a clear purpose, only what we need, and only in tools covered by a data processing agreement.');
- {const x=sl('docstore','where company documents live'),y=sl('connect','whether AI connects to company documents');if(x) P('Our company documents are kept in '+x+'.');if(y) P('AI access to company documents: '+y+'.')}
+ if(!isEx()){const ds=S.docstore==='Other'?(val('docstoreother')?A(val('docstoreother')):'⟦where company documents live⟧'):S.docstore?A(S.docstore):sl('docstore','where company documents live');
+  if(S.docstore==='Other'&&!val('docstoreother')) OPEN.push({id:'docstoreother',label:'where company documents live'});
+  const CN={yes:'AI tools connect to them and only find what each user is allowed to see.',no:'AI tools do not connect to them.',plan:'Connecting AI tools to them is planned.'};
+  P('Our company documents are kept in '+ds+'. '+(CN[S.connect]?A(CN[S.connect]):'AI access to them: '+sl('connect','whether AI connects to company documents')+'.'))}
  if(!S.record) P(need('record','whether you record meetings')+'.');
- else if(S.record==='no') P('We do not record or transcribe meetings with AI.');
- else{P('When we record a meeting'+(mtools.length?' in '+list(mtools):'')+', internal or external, everyone is told first and agrees. AI then processes the transcript to produce notes, summaries and action points, and ignores anything not relevant to the meeting. Emotion, mood and per-person talk-time analytics stay switched off.');
+ else if(S.record==='no') P(A('We do not record or transcribe meetings with AI.'));
+ else{P(A('When we record a meeting')+(mtools.length?' in '+list(mtools):'')+', internal or external, everyone is told first and agrees. AI then processes the transcript to produce notes, summaries and action points, and ignores anything not relevant to the meeting. Emotion, mood and per-person talk-time analytics stay switched off.'+(!isEx()&&S.recdel?' Recordings are deleted '+A(S.recdel)+' after the transcript exists.':'')+(!isEx()&&S.council==='yes'?' '+A('We have a works council or staff committee.'):!isEx()&&S.council==='no'?' '+A('We do not have a works council or staff committee.'):'')+'');
   T([['Meeting type','Rule'],['Internal working sessions','May be recorded when everyone is informed and agrees.'],['Client and external calls','Only with explicit agreement at the start, and no automatic sharing.'],['HR, performance, health, interviews, works council or confidential legal matters','Never recorded.']]);}
 
  cs=0;H('How we use AI');
@@ -654,9 +669,9 @@ function build(){
   const cp=['GitHub','Claude Code'].concat(oth(S.cplat,S.cplatother).filter(x=>x!=='None')),cf=oth(S.cflows,S.cflowsother);
   const CD={pub:'public information',int:'internal documents',conf:'client confidential information',pers:'personal data of clients or staff',fin:'financial data'};
   const cd=(S.cdata||[]).map(k=>CD[k]).filter(Boolean);
-  P(yes?'We build our own AI automations, agents and integrations on top of approved AI tools.':'We create shared prompts, templates and custom assistants on top of approved AI tools.');
+  P(A(yes?'We build our own AI automations, agents and integrations on top of approved AI tools.':'We create shared prompts, templates and custom assistants on top of approved AI tools.'));
   const ow=S.cowner==='EACH'?'Each workflow has a named owner who is responsible for it.':'Owner: '+cap(role('cowner','workflow owner').replace(/^the /,''))+', who is responsible for every workflow.';
-  T([['Item','Our approach'],['Built with',cp.length?list(cp):need('cplat','tools custom AI is built with')],['What they cover',yes?'We build our systems in stages to cover all functions and departments: workflows across the business, and a company brain that structures our data and knowledge so every system works from the same source. Live today: '+(cf.length?list(cf):need('cflows','what the workflows cover'))+'.':(cf.length?cap(list(cf)):need('cflows','what the workflows cover'))],['Data they use',cd.length?cap(list(cd))+'. Restricted data never goes in.':need('cdata','which data custom AI touches')],['Ownership',ow]].concat(yes&&S.cauto?[['Human check',{no:'A person approves every output before it leaves the company.',low:'Only low-risk internal steps run automatically. A person approves anything that reaches a client or changes records.',yes:'Some systems act on their own. Each one has limits, a log and a way to stop it at once.'}[S.cauto]]]:[]).concat(yes?[['Testing','The builder builds each system, and at least one other person tests it with real data. Nothing goes live before it is tested, and every change is tested again.']]:[]).concat(S.cregister==='yes'?[['AI register','Every system is listed in our AI register with its purpose, tools, data, owner, risk level and last review.']]:[]));
+  T([['Item','Our approach'],['Built with',cp.length?list(cp):need('cplat','tools custom AI is built with')],['What they cover',yes?'We build our systems in stages to cover all functions and departments: workflows across the business, and a company brain that structures our data and knowledge so every system works from the same source. Live today: '+(cf.length?list(cf):need('cflows','what the workflows cover'))+'.':(cf.length?cap(list(cf)):need('cflows','what the workflows cover'))],['Data they use',cd.length?cap(list(cd))+'. Restricted data never goes in.':need('cdata','which data custom AI touches')],['Ownership',ow]].concat(yes&&S.cauto?[['Human check',{no:'A person approves every output before it leaves the company.',low:'Only low-risk internal steps run automatically. A person approves anything that reaches a client or changes records.',yes:'Some systems act on their own. Each one has limits, a log and a way to stop it at once.'}[S.cauto]].map((x,i)=>i?A(x):x)]:[]).concat(yes?[['Testing',(isEx()?'':S.ctest==='yes'?A('Confirmed for every live system.')+' ':S.ctest==='no'?A('Not yet confirmed for every live system.')+' ':'')+'The builder builds each system, and at least one other person tests it with real data. Nothing goes live before it is tested, and every change is tested again.']]:[]).concat(S.cregister==='yes'?[['AI register',A('Every system is listed in our AI register')+' with its purpose, tools, data, owner, risk level and last review.']]:!isEx()&&S.cregister?[['AI register',A(S.cregister==='no'?'We do not keep an AI register yet.':'We are checking whether we keep an AI register.')]]:[]));
   if(yes){
    P('When we build a new system, we follow these steps:');
    OL(['Record the system and its risk level in our AI register before work starts.','The builder builds the system, and at least one other person tests it with real data.','Keep instructions and code under version control, with a way to roll back.','Test for wrong answers and for hidden instructions in documents (prompt injection).','Nothing goes live before it is tested.','Give each system only the access it needs, with a log and a way to stop it at once.','Monitor it, review it '+need('review','review rhythm')+', and switch it off when it is no longer needed.']);
@@ -667,6 +682,7 @@ function build(){
   cs=SI('people');
  }
  if(!S.build){const x=sl('build','whether you build your own AI systems');if(x){cs=SI('custom');P(x+'.');cs=SI('people')}}
+ else if(S.build==='no'&&!isEx()){cs=SI('custom');P(A('We do not build our own AI systems.')+' We only use the approved tools listed in §§Approved AI tools§§.');cs=SI('people')}
  if(multi){
   H('Group companies');
   P('The same controls apply in every company and office. Each local company also follows its own national employment and data protection law. Where national law is stricter, national law applies.');
@@ -678,7 +694,7 @@ function build(){
  const td=tl('tdone','tdoneother'),tp=tl('tplan','tplanother');
  P('All staff receive AI training '+need('training','training rhythm')+'. This supports the AI literacy duty in Article 4 of the EU AI Act.');
  {const a=!td.length&&sl('tdone','training topics staff have completed'),b=!tp.length&&sl('tplan','training topics planned next'),c=sl('tpeople','how many people have completed AI training'),d=sl('trecord','whether you keep a record of AI trainings');
- UL([td.length?'**Completed so far:** '+list(td)+'.':a&&'**Completed so far:** '+a+'.',tp.length?'**Planned next:** '+list(tp)+'.':b&&'**Planned next:** '+b+'.',S.tpeople&&S.tpeople!=='0'?'**Reach:** '+S.tpeople+' people have completed AI training so far.':c&&'**Reach:** '+c+'.',S.trecord==='yes'?'**Records:** we keep a record of every AI training, with its date, topics and attendees.':d&&'**Records:** '+d+'.'])}
+ UL([td.length?'**Completed so far:** '+A(list(td))+'.':a&&'**Completed so far:** '+a+'.',tp.length?'**Planned next:** '+A(list(tp))+'.':b&&'**Planned next:** '+b+'.',S.tpeople?(S.tpeople==='0'?'**Reach:** '+A('no one has completed AI training yet')+'.':'**Reach:** '+A(S.tpeople)+' people have completed AI training so far.'):c&&'**Reach:** '+c+'.',S.trecord==='yes'?'**Records:** '+A('we keep a record of every AI training')+', with its date, topics and attendees.':S.trecord?'**Records:** '+A(S.trecord==='no'?'we do not keep a record of AI trainings yet':'we are checking whether we keep a record of AI trainings')+'.':d&&'**Records:** '+d+'.'])}
  cs=SI('people');
 
  cs=SI('inc');H('Incident reporting');
@@ -686,12 +702,12 @@ function build(){
  const it=(S.itypes||[]).filter(k=>ITL[k]&&(k!=='record'||S.record==='yes')&&(k!=='system'||S.build==='yes')).map(k=>ITL[k]).concat((S.itypes||[]).includes('other')&&S.itypesother&&clean(S.itypesother)?[clean(S.itypesother)]:[]);
  const IH={email:'a set email address',form:'an incident form',chat:'a Teams or Slack channel',ticket:'an IT helpdesk ticket',manager:'their manager'};
  const ih=(S.ihow||[]).map(k=>IH[k]).filter(Boolean);
- P('Staff report AI incidents '+need('itime','how fast staff must report')+' to '+role('ito','who receives incident reports')+(ih.length?', through '+list(ih):(x=>x?', through '+x:'')(sl('ihow','how staff report')))+'. Honest reports are never punished: we want to hear about problems early.');
- if(it.length){P('Staff report:');UL(it.map(x=>(unconf('itypes')?'⟬':'')+cap(x)+'.'))} else P('Staff report: '+need('itypes','what counts as an AI incident')+'.');
+ P('Staff report AI incidents '+need('itime','how fast staff must report')+' to '+role('ito','who receives incident reports')+(ih.length?', through '+A(list(ih)):(x=>x?', through '+x:'')(sl('ihow','how staff report')))+'. Honest reports are never punished: we want to hear about problems early.');
+ if(it.length){P('Staff report:');UL(it.map(x=>unconf('itypes')?'⟬'+cap(x)+'.':A(cap(x))+'.'))} else P('Staff report: '+need('itypes','what counts as an AI incident')+'.');
  P('Each report is handled in four steps:');
  OL(['**Contain.** We stop the tool, remove the data or pause the workflow.','**Assess.** '+cap(need('dpo','data protection contact'))+' checks whether personal or client data is involved.','**Inform.** We inform affected clients without undue delay, and report a personal data breach to the data protection authority within 72 hours where the GDPR requires it.','**Learn.** We fix the cause and update this policy, our training or the tool settings where needed.']);
  {const a=sl('ilog','whether you keep a log of AI incidents'),b=sl('ireview','how often incidents are reviewed');
- UL([S.ilog==='yes'?'**Incident log.** We record every report with its date, what happened, the tool, the data involved, the actions taken and when it was closed.':a&&'**Incident log.** '+a+'.',S.ireview?'**Review.** We review all incidents '+S.ireview+' to spot patterns.':b&&'**Review.** We review all incidents '+b+' to spot patterns.'])}
+ UL([S.ilog==='yes'?'**Incident log.** '+A('We record every report')+' with its date, what happened, the tool, the data involved, the actions taken and when it was closed.':S.ilog?'**Incident log.** '+A(S.ilog==='no'?'We do not keep a log of AI incident reports yet':'We are checking whether we keep a log of AI incident reports')+'.':a&&'**Incident log.** '+a+'.',S.ireview?'**Review.** We review all incidents '+A(S.ireview)+' to spot patterns.':b&&'**Review.** We review all incidents '+b+' to spot patterns.'])}
  cs=SI('people');
  H('AI providers and audits');
  P('Our AI providers are the companies behind the approved AI tools in §§Approved AI tools§§. Before we approve a provider, we check that it holds independent security certifications, such as ISO/IEC 27001 or SOC 2, and we sign a data processing agreement with it. These certifications belong to the provider, not to us. Our AI providers appear in our list of sub-processors.');
@@ -700,7 +716,8 @@ function build(){
  cs=SI('data');H('Working with our clients');
  P('Your information is handled under the data rules above, in approved business tools that do not train on your data, and a qualified person checks every piece of work before it reaches you.');
  P('AI is built into our company systems and daily work, so we do not offer opt-outs from AI as a whole. Instead, every client gets the same controls described in this policy.');
- if(S.clientlimits==='yes') P('Where a client agreement excludes specific data or tasks from AI, we record that in the engagement and treat that data as Restricted: it does not go into any AI tool.');
+if(S.clientlimits==='no') P(A('The same controls apply to every client: client agreements do not exclude specific data or tasks from AI.'));
+ if(S.clientlimits==='yes') P(A('Where a client agreement excludes specific data or tasks from AI, we record that in the engagement and treat that data as Restricted: it does not go into any AI tool.'));
  else if(!S.clientlimits) P(need('clientlimits','whether clients can exclude data from AI')+'.');
 
  const lines=k=>(S[k]||'').split(/\n+/).map(x=>clean(x)).filter(Boolean);
@@ -711,11 +728,11 @@ function build(){
  const istd=oth(S.istd,S.istdother);
  const hasA=!!(arows.length||irw.length||val('ireg')||istd.length);
  cs=SI('indus');H('Industry regulations');
- if(!hasA){const r=sl('ireg','regulator or supervisory body'),t=sl('istd','certifications and standards you hold');if(r) P('Our industry is supervised by '+r+'.');if(t) P('We hold these certifications and standards: '+t+'.');OPEN.push({id:'irows',label:'industry regulations from your compliance officer'});P('⟦industry regulations from your compliance officer⟧')}
+ if(!hasA){if(val('ireviewer')) P('Reviewed by '+A(val('ireviewer'))+'.');const r=sl('ireg','regulator or supervisory body'),t=sl('istd','certifications and standards you hold');if(r) P('Our industry is supervised by '+r+'.');if(t) P('We hold these certifications and standards: '+t+'.');OPEN.push({id:'irows',label:'industry regulations from your compliance officer'});P('⟦industry regulations from your compliance officer⟧')}
  else{
-  if(val('ireviewer')) P('Reviewed by '+val('ireviewer')+'.');
+  if(val('ireviewer')) P('Reviewed by '+A(val('ireviewer'))+'.');
   if(val('ireg')) P('Our industry is supervised by '+val('ireg')+'.');
-  if(istd.length) P('We hold these certifications and standards: '+list(istd)+'. Our AI use follows their requirements.');
+  if(istd.length) P('We hold these certifications and standards: '+A(list(istd))+'. Our AI use follows their requirements.');
   if(arows.length||irw.length){P('Our AI use also aligns with these industry regulations:');T([['Rule','How we align']].concat(arows,irw))}
   cs=SI('doc')}
  cs=SI('doc');H('Review');
@@ -729,9 +746,10 @@ function build(){
  cs=0;
  cs=SI('legal');B.push({t:'h2',x:'Appendix: Legal regulations',s:cs});
  P('Our AI use aligns with these laws and regulations:');
+ if(!isEx()&&(val('lawyer')||S.ldate)) P('This appendix was reviewed by '+(val('lawyer')?A(val('lawyer')):'⟦legal reviewer⟧')+(S.ldate?' on '+A(fmtDate(S.ldate)):'')+'.');
  const hasEU=!ctry.length||ctry.some(c=>!['UK','US','IN','SG','AU','XX'].includes(c));
  UL((hasEU?['General Data Protection Regulation (EU) 2016/679: lawful processing, data minimisation, processors (Article 28), impact assessments (Article 35), breach notification (Article 33).','EU Artificial Intelligence Act, Regulation (EU) 2024/1689: AI literacy (Article 4), prohibited practices (Article 5), transparency (Article 50).']:[]).concat(ctry.map(c=>CTRY[c].label+((c==='EU'||c==='XX')&&val('countriesother')?' ('+val('countriesother')+')':'')+': '+CTRY[c].law+'.')));
-  {const li=[lc==='consent'&&'**Works council.** We ask our works council for consent before we introduce or change an AI meeting tool.',lc==='consult'&&'**Works council.** We consult our works council before we introduce or change an AI meeting tool.',S.record==='yes'&&S.lrecord==='yes'&&'**Stricter recording consent.** In '+need('lrecordtext','where stricter recording consent applies')+', we get the agreement of every participant before we record.'].concat(lx).filter(Boolean);if(li.length)UL(li)}
+  {const li=[lc==='consent'&&'**Works council.** '+A('We ask our works council for consent')+' before we introduce or change an AI meeting tool.',lc==='consult'&&'**Works council.** '+A('We consult our works council')+' before we introduce or change an AI meeting tool.',!isEx()&&lc==='none'&&'**Works council.** '+A('No works council consultation or consent is required')+' for AI meeting tools.',S.record==='yes'&&S.lrecord==='yes'&&'**Stricter recording consent.** In '+need('lrecordtext','where stricter recording consent applies')+', '+A('we get the agreement of every participant')+' before we record.',!isEx()&&S.record==='yes'&&S.lrecord==='no'&&'**Recording consent.** '+A('No country or state we work in needs stricter consent')+' for recordings.'].concat(lx).filter(Boolean);if(li.length)UL(li)}
   if(lrg.length){P('We also align with these legal requirements:');T([['No.','Regulation','Where it applies','How we align']].concat(lrg.map((r,i)=>[String(i+1),clean(r.reg||'')||'⟦regulation⟧',clean(r.where||'')||'All countries where we work',clean(r.what||'')||'⟦what the policy should include⟧'])))}
  cs=0;
  if(S.record==='yes'&&S.council==='unsure') OPEN.push({id:'council',label:'whether you have a works council'});
@@ -788,12 +806,15 @@ function build(){
  B.length=0;B.push(...pre);out.forEach((q,k)=>{B.push(Object.assign({},q.h,{x:(k+1)+'. '+q.x}));B.push(...q.bl)});B.push(...app);
  B.forEach(b=>{if(b.t==='p') b.x=b.x.replace(/§§(.+?)§§/g,(m,t)=>snum[t]?'section '+snum[t]:'this policy')});
  /* open (yellow) blocks: anything holding a slot or a not-yet-confirmed default */
- const PD=s=>{if(isEx()||typeof s!=='string'||!s.includes('⟦')) return false;const m=(s.match(/⟦[^⟧]*⟧/g)||[]).join('').length;return m/s.replace(/[⟬*]/g,'').length>=0.28},UN=s=>typeof s==='string'?s.replace(/⟬/g,''):s;
+ const PD=s=>{if(isEx()||typeof s!=='string'||!s.includes('⟦')) return false;const m=(s.match(/⟦[^⟧]*⟧/g)||[]).join('').length;return m/s.replace(/[⟬⟮⟯*]/g,'').length>=0.28},UN=s=>typeof s==='string'?s.replace(/⟬/g,''):s;
  B.forEach(b=>{if(b.x!=null){b.pd=PD(b.x);b.x=UN(b.x)}if(b.items){b.pds=b.items.map(PD);b.items=b.items.map(UN)}if(b.rows){b.pdr=b.rows.map(r=>b.t!=='meta'&&PD(r.join(' ')));b.rows=b.rows.map(r=>r.map(UN))}});
  /* whole sections that stay yellow until filled: Industry regulations (until the industry step has content) and the Legal regulations appendix (until a legal reviewer is named) */
  if(!isEx()){const IS=SI('indus'),wi=!hasA,wl=!val('lawyer');B.forEach(b=>{if(!((wi&&b.s===IS&&!b.f)||(wl&&b.f))) return;b.pd=true;if(b.items) b.pds=b.items.map(()=>true);if(b.rows) b.pdr=b.rows.map(()=>true)})}
  const seen={},op=OPEN.filter(o=>!seen[o.label]&&(seen[o.label]=1));
+ const UM=s=>typeof s==='string'?s.replace(/[⟮⟯]/g,''):s,TM=s=>typeof s==='string'?s.replace(/⟮/g,'⟪').replace(/⟯/g,'⟫'):s;
+ B.forEach(b=>{if(b.x!=null){b.xm=b.x;b.x=UM(b.x)}if(b.items){b.im=b.items;b.items=b.items.map(UM)}if(b.rows){b.rm=b.rows;b.rows=b.rows.map(r=>r.map(UM))}});
  const op2=applyEdits(B,op);
+ B.forEach(b=>{if(b.xm!=null&&!b.e) b.x=TM(b.xm);if(b.im) b.items=b.items.map((x,j)=>b.es&&b.es[j]?x:TM(b.im[j]));if(b.rm) b.rows=b.rows.map((r,ri)=>r.map((c,ci)=>b.es&&b.es[ri]&&b.es[ri][ci]?c:TM(b.rm[ri][ci])));delete b.xm;delete b.im;delete b.rm});
  const PH=s=>!isEx()&&typeof s==='string'&&s.includes('⟦');
  B.forEach(b=>{if(b.e) b.pd=PH(b.x);if(b.es) b.es.forEach((e,j)=>{if(!e||(Array.isArray(e)&&!e.some(Boolean))) return;if(b.items) b.pds[j]=PH(b.items[j]);else if(b.rows) b.pdr[j]=b.rows[j].some(PH)})});
  markAnswers(B);
@@ -838,7 +859,7 @@ function answerTerms(){
 }
 function markAnswers(B){
  const t=answerTerms();if(!t.length) return;
- const re=new RegExp('(⟦.+?⟧)|(?<![\\w@.])('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w@]| Code\\b)','gi');
+ const re=new RegExp('(⟦.+?⟧|⟪.+?⟫)|(?<![\\w@.])('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w@]| Code\\b)','gi');
  const m=x=>typeof x==='string'?x.replace(re,(a,ph,w)=>ph||'⟪'+w+'⟫'):x;
  B.forEach(b=>{if(b.t==='h1') return;if(b.x) b.x=m(b.x);if(b.items) b.items=b.items.map(m);if(b.rows) b.rows=b.rows.map(r=>r.map(m))});
 }
