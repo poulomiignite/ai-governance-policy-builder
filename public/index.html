@@ -645,7 +645,7 @@ function build(){
  const spec=oth(S.spec,S.specother).flatMap(x=>x.split(/\s*[,;\n]\s*|\s+and\s+/)).filter(Boolean);
  const mtools=oth(S.mtools,S.mtoolsother);
  const big=S.size==='l'||S.size==='xl';
- const aup='our '+(S.aupdone?A(val('aup')||'AI Acceptable Use Policy'):(val('aup')||'AI Acceptable Use Policy'));
+ const aup='our '+(val('aup')||'AI Acceptable Use Policy');
  if(!indSet) OPEN.push({id:'industry',label:'your industry'});
  else if(S.industry==='other'&&!val('industryother')) OPEN.push({id:'industryother',label:'your industry'});
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
