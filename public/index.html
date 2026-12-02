@@ -1119,7 +1119,6 @@ function renderQ(R){
   if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
   x+=verHtml();
   x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlPlain">Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
-  x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
  const answered=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
