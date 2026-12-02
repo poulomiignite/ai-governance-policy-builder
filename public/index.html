@@ -72,6 +72,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .link{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-weight:600}
 .openlist{list-style:none;padding:0;margin:0 0 18px}
 .openlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.openlist .od{color:#8a8a8a;text-decoration:line-through;padding:0 4px}
 .openlist mark{background:var(--yel);color:var(--yelink);padding:0 4px;border-radius:3px}
 .big{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
 .big .dl{padding:14px 18px;font-size:16px;text-align:center}
@@ -616,14 +617,14 @@ function val(id){const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto)
 function list(a){a=(a||[]).map(clean).filter(Boolean);if(a.length<2) return a[0]||'';return a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 
 /* ---------------- policy generator ---------------- */
-let OPEN=[];
-function need(id,label){const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)){const t=Array.isArray(v)?list(v):v;return unconf(id)?(FWB?'⟦'+t+'⟧':'⟬'+t):A(t)}OPEN.push({id,label});return '⟦'+label+'⟧'}
+let OPEN=[],NEEDS=[];
+function need(id,label){NEEDS.push({id,label});const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)){const t=Array.isArray(v)?list(v):v;return unconf(id)?(FWB?'⟦'+t+'⟧':'⟬'+t):A(t)}OPEN.push({id,label});return '⟦'+label+'⟧'}
 function role(id,label){const v=S[id];if(v==='OTHER'){const t=clean(S[id+'other']||'');if(t) return 'the '+A(t);OPEN.push({id:id+'other',label});return '⟦'+label+'⟧'}if(!v){OPEN.push({id,label});return '⟦'+label+'⟧'}return v==='GROUP'?'the '+A('AI governance group'):'the '+A(RL[v])}
 const cap=s=>(s.charAt(0)==='⟬'||s.charAt(0)==='⟮')?s.charAt(0)+cap(s.slice(1)):s.charAt(0).toUpperCase()+s.slice(1);
 /* blank policy: a field nobody has answered yet shows as a yellow slot where its text will go */
 function sl(id,label){if(isEx()) return '';const f=FIELDS[id];if(!f||(f.show&&!f.show(S))) return '';const v=val(id);if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) return '';OPEN.push({id,label});return '⟦'+label+'⟧'}
 function build(){
- OPEN=[];const B=[];let n=0,cs=0;
+ OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'our AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague'};
  const rvs=(S.revs||[]).filter(k=>RV[k]).map(k=>RV[k]);
  const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'who checks AI output'});return '⟦who checks AI output⟧'};
@@ -929,7 +930,9 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  const PH=s=>!isEx()&&typeof s==='string'&&s.includes('⟦');
  B.forEach(b=>{if(b.e) b.pd=PH(b.x);if(b.es) b.es.forEach((e,j)=>{if(!e||(Array.isArray(e)&&!e.some(Boolean))) return;if(b.items) b.pds[j]=PH(b.items[j]);else if(b.rows) b.pdr[j]=b.rows[j].some(PH)})});
  markAnswers(B);
- return {B,open:op2,gov:GOV,secs:base.filter(t=>!HID.has(t)).map(t=>[t,snum[t]]),all:out.map(q=>q.i==null?[q.x,snum[q.x]||0]:[q.x,xnum[q.i]||0,1]).concat(appN?[[appN,0]]:[]),hidden:HID,xnum,last:out.length-RMV.filter(b=>b.t==='h2').length};
+ const ol=new Set(op2.map(o=>o.label)),ns={};const needs=NEEDS.filter(o=>!ns[o.label]&&(ns[o.label]=1)&&FIELDS[o.id]).map(o=>({id:o.id,label:o.label,done:!ol.has(o.label)}));
+ op2.forEach(o=>{if(!ns[o.label]){ns[o.label]=1;needs.push({id:o.id,label:o.label,done:false})}});
+ return {B,open:op2,needs,gov:GOV,secs:base.filter(t=>!HID.has(t)).map(t=>[t,snum[t]]),all:out.map(q=>q.i==null?[q.x,snum[q.x]||0]:[q.x,xnum[q.i]||0,1]).concat(appN?[[appN,0]]:[]),hidden:HID,xnum,last:out.length-RMV.filter(b=>b.t==='h2').length};
 }
 
 /* ---------------- text edits: wording changed by hand in the preview ---------------- */
@@ -1131,7 +1134,7 @@ function renderQ(R){
  if(step===0) x+='<div class="intro"><p>Answer the steps above and your AI governance policy writes itself as you go. The Industry and Legal steps are for your industry expert and your lawyer. Most questions are one tap. Skip anything you are unsure of: it stays marked in yellow and appears on the checklist.</p>'+'</div>';
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
-  if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
+  if(R.needs.length) x+='<ul class="openlist">'+R.needs.map(o=>'<li'+(o.done?' class="done"':'')+'>'+(o.done?'<span class="od">'+esc(o.label)+'</span>':'<mark>'+esc(o.label)+'</mark>')+'<button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">'+(o.done?'Change':'Answer')+'</button></li>').join('')+'</ul>';
   x+=verHtml();
   x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlPlain">Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
   x+=ckHtml(R);
