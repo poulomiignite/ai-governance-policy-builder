@@ -1,0 +1,8 @@
+{
+  "name": "ai-governance-policy-builder",
+  "private": true,
+  "description": "Hosted AI Governance Policy Builder with login and saved work",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
