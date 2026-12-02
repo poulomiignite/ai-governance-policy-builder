@@ -341,20 +341,20 @@ const IND={
 };
 /* ---------------- countries ---------------- */
 const CTRY={
- NL:{label:'Netherlands',law:'Dutch Works Councils Act (WOR), Article 27(1)(l): works council consent for systems that can monitor staff',rec:'In the Netherlands, we tell everyone before a recording starts and record only with their agreement, in line with the GDPR.',recwc:'In the Netherlands, we ask our works council for consent before we introduce a tool that can monitor staff, such as a meeting recorder, in line with the Dutch Works Councils Act.'},
- BE:{label:'Belgium',law:'Belgian collective agreements CAO 39 (new technology) and CAO 81 (electronic communications); Criminal Code Article 314bis',rec:'In Belgium, we record communications only with the consent of the participants.',recwc:'In Belgium, we inform our works council before we introduce new technology, and we record communications only with the consent of the participants.'},
- DE:{label:'Germany',law:'German Criminal Code, Section 201 (recording spoken words); Works Constitution Act, Section 87(1) no. 6 (co-determination)',rec:'In Germany, we record spoken words only with the consent of everyone present, in line with the German Criminal Code.',recwc:'In Germany, we record spoken words only with the consent of everyone present, in line with the German Criminal Code. Our works council agrees before we introduce tools that can monitor staff, in line with the Works Constitution Act.'},
- FR:{label:'France',law:'French Labour Code, Articles L1222-4 and L2312-38: informing staff and consulting the CSE on monitoring tools',rec:'In France, we inform staff before we introduce tools that can monitor staff.',recwc:'In France, we inform staff and consult our Social and Economic Committee (CSE) before we introduce tools that can monitor staff.'},
- UK:{label:'United Kingdom',law:'UK GDPR and Data Protection Act 2018; ICO guidance on monitoring workers',rec:'In the United Kingdom, we tell people clearly before any recording or monitoring starts, in line with the UK GDPR.'},
- IE:{label:'Ireland',law:'Data Protection Act 2018 (Ireland)',rec:'In Ireland, we tell people before recording starts, in line with the GDPR and the Data Protection Act 2018.'},
- ES:{label:'Spain',law:'Organic Law 3/2018 (LOPDGDD), Articles 87 to 91: digital rights at work',rec:'In Spain, we inform staff and their representatives before we use tools that can monitor work.'},
- IT:{label:'Italy',law:'Workers’ Statute, Article 4: remote monitoring of workers',rec:'In Italy, we use tools that can monitor staff remotely only with a union agreement or authorisation from the labour inspectorate, in line with the Workers\u2019 Statute.'},
- EU:{label:'Other EU country',law:'National employment and data protection law of each other EU country',rec:'In other EU countries, we check national rules on recording and staff consultation before we start, and follow them.'},
- US:{label:'United States',law:'State privacy laws, such as the California Consumer Privacy Act (CCPA/CPRA), and state call-recording laws, some of which require every participant\u2019s consent',rec:'In the United States, we ask every participant for consent before a call is recorded, in line with state laws that require all-party consent.'},
- IN:{label:'India',law:'Digital Personal Data Protection Act, 2023',rec:'In India, we give clear notice of the purpose and tell participants before recording starts, in line with the Digital Personal Data Protection Act, 2023.'},
- SG:{label:'Singapore',law:'Personal Data Protection Act 2012 (PDPA) and the PDPC guidelines on personal data in AI systems',rec:'In Singapore, we tell participants the purpose before recording starts, in line with the Personal Data Protection Act 2012.'},
- AU:{label:'Australia',law:'Privacy Act 1988 (Australian Privacy Principles) and state and territory surveillance devices laws',rec:'In Australia, we ask everyone for consent before we record a conversation, in line with state and territory laws.'},
- XX:{label:'Other',law:'National privacy and employment law of each other country we work in',rec:'In other countries, we follow local privacy and employment law and apply this policy as the minimum standard.'}
+ NL:{label:'Netherlands'},
+ BE:{label:'Belgium'},
+ DE:{label:'Germany'},
+ FR:{label:'France'},
+ UK:{label:'United Kingdom'},
+ IE:{label:'Ireland'},
+ ES:{label:'Spain'},
+ IT:{label:'Italy'},
+ EU:{label:'Other EU country'},
+ US:{label:'United States'},
+ IN:{label:'India'},
+ SG:{label:'Singapore'},
+ AU:{label:'Australia'},
+ XX:{label:'Other'}
 };
 const ROLES=[['CEO','Chief Executive Officer'],['COO','Chief Operating Officer'],['CTO','Chief Technology Officer'],['OPS','Head of Operations'],['QUAL','Head of Quality'],['DPO','Data Protection Officer'],['MD','Managing Director']];
 const RL=Object.fromEntries(ROLES);
@@ -365,7 +365,7 @@ const STEPS=[
   {id:'company',type:'text',label:'Company name',ph:'Northwind Advisory B.V.'},
   {id:'industry',type:'one',label:'Industry',help:'Shapes the examples and wording in the policy.',opts:Object.entries(IND).map(([k,v])=>[k,v.label])},
   {id:'industryother',type:'text',label:'Your industry',ph:'Logistics, construction or retail',show:s=>s.industry==='other'},
-  {id:'countries',type:'many',label:'Countries you work in',help:'Adds the right recording and works council rules for each country.',opts:Object.entries(CTRY).map(([k,v])=>[k,v.label])},
+  {id:'countries',type:'many',label:'Countries you work in',help:'Names the countries in the scope of the policy.',opts:Object.entries(CTRY).map(([k,v])=>[k,v.label])},
   {id:'countriesother',type:'text',label:'Which other countries?',ph:'Poland, Sweden or Japan',show:s=>(s.countries||[]).some(c=>c==='EU'||c==='XX')},
   {id:'size',type:'one',label:'Number of people',opts:[['s','1 to 10'],['m','11 to 50'],['l','51 to 250'],['xl','More than 250']]},
   {id:'group',type:'one',label:'One company or a group?',help:'A group adds a Group and countries section and extends the scope to every company.',opts:[['one','One company'],['group','A group with several companies or offices']]},
@@ -772,13 +772,12 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  cs=SI('legal');B.push({t:'h2',x:'Appendix: Legal regulations',s:cs});
  P('Our AI use aligns with these laws and regulations:');
  if(!isEx()&&(val('lawyer')||S.ldate)) P('This appendix was reviewed by '+(val('lawyer')?A(val('lawyer')):'⟦legal reviewer⟧')+(S.ldate?' on '+A(fmtDate(S.ldate)):'')+'.');
- const hasEU=!ctry.length||ctry.some(c=>!['UK','US','IN','SG','AU','XX'].includes(c));
- UL((hasEU?['General Data Protection Regulation (EU) 2016/679: lawful processing, data minimisation, processors (Article 28), impact assessments (Article 35), breach notification (Article 33).','EU Artificial Intelligence Act, Regulation (EU) 2024/1689: AI literacy (Article 4), prohibited practices (Article 5), transparency (Article 50).']:[]).concat(ctry.map(c=>CTRY[c].label+((c==='EU'||c==='XX')&&val('countriesother')?' ('+val('countriesother')+')':'')+': '+CTRY[c].law+'.')));
+ UL(['General Data Protection Regulation (EU) 2016/679: lawful processing, data minimisation, processors (Article 28), impact assessments (Article 35), breach notification (Article 33).','EU Artificial Intelligence Act, Regulation (EU) 2024/1689: AI literacy (Article 4), prohibited practices (Article 5), transparency (Article 50).']);
   {const li=[lc==='consent'&&'**Works council.** '+A('We ask our works council for consent')+' before we introduce or change an AI meeting tool.',lc==='consult'&&'**Works council.** '+A('We consult our works council')+' before we introduce or change an AI meeting tool.',!isEx()&&lc==='none'&&'**Works council.** '+A('No works council consultation or consent is required')+' for AI meeting tools.',S.record==='yes'&&S.lrecord==='yes'&&'**Stricter recording consent.** In '+need('lrecordtext','where stricter recording consent applies')+', '+A('we get the agreement of every participant')+' before we record.',!isEx()&&S.record==='yes'&&S.lrecord==='no'&&'**Recording consent.** '+A('No country or state we work in needs stricter consent')+' for recordings.'].concat(lx).filter(Boolean);if(li.length)UL(li)}
   if(lrg.length){P('We also align with these legal requirements:');T([['No.','Regulation','Where it applies','How we align']].concat(lrg.map((r,i)=>[String(i+1),clean(r.reg||'')||'⟦regulation⟧',clean(r.where||'')||'All countries where we work',clean(r.what||'')||'⟦what the policy should include⟧'])))}
  cs=0;
  if(S.record==='yes'&&S.council==='unsure') OPEN.push({id:'council',label:'whether you have a works council'});
- const aupN=val('aup')||'AI Acceptable Use Policy',hasNLDE=ctry.some(c=>c==='NL'||c==='DE');
+ const aupN=val('aup')||'AI Acceptable Use Policy';
  const g1=[!val('lawyer')&&'A lawyer or data protection adviser has reviewed this policy, and the Legal review step is filled in.','The list of approved tools matches what staff actually use.'];
  if(!val('ireviewer')) g1.push('Your compliance officer has added the Industry regulations section, and the Industry review step is filled in.');
  const g2=['Each AI provider’s business terms confirm no training on your data.','A data processing agreement is signed with each AI provider, and your sub-processor list names them.','Each AI provider holds an independent security certification, such as ISO/IEC 27001 or SOC 2, and you keep a copy or link on file.'];
