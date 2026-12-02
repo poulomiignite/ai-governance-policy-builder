@@ -85,8 +85,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ptools mark{background:var(--yel);color:var(--yelink);padding:1px 6px;border-radius:3px;font-weight:600}
 .paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(20px,5vw,64px);font-size:15px;line-height:1.6;box-shadow:0 1px 0 var(--line);overflow-wrap:anywhere}
 .paper h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0 0 14px}
-.paper h2{font-size:19px;margin:30px 0 8px;letter-spacing:-.01em}
-.paper h3{font-size:16px;margin:20px 0 6px}
+.paper h2{font-size:23px;margin:30px 0 8px;letter-spacing:-.01em}
+.paper h3{font-size:18px;margin:20px 0 6px}
 .paper p{margin:8px 0}
 .paper [data-fine]{font-size:12px;font-style:italic;line-height:1.5;color:light-dark(#555,#aaa)}
 .paper h2[data-fine]{font-size:12px;font-weight:600;margin:40px 0 4px;padding-top:12px;border-top:1px solid light-dark(#ddd,#444);letter-spacing:0}
@@ -114,21 +114,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper .pgbrk{border:0;border-top:1px dashed var(--line);margin:28px -8px}
 .paper .cover{min-height:520px;display:flex;flex-direction:column;padding:4px 0 8px}
 .paper .cover .logo{width:150px;height:56px;border:1px solid light-dark(#d9d9d9,#555);background:light-dark(#f4f4f4,#2a2a2a);color:light-dark(#9a9a9a,#888);font-size:12px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:3px}
-.paper .cover .ctitle{margin-top:auto;font-size:clamp(28px,4.4vw,42px);line-height:1.12;font-weight:800;text-transform:uppercase;letter-spacing:.01em;color:light-dark(#153D63,#a9c8ec)}
+.paper .cover .ctitle{margin-top:auto;font-size:clamp(34px,6vw,58px);line-height:1.08;font-weight:800;text-transform:uppercase;letter-spacing:.01em;color:light-dark(#153D63,#a9c8ec)}
 .paper .cover .crule{width:56px;height:2px;background:#8DB3E2;margin:22px 0 18px}
 .paper .cover .cco{font-weight:700;font-size:17px;color:light-dark(#153D63,#a9c8ec)}
 .paper .cover .cver{font-size:14px;color:var(--mute);margin-top:2px}
 .paper .cover .cdate{margin-top:auto;align-self:flex-end;background:#153D63;color:#fff;font-size:12.5px;padding:2px 8px;border-radius:2px}
-.paper .howto{background:#262A3F;color:#fff;border-radius:3px;padding:clamp(22px,4vw,48px);font-size:14px;line-height:1.55}
-.paper .howto h2{color:#fff;font-size:24px;margin:24px 0 14px;border:0;padding:0}
+.paper .howto{padding:8px 0;font-size:15px;line-height:1.6}
+.paper .howto h2{color:light-dark(#153D63,#a9c8ec);font-size:30px;margin:24px 0 14px;border:0;padding:0}
 .paper .howto .hr{height:1px;background:#8DB3E2;opacity:.8;margin:14px 0 18px}
 .paper .howto ol{padding-left:22px}
 .paper .howto li{margin:8px 0}
-.paper .howto li::marker{font-weight:700}
+.paper .howto li::marker{font-weight:700;color:light-dark(#153D63,#a9c8ec)}
 .paper .howto .hl-y{background:#FFF59D;color:#111;padding:0 4px;border-radius:2px}
-.paper .howto .hl-p{background:#FCE4FA;color:#111;padding:0 4px;border-radius:2px}
-.paper .howto .disc{font-size:12px;font-style:italic;color:#c9d3e6;margin-top:6px}
-.paper .tochd{font-size:24px;font-weight:700;color:light-dark(#153D63,#a9c8ec);margin:8px 0 18px}
+.paper .howto .hl-p{background:#F9CFEA;color:#111;padding:0 4px;border-radius:2px}
+.paper .howto .disc{font-size:12.5px;font-style:italic;color:var(--mute);margin-top:6px}
+.paper .tochd{font-size:30px;font-weight:700;color:light-dark(#153D63,#a9c8ec);margin:8px 0 18px}
 .paper .toc{list-style:none;padding:0;margin:0 0 28px;font-size:14px}
 .paper .toc li{margin:0;padding:4px 0;border-bottom:1px dotted light-dark(#bfbfbf,#555)}
 .paper .toc a{color:inherit;text-decoration:none}
@@ -981,7 +981,7 @@ function renderQ(R){
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
-  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. Both have a cover, a How to use page, a table of contents and page numbers.</span></div>';
+  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a How to use page, a table of contents and page numbers.</span></div>';
   x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
@@ -1291,13 +1291,13 @@ function toDocx2(kind){
  body+=para('CoverCo',runs(coMark()))+para('CoverSub',runs('Version '+(ver?(kind==='fw'||unconf('version')?'⟦'+ver+'⟧':ver):'⟦version⟧')));
  body+='<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="5200" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr>'+(dt&&kind!=='fw'?run(' '+dt+' ','<w:color w:val="FFFFFF"/><w:sz w:val="18"/><w:shd w:val="clear" w:color="auto" w:fill="'+NV+'"/>'):runs('⟦Effective date⟧','<w:sz w:val="18"/>'))+'</w:p>';
  /* 2. how to use: a full dark page */
- const h=howTo(kind),WH='<w:color w:val="FFFFFF"/>',SH='<w:sz w:val="20"/>';
+ const h=howTo(kind),WH='<w:color w:val="262626"/>',SH='<w:sz w:val="22"/>';
  const hp=(rx,ppr)=>para('',rx,(ppr||'')+'<w:spacing w:after="160" w:line="288" w:lineRule="auto"/>');
- let cell=para('',run('How to use this policy','<w:b/><w:sz w:val="44"/>'+WH),'<w:spacing w:before="3400" w:after="200"/>')+rule(RL,0)+hp(run(h.intro,WH+SH));
- h.items.forEach((i,k)=>{cell+=hp(run((k+1)+'.','<w:b/>'+WH+SH)+'<w:r><w:tab/></w:r>'+run(i[0],WH+SH)+(i[1]?run(i[1],'<w:color w:val="000000"/>'+SH+'<w:shd w:val="clear" w:color="auto" w:fill="'+(i[2]==='y'?'FFF59D':'F9CFEA')+'"/>'):'')+run(i[3],WH+SH),'<w:ind w:left="425" w:hanging="425"/><w:jc w:val="both"/>')});
- cell+='<w:p><w:pPr><w:spacing w:before="200" w:after="0"/></w:pPr></w:p>'+rule(RL,0)+para('',run('Disclaimer: ','<w:b/><w:i/><w:color w:val="C9D3E6"/><w:sz w:val="16"/>')+run(h.disc.replace(/^Disclaimer: /,''),'<w:i/><w:color w:val="C9D3E6"/><w:sz w:val="16"/>'),'<w:jc w:val="both"/>');
- body+='<w:tbl><w:tblPr><w:tblW w:w="'+W+'" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(x=>'<w:'+x+' w:val="nil"/>').join('')+'</w:tblBorders><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="'+W+'"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="16810" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="'+W+'" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="262A3F"/><w:tcMar><w:left w:w="1700" w:type="dxa"/><w:right w:w="1700" w:type="dxa"/></w:tcMar></w:tcPr>'+cell+'</w:tc></w:tr></w:tbl>';
- body+='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>'+sect([0,0,0,0],false)+'<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
+ let cell=para('',run('How to use this policy','<w:b/><w:sz w:val="48"/><w:color w:val="153D63"/>'),'<w:spacing w:before="1800" w:after="200"/>')+rule(RL,0)+hp(run(h.intro,WH+SH));
+ h.items.forEach((i,k)=>{cell+=hp(run((k+1)+'.','<w:b/><w:color w:val="153D63"/>'+SH)+'<w:r><w:tab/></w:r>'+run(i[0],WH+SH)+(i[1]?run(i[1],'<w:color w:val="000000"/>'+SH+'<w:shd w:val="clear" w:color="auto" w:fill="'+(i[2]==='y'?'FFF59D':'F9CFEA')+'"/>'):'')+run(i[3],WH+SH),'<w:ind w:left="425" w:hanging="425"/><w:jc w:val="both"/>')});
+ cell+='<w:p><w:pPr><w:spacing w:before="200" w:after="0"/></w:pPr></w:p>'+rule(RL,0)+para('',run('Disclaimer: ','<w:b/><w:i/><w:color w:val="595959"/><w:sz w:val="16"/>')+run(h.disc.replace(/^Disclaimer: /,''),'<w:i/><w:color w:val="595959"/><w:sz w:val="16"/>'),'<w:jc w:val="both"/>');
+ body+=cell;
+ body+='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr></w:p>';
  /* 3. table of contents (a real Word field; Word fills in the page numbers when the file opens) */
  body+=para('TOCHead',run('Table of Contents'));
  const TE=r.B.filter(b=>b.t==='h2'&&!b.f);
@@ -1331,15 +1331,15 @@ function toDocx2(kind){
  const sty='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'+(chk?'<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>':'<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/>')+'<w:sz w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>'+
   st('Title','Title','<w:spacing w:before="2400" w:after="120"/>','<w:b/><w:sz w:val="56"/>')+
   st('Subtitle','Subtitle','<w:spacing w:after="480"/>','<w:sz w:val="36"/>')+
-  st('CoverTitle','Cover Title','<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>','<w:b/><w:caps/><w:color w:val="153D63"/><w:sz w:val="60"/>')+
-  st('CoverCo','Cover Company','<w:spacing w:after="40"/>','<w:b/><w:color w:val="153D63"/><w:sz w:val="26"/>')+
+  st('CoverTitle','Cover Title','<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>','<w:b/><w:caps/><w:color w:val="153D63"/><w:sz w:val="84"/>')+
+  st('CoverCo','Cover Company','<w:spacing w:after="40"/>','<w:b/><w:color w:val="153D63"/><w:sz w:val="30"/>')+
   st('CoverSub','Cover Subtitle','<w:spacing w:after="0"/>','<w:color w:val="153D63"/><w:sz w:val="22"/>')+
-  st('TOCHead','TOC Heading','<w:spacing w:before="0" w:after="480"/>','<w:b/><w:color w:val="153D63"/><w:sz w:val="40"/>')+
-  st('TOC1','toc 1','<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9402"/></w:tabs><w:spacing w:after="80"/>','<w:sz w:val="20"/>')+
+  st('TOCHead','TOC Heading','<w:spacing w:before="0" w:after="480"/>','<w:b/><w:color w:val="153D63"/><w:sz w:val="48"/>')+
+  st('TOC1','toc 1','<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9402"/></w:tabs><w:spacing w:after="100"/>','<w:sz w:val="22"/>')+
   st('DDHead','Document Details Heading','<w:keepNext/><w:spacing w:before="240" w:after="120"/>','<w:b/><w:color w:val="153D63"/><w:sz w:val="24"/>')+
   st('CkCompany','Checklist Company','<w:spacing w:before="0" w:after="40"/>','<w:b/><w:sz w:val="32"/>')+
-  st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/>','<w:b/><w:sz w:val="30"/>','<w:next w:val="Normal"/>')+
-  st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/>','<w:b/><w:sz w:val="24"/>','<w:next w:val="Normal"/>')+
+  st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/>','<w:b/><w:sz w:val="36"/>','<w:next w:val="Normal"/>')+
+  st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/>','<w:b/><w:sz w:val="28"/>','<w:next w:val="Normal"/>')+
   st('ListPara','List Paragraph','<w:spacing w:after="60"/>','')+
   st('TableText','Table Text','<w:spacing w:after="0" w:line="252" w:lineRule="auto"/>','<w:sz w:val="20"/>')+
   st('TOCLine','Contents Line','<w:spacing w:after="60"/>','')+
