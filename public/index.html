@@ -1110,17 +1110,13 @@ function vTag(){const t=$('vtag');if(!t) return;const {cv,me,same}=vState(),L=vL
  if(!L.length){t.innerHTML='<span class="vl">Version 1.0</span>';t.title='Save your policy as version 1.0 on the Download step when you are done'}
  else{const v=me||L.slice().sort(vcmp).pop();t.innerHTML='<span class="vl">Version '+esc(me?cv:v.v)+'</span><span class="vd">'+esc(fmtShort(v.d))+'</span>'+(VW?'<span class="vch">viewing</span>':same?'':'<span class="vch">changed</span>');t.title=same?'Saved version. Click to see all versions':'Changed since this version was saved. Click to save the next version'}
  t.hidden=false}
-function vOpen(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=vList();S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
- render();const el=$('verbox');el&&el.scrollIntoView({block:'start'});toast('Version '+v+' is open. If you change it, saving makes it the next version.')}
 /* looking at an earlier version: read only, the current work stays untouched until you go back */
 function vView(v){const o=vList().find(x=>x.v===v);if(!o) return;if(editing) setEditing(false);
  if(!VW) VW={S:S,step};S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:VW.S.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
  document.body.classList.add('viewing');render();window.scrollTo({top:0})}
 function vBack(){if(!VW) return;S=VW.S;step=VW.step;VW=null;document.body.classList.remove('viewing');render();toast('Back to your current version.')}
-function vMakeCurrent(){if(!VW) return;const keep={S:VW.S,step:VW.step},v=clean(S.version||'');VW=null;document.body.classList.remove('viewing');render();
- toastU('Version '+v+' is now your current work. If you change it, saving makes it the next version.',()=>restoreSnap(keep))}
 function vwBar(){const el=$('vwbar');if(!el) return;el.hidden=!VW;if(!VW) return;
- el.innerHTML='<div class="vwin"><span><b>You are looking at version '+esc(clean(S.version||''))+'</b>. It is read only. Your current work is kept.</span><span class="vwb"><button type="button" class="pri" id="vwBack">Back to current version</button><button type="button" id="vwMake">Make this my current work</button></span></div>'}
+ el.innerHTML='<div class="vwin"><span><b>You are looking at version '+esc(clean(S.version||''))+'</b>. It is read only. Your current work is kept.</span><span class="vwb"><button type="button" class="pri" id="vwBack">Back to current version</button></span></div>'}
 function vDownload(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=S;
  let blob;try{S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];blob=toDocx('plain')}catch(e){blob=null}finally{S=keep;R=build()}
  if(!blob){toast('Could not build the Word file.');return}
@@ -1256,7 +1252,7 @@ $('miEdit').onclick=()=>{closeMenu();if(VW){toast('Go back to your current versi
 $('miFile').onclick=()=>{closeMenu();saveFile()};
 const toVer=()=>{setView('q');go(SI('review'));requestAnimationFrame(()=>{const el=$('verbox');el&&el.scrollIntoView({block:'start',behavior:'smooth'})})};
 $('miVer').onclick=()=>{closeMenu();toVer()};
-$('vwbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;if(b.id==='vwBack') vBack();if(b.id==='vwMake') vMakeCurrent()});
+$('vwbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;if(b.id==='vwBack') vBack();});
 /* header version label: a dropdown with every saved version, to open or download any of them */
 function vPopHtml(){const {cv,me,same}=vState(),L=vList().slice().sort((a,b)=>vcmp(b.v,a.v));
  let x='<div class="vph">Versions of this policy</div>';
