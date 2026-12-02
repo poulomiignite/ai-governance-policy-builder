@@ -981,7 +981,7 @@ function renderPaper(R){
  const li=(b,i,j)=>E?'<li'+pa(b.pds&&b.pds[j])+ea(b.ks[j],b.es[j])+'>'+inl(i)+'</li>':'<li'+pa(b.pds&&b.pds[j])+'>'+inl(i)+'</li>';
  const h=R.B.map(b=>{
   const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"'+(b.f?' data-fine="1"':'')+pa(b.pd);
-  if(b.t==='h1') return frontHtml(R);
+  if(b.t==='h1') return ''; // the preview starts at Document details; cover, How to use and contents are only in the Word files
   if(b.t==='rm') return '<div class="secrm"'+d+'><span><b>Removed:</b> '+esc(clean(b.nm))+'</span><button type="button" class="pb" data-unhide="'+esc(b.nm)+'">Put back</button></div>';
   if(b.t==='h2'&&!E&&(b.hn||b.xi!=null)) return '<h2'+d+c+'>'+inl(b.x)+'<button type="button" class="secx" '+(b.hn?'data-hide="'+esc(b.hn)+'"':'data-delx="'+b.xi+'"')+' title="Remove this section from your policy">Remove section</button></h2>';
   if(b.t==='h2') return E?'<h2'+d+c+'>'+(b.n?'<span class="hn">'+esc(b.n)+'</span>':'')+'<span'+ea(b.k,b.e)+'>'+inl(b.x.slice(b.n.length))+'</span></h2>':'<h2'+d+c+'>'+inl(b.x)+'</h2>';
@@ -1100,7 +1100,7 @@ function renderQ(R){
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
-  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a How to use page, a table of contents and page numbers.</span></div>';
+  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a table of contents and page numbers. The blank framework and the highlighted policy also have a How to use page.</span></div>';
   x+=verHtml();
   x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
@@ -1424,6 +1424,8 @@ function toDocx2(kind){
  body+=para('CoverTitle',run('AI Governance Policy'),'<w:spacing w:before="4800" w:after="360"/>')+rule(RL,8300);
  body+=para('CoverCo',runs(coMark()))+para('CoverSub',runs('Version '+(ver?(kind==='fw'||unconf('version')?'⟦'+ver+'⟧':ver):'⟦version⟧')));
  body+='<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="5200" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr>'+(dt&&kind!=='fw'?run(' '+dt+' ','<w:color w:val="FFFFFF"/><w:sz w:val="18"/><w:shd w:val="clear" w:color="auto" w:fill="'+NV+'"/>'):runs('⟦Effective date⟧','<w:sz w:val="18"/>'))+'</w:p>';
+ /* 2. how to use (not in the clean copy: it explains highlights that copy does not have) */
+ if(kind!=='plain'){
  /* 2. how to use: a full dark page */
  const h=howTo(kind),WH='<w:color w:val="262626"/>',SH='<w:sz w:val="22"/>';
  const hp=(rx,ppr)=>para('',rx,(ppr||'')+'<w:spacing w:after="160" w:line="288" w:lineRule="auto"/>');
@@ -1432,6 +1434,7 @@ function toDocx2(kind){
  cell+='<w:p><w:pPr><w:spacing w:before="200" w:after="0"/></w:pPr></w:p>'+rule(RL,0)+para('',run('Disclaimer: ','<w:b/><w:i/><w:color w:val="595959"/><w:sz w:val="16"/>')+run(h.disc.replace(/^Disclaimer: /,''),'<w:i/><w:color w:val="595959"/><w:sz w:val="16"/>'),'<w:jc w:val="both"/>');
  body+=cell;
  body+='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr></w:p>';
+ }
  /* 3. table of contents (a real Word field; Word fills in the page numbers when the file opens) */
  body+=para('TOCHead',run('Table of Contents'));
  const TE=r.B.filter(b=>b.t==='h2'&&!b.f);
