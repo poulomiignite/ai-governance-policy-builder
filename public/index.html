@@ -39,7 +39,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .qpanel h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 20px;font-size:15px}
 .f{margin:0 0 22px;position:relative}
-.chips button.qrm{border-style:dashed;color:var(--mute);background:transparent}
+.chips button.qrm{border:1.5px dashed #7a7a7a;color:#555;background:transparent}
+.chips button.qrm:hover{border-color:var(--ink);color:var(--ink)}
 .chips button.qrm[aria-pressed=true]{background:#5a5a5a;border-color:#5a5a5a;border-style:solid;color:#fff}
 .f.qoff>.l{text-decoration:line-through;color:var(--mute)}
 .f.qoff input,.f.qoff textarea,.f.qoff fieldset{opacity:.45}
