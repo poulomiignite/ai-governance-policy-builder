@@ -39,13 +39,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .qpanel h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 20px;font-size:15px}
 .f{margin:0 0 22px;position:relative}
-.f .qx{position:absolute;right:0;top:0;font-family:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--chip);color:var(--mute);border-radius:8px;padding:4px 9px;cursor:pointer}
-.f .qx:hover{color:#5100C2;border-color:#9037E9}
-.f:has(.qx)>.l{padding-right:130px;display:block}
-.f.qoff{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--mute)}
-.f.qoff .l{text-decoration:line-through;color:var(--mute)}
-.f.qoff p{margin:6px 0 0;font-size:13.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-body.viewing .f .qx{display:none}
+.chips button.qrm{border-style:dashed;color:var(--mute);background:transparent}
+.chips button.qrm[aria-pressed=true]{background:#5a5a5a;border-color:#5a5a5a;border-style:solid;color:#fff}
+.f.qoff>.l{text-decoration:line-through;color:var(--mute)}
+.f.qoff input,.f.qoff textarea,.f.qoff fieldset{opacity:.45}
+.f .qnote{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.f .qrmw{margin-top:8px}
 .f>.l{display:block;font-weight:600;font-size:16px;margin-bottom:3px}
 .act{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--ink);background:var(--panel);font-size:14px;line-height:1.45}.act b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 .chk{list-style:none;padding:0;margin:8px 0 18px}.chk li{padding:7px 0 7px 26px;border-top:1px solid var(--line);position:relative;font-size:14px;line-height:1.45}.chk li:before{content:'';position:absolute;left:2px;top:10px;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:2px}.rh{font-size:18px;margin:28px 0 4px}.chkw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
@@ -1053,13 +1052,14 @@ function renderPaper(R){
 function fieldHtml(f){
  if(f.show&&!f.show(S)) return '';
  const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
- if(canQ&&qOff(f.id)) return '<div class="f qoff" id="f-'+f.id+'"><span class="l">'+esc(f.label)+'</span><p><span>Removed from the policy.</span><button type="button" class="link" data-qon="'+f.id+'">Put back</button></p></div>';
- let x='<div class="f" id="f-'+f.id+'">'+(canQ?'<button type="button" class="qx" data-qoff="'+f.id+'" title="Leave this out of the policy">Remove this part</button>':'');
+ const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
+ let x='<div class="f'+(qo?' qoff':'')+'" id="f-'+f.id+'">';
  const lab=(f.type==='one'||f.type==='many')?'<span class="l" id="lb-'+f.id+'">'+esc(f.label)+'</span>':'<label class="l" for="in-'+f.id+'">'+esc(f.label)+'</label>';
  x+=lab+(f.help?'<span class="h">'+esc(f.help)+'</span>':'');
  if(f.type==='one'||f.type==='many'){
   const cur=S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):undefined);
-  x+='<div class="chips" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l])=>{const on=f.type==='many'?(cur||[]).includes(v):cur===v;return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(l)+'</button>'}).join('')+'</div>';
+  x+='<div class="chips" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l])=>{const on=!qo&&(f.type==='many'?(cur||[]).includes(v):cur===v);return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(l)+'</button>'}).join('')+(canQ?QB:'')+'</div>';
+  if(qo) x+='<p class="qnote">This question is left out of the policy. Pick an answer to put it back.</p>';
   const a=f.act&&f.act(S);if(a) x+='<p class="act"><b>Action</b>'+esc(a)+'</p>';
  } else if(f.type==='rows'){
   const arr=S[f.id]||[],n=Math.max(3,arr.length);
@@ -1090,6 +1090,7 @@ function fieldHtml(f){
   const v=S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'';
   x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off">';
  }
+ if(canQ&&f.type!=='one'&&f.type!=='many'){x+='<div class="chips qrmw">'+QB+'</div>';if(qo) x+='<p class="qnote">This question is left out of the policy. Type an answer to put it back.</p>'}
  return x+'</div>';
 }
 function secOpts(at){const L=(R&&R.secs)||[],last=L[L.length-1];
@@ -1212,6 +1213,7 @@ function go(i,fid){step=Math.max(0,Math.min(STEPS.length-1,i));render();$('qpane
 $('qpanel').addEventListener('click',e=>{
  const sp=e.target.closest('span.ct[data-ckd]');if(sp){const cb=sp.parentNode.querySelector('.cb');if(cb){cb.click();return}}
  const b=e.target.closest('button');if(!b) return;
+ if(b.dataset.f&&qOff(b.dataset.f)){S.qoff=S.qoff.filter(x=>x!==b.dataset.f);if(!S.qoff.length) delete S.qoff;if(b.dataset.v!=null) S[b.dataset.f]=FIELDS[b.dataset.f].type==='many'?[]:undefined}
  if(b.dataset.f){const f=FIELDS[b.dataset.f],v=b.dataset.v;okField(f.id);FLASH=1;
   if(f.type==='many'){const a=(S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):[])).slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);S[f.id]=a}
   else S[f.id]=S[f.id]===v?'':v;
@@ -1223,7 +1225,7 @@ $('qpanel').addEventListener('click',e=>{
  if(b.dataset.addsec){const a=(S.xsecs&&S.xsecs.length?S.xsecs:[{}]).slice();a.push({});S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$('in-xsecs'+(a.length-1)+'name');el&&el.focus();return}
  if(b.dataset.delsec!=null){const a=(S.xsecs||[]).slice();a.splice(+b.dataset.delsec,1);S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('Section removed.');return}
  if(b.dataset.hide) return setHide(b.dataset.hide,true);
- if(b.dataset.qoff) return setQ(b.dataset.qoff,true);
+ if(b.dataset.qoff) return setQ(b.dataset.qoff,b.getAttribute('aria-pressed')!=='true');
  if(b.dataset.qon) return setQ(b.dataset.qon,false);
  if(b.dataset.unhide) return setHide(b.dataset.unhide,false);
  if(b.dataset.unhideall){delete S.hide;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('All sections are back.');return}
@@ -1254,7 +1256,7 @@ $('qpanel').addEventListener('click',e=>{
  if(b.id==='ld') return askOpen(b,()=>{b.textContent='Tap again to open a file'},()=>{b.textContent='Open file'});
  if(b.id==='rs') return doReset();
 });
-$('qpanel').addEventListener('input',e=>{if(e.target.dataset.vn){S._vn=e.target.value;persist();return}if(e.target.id==='in-vb'){S._vb=e.target.checked||undefined;if(!S._vb) delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
+$('qpanel').addEventListener('input',e=>{if(e.target.dataset.vn){S._vn=e.target.value;persist();return}if(e.target.id==='in-vb'){S._vb=e.target.checked||undefined;if(!S._vb) delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(qOff(id)){S.qoff=S.qoff.filter(x=>x!==id);if(!S.qoff.length) delete S.qoff;const fe=$('f-'+id);if(fe){fe.classList.remove('qoff');const q=fe.querySelector('.qrm');q&&q.setAttribute('aria-pressed','false');const n=fe.querySelector('.qnote');n&&n.remove()}}if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
 $('qpanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f==='xsecs'){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$(e.target.id);el&&el.focus({preventScroll:true})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b) go(+b.dataset.step)});
 $('paper').addEventListener('click',e=>{const sb=e.target.closest('button[data-hide],button[data-unhide],button[data-delx]');
