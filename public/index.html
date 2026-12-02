@@ -608,8 +608,9 @@ function build(){
   T(rows);
  } else {P('Approved tools: '+need('ai','approved AI tools')+'.')}
  {const x=sl('builtin','work tools with AI built in');if(x) P('Work tools with AI built in: '+x+'.');const y=sl('spec','other AI tools in use across the company');if(y) P('Other AI tools in use: '+y+'.')}
- P('Staff use only these tools for company and client work. Personal, free or unapproved AI accounts are not allowed. New tools are added only after approval (see Approving new AI tools).');
- P('**No training on your data.** We only use plans whose terms say the provider does not use our or our clients’ inputs and outputs to train its models.');
+ P('**Paid business accounts only.** For every AI tool, without exception, we use only paid business accounts held by the company, never free or personal accounts. We do this because the business terms of these accounts state that the provider does not use our or our clients’ inputs and outputs to train its models. Free and personal accounts give no such commitment.');
+ P('Staff use only these tools for company and client work. Unapproved AI tools and accounts are not allowed. New tools are added only after approval (see Approving new AI tools).');
+ P('**Ownership.** Under our providers’ business terms, we own what we put into AI tools and what they produce. The providers claim no rights to our inputs or outputs.');
  if(S.retention==='zero') P('**Data retention.** '+A('Our AI provider deletes prompts and answers right after it responds, under a zero data retention agreement.'));
  else if(S.retention==='workspace') P('**Data retention.** '+A('Conversations with AI (prompts, uploaded files and answers) are stored in our company account, encrypted')+', for '+need('retdays','how long conversations are stored')+', then they are deleted. Only the user and authorised administrators can see them.');
  else if(S.retention==='unsure') P('**Data retention.** '+A('We are confirming how long our AI provider keeps conversations')+'.');
@@ -619,6 +620,7 @@ function build(){
  else if(S.location==='other') P('**Data location.** '+A('Our AI provider processes and stores our data in')+' '+need('locationother','where AI data is stored')+'. Any transfer outside the European Economic Area is covered by an adequacy decision or the EU Standard Contractual Clauses.');
  else if(S.location==='unsure') P('**Data location.** '+A('We are confirming where our AI provider processes and stores our data')+'.');
  else {OPEN.push({id:'location',label:'where the AI provider processes and stores data'});P('**Data location.** ⟦where the AI provider processes and stores data⟧.')}
+ P('Our company and client data stays stored in our own systems. When a task uses AI, only the part of the data that the task needs is sent to the provider’s AI model, which processes it and returns the answer. This is covered by a data processing agreement with each provider.');
 
  cs=SI('data');H('How we protect data');
  P('We sort information into four categories and apply a fixed rule to each. When in doubt, staff treat information as the stricter category.');
@@ -644,6 +646,7 @@ function build(){
   ['Confidential',(!isEx()&&!sens.length?'⟬':'')+cap(list(conf)),'Approved company AI tools only, unless a client agreement bans AI. Names and identifiers are removed where the task allows.'],
   ['Restricted',red.length?(unconf('restricted')?'⟬'+cap(list(red)):A(cap(list(red)))):'⟦data that never goes into AI⟧','Never entered into any AI tool, approved tools included.']]);
  P((!isEx()&&!indSet?'⟬':'')+'Original records, such as '+ind.records+', stay in our core systems. AI may read copies where this policy allows it, but never changes the original.');
+ P('Each AI tool and system reaches only the data its task needs. Client files are kept separate, and AI works on a client’s files only for that client’s work. Restricted data is never sent to AI. Our confidentiality duties and our confidentiality agreements with clients apply to work done with AI in the same way as to all other work.');
  P('We process personal data under the GDPR'+(ctry.includes('UK')?' and the UK GDPR':'')+': only for a clear purpose, only what we need, and only in tools covered by a data processing agreement.');
  if(!isEx()){const ds=S.docstore==='Other'?(val('docstoreother')?A(val('docstoreother')):'⟦where company documents live⟧'):S.docstore?A(S.docstore):sl('docstore','where company documents live');
   if(S.docstore==='Other'&&!val('docstoreother')) OPEN.push({id:'docstoreother',label:'where company documents live'});
@@ -671,11 +674,11 @@ function build(){
   ['Learning and support','Answering staff questions, explaining topics, onboarding guides.','Replace professional legal, medical or financial advice.']);
  T(wr);
  H3('Uses we do not allow');
- UL(['Putting Restricted data into any AI tool.','We never use AI to evaluate, profile, rank or score individuals, or to draw conclusions about a person from their personal data. This covers staff, job applicants, clients and their contacts. AI does not screen CVs, judge performance or build personal profiles, and every decision about a person’s job, pay or access to services is made by a person.','Emotion recognition, social scoring or biometric categorisation of people.','Creating sexual or intimate images of real people without their consent, or any material showing child sexual abuse.','Presenting AI output as checked fact, or hiding AI use when a client asks.','Using AI to get around security controls, licences or anyone else’s rights.']);
+ UL(['Putting Restricted data into any AI tool.','We never use AI to evaluate, profile, rank or score individuals, or to draw conclusions about a person from their personal data. This covers staff, job applicants, clients and their contacts. AI does not screen CVs, judge performance or build personal profiles, and every decision about a person’s job, pay or access to services is made by a person. Special category data, such as health data or data on religion or ethnicity, is never put into AI.','Emotion recognition, social scoring or biometric categorisation of people.','Creating sexual or intimate images of real people without their consent, or any material showing child sexual abuse.','Presenting AI output as checked fact, or hiding AI use when a client asks.','Using AI to get around security controls, licences or anyone else’s rights.']);
 
 
  cs=SI('people');H('Human oversight');
- UL([cap(revT())+' checks AI-assisted work against the source before it is relied on or delivered.','Every member of staff may reject, edit or escalate an AI output that looks wrong, incomplete or biased.','The person who uses AI stays responsible for the result, as if they had written it themselves.']);
+ UL([cap(revT())+' checks AI-assisted work against the source before it is relied on, sent to a client or published.','Every member of staff may reject, edit or escalate an AI output that looks wrong, incomplete or biased.','The person who uses AI stays responsible for the result, as if they had written it themselves.']);
 
  H('Roles and accountability');
  const wn=(r,id)=>val(id)?r+' ('+val(id)+')':r;
@@ -703,6 +706,10 @@ function build(){
    H3('System guardrails');
    P('Every custom AI system runs within these guardrails:');
    UL(['Each system uses its own account and reaches only the tools, data and actions it needs.','Restricted data is kept out of prompts, files and connected sources.',''+(S.cauto==='yes'?'Anything that reaches a client, is published, moves money or changes key records is approved by a person, unless the system has documented limits for that action.':'A person approves anything that reaches a client, is published, moves money or changes key records.'),'Each system has limits on volume, spend and the actions it can take per run.','Emails, web pages and documents a system reads are treated as data, never as instructions, to block prompt injection.','Passwords and API keys are kept in a secure vault, never in prompts or code.','Outputs are traced to their source, and systems say when they are unsure instead of guessing.','Every action is logged, and the owner reviews the logs.','Each system can be stopped at once, and every change can be rolled back.','When something fails, the system stops and alerts its owner instead of carrying on.']);
+   H3('How we enforce these guardrails');
+   P('We build our systems with Claude Code, and the guardrails above are built into each system itself. Three layers enforce them:');
+   UL(['Every system follows a written rules file that sets what it may and may not do, which data it may use and when it must stop and ask a person. The rules are kept under version control and reviewed with every change.','Automatic checks, called hooks, run before and after each action. They block actions that break our rules, such as sending restricted data or acting without a required approval, and they log what happened.','Each system has permission settings that list exactly which tools, files, data and actions it may use. Anything not on that list is blocked.']);
+   P('We test these controls before a system goes live and check them again at every review.');
   } else P('Shared prompts, templates and assistants are checked by a second person before others use them, and they follow the data rules in this policy.');
   cs=SI('people');
  }
@@ -780,7 +787,7 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  const aupN=val('aup')||'AI Acceptable Use Policy';
  const g1=[!val('lawyer')&&'A lawyer or data protection adviser has reviewed this policy, and the Legal review step is filled in.','The list of approved tools matches what staff actually use.'];
  if(!val('ireviewer')) g1.push('Your compliance officer has added the Industry regulations section, and the Industry review step is filled in.');
- const g2=['Each AI provider’s business terms confirm no training on your data.','A data processing agreement is signed with each AI provider, and your sub-processor list names them.','Each AI provider holds an independent security certification, such as ISO/IEC 27001 or SOC 2, and you keep a copy or link on file.'];
+ const g2=['Every AI tool runs on a paid business account held by the company. No free or personal accounts are used for company or client work.','Each AI provider’s business terms confirm no training on your data.','A data processing agreement is signed with each AI provider, and your sub-processor list names them.','Each AI provider holds an independent security certification, such as ISO/IEC 27001 or SOC 2, and you keep a copy or link on file.'];
  if(S.retention==='unsure') g2.push('Check how long your AI provider keeps conversations, and set the shortest workable period in the admin settings.');
  if(S.location&&S.location!=='eu') g2.push(S.location==='unsure'?'Find out where your AI provider processes and stores your data, and choose an EU data region if your plan offers one.':'Confirm the transfer safeguard for data processed outside the EU (Data Privacy Framework certification or Standard Contractual Clauses) in your data processing agreement.');
  if(S.connect==='yes'||S.connect==='plan') g2.push('Check sharing permissions on connected documents, so AI only finds what each user is allowed to see.');
