@@ -321,6 +321,7 @@ body.editing .paper mark{cursor:text}
 .vopt .vhh{font-size:13px;line-height:1.4;color:var(--mute)}
 .vopt[aria-pressed="true"]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
 .vopt[aria-pressed="true"] .vhh{color:inherit;opacity:.85}
+.vbox .vsavebig{font-size:16px;padding:14px 18px}
 </style>
 
 <header class="top" id="top"><div class="gut topin">
@@ -812,12 +813,10 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  P('These people are responsible for this policy and our AI governance, and sign it off after each review.');
  cs=SI('people');
  T([['Role','Name','Signature and date'],['AI policy owner',need('ownername','policy owner name'),''],['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Internal AI leader',need('aipm','internal AI leader name'),''],['Legal reviewer',need('lawyer','legal reviewer'),''],['Compliance officer',need('compname','compliance officer name'),''],['Data protection officer',need('dpo','data protection officer'),'']]);
- cs=SI('doc');H3('Version history');
- {const cv=clean(S.version||''),eff=S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date');
-  const others=vList().filter(v=>v.v!==cv&&(!cv||vcmp(v.v,cv)<0)).map(v=>({v:v.v,r:[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']}));
-  const vn=val('vnote');const nt=vn?A(vn):(others.length?'':'First version');
-  const rows=others.concat([{v:cv||'0',r:[need('version','version'),eff,nt]}]).sort((a,b)=>vcmp(a.v,b.v)).map(o=>o.r);
-  T([['Version','Date','What changed']].concat(rows))}
+ /* version history: only versions that were saved (a final copy); work not yet saved as a version has no entry */
+ {const cv=clean(S.version||''),rows=vList().filter(v=>!cv||vcmp(v.v,cv)<=0).sort((a,b)=>vcmp(a.v,b.v)).map(v=>[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']);
+  if(FWB) rows.push(['⟦1.0⟧','⟦effective date⟧','First version']);
+  if(rows.length){cs=SI('doc');H3('Version history');T([['Version','Date','What changed']].concat(rows))}}
  cs=SI('doc');H('Contact');
  P('For questions about this policy, due diligence requests or data processing agreements: '+need('email','contact email')+'. Data protection: '+need('dpoemail','data protection email')+'.');
  P(co+', '+need('address','company address')+'. '+need('website','website'));
@@ -1027,7 +1026,7 @@ function fieldHtml(f){
   x+='<button type="button" class="link" data-addsec="1">Add another section</button>';
  } else if(f.type==='vinfo'){
   const {cv,me,same}=vState(),L=vList();
-  x+='<p class="vinfo">'+(!L.length?'<b>Draft.</b> It becomes version 1.0 when you save it as a version.':me&&same?'<b>Version '+esc(cv)+'</b>, saved '+esc(fmtDate(me.d))+'.':'<b>Version '+esc(cv)+'</b>, with changes since you saved it.')+'</p><span class="h">The version number is set for you each time you save a version. The cover, the document details and the version history use it.</span>'+(L.length&&!same?vChoice():'')+'<button type="button" class="link" data-tover="1">'+(L.length?(same?'Go to Versions':'Save as version '+esc(vNext(!!S._vb))):'Save as a version')+'</button>';
+  x+='<p class="vinfo">'+(!L.length?'This is version <b>1.0</b>.':me&&same?'This is version <b>'+esc(cv)+'</b>, saved '+esc(fmtDate(me.d))+'.':'This is version <b>'+esc(cv)+'</b>, with changes since you saved it.')+'</p><span class="h">The version number goes up each time you save a version. When you are done, save it as a version on the Download step.</span>';
  } else if(f.type==='hide'){
   const L=(R&&R.all)||[],H=(R&&R.hidden)||new Set();
   x+='<ul class="ck seclist">'+L.map(([t,k,own])=>{if(own) return '<li><span class="ct">'+(k?k+'. ':'')+esc(clean(t))+' <em>(your own section, below)</em></span></li>';const off=H.has(t);return '<li'+(off?' class="off"':'')+'><span class="ct">'+(off?'':(k?k+'. ':''))+esc(clean(t))+(off?' <em>(removed)</em>':'')+'</span>'+(off?'<button type="button" class="pb" data-unhide="'+esc(t)+'">Put back</button>':'<button type="button" class="rm" data-hide="'+esc(t)+'">Remove</button>')+'</li>'}).join('')+'</ul>';
@@ -1058,13 +1057,13 @@ function vState(){const cv=clean(S.version||'')||'1.0',me=vList().find(v=>v.v===
 const fmtShort=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
 function verHtml(){
  const {cv,me,same}=vState(),L=vList().slice().sort((a,b)=>vcmp(b.v,a.v)),first=!L.length,nv=vNext(!!S._vb);
- let x='<h2 class="rh" id="verbox">Versions</h2><p class="note">Save your policy as a version when it is ready. Each time you change it later, save it again: it becomes the next version. Every version is listed in the version history table in the Review section.</p><div class="vbox">';
- if(same) x+='<p class="vst"><span class="vok">Saved</span> <b>Version '+esc(cv)+'</b>, '+esc(fmtDate(me.d))+'. Change anything in the policy and you can save it here as the next version.</p>';
+ let x='<h2 class="rh" id="verbox">Versions</h2><div class="vbox">';
+ if(same) x+='<p class="vst"><span class="vok">Saved</span> <b>Version '+esc(cv)+'</b>, '+esc(fmtDate(me.d))+'. If you change the policy later, come back here to save the next version.</p>';
  else{
-  x+='<p class="vst">'+(first?'Not saved as a version yet.':'<b>You changed the policy</b> since version '+esc(me?cv:L[0].v)+'.')+'</p>';
+  x+='<p class="vst">'+(first?'<b>If you are done with your policy, first save it as a version.</b> The version and its date then show at the top of the screen and in the version history of your policy.':'<b>You changed the policy</b> since version '+esc(me?cv:L[0].v)+'. Save it as the next version, so the version history stays complete.')+'</p>';
   if(!first) x+='<div class="f"><label class="l" for="in-vn">What changed?</label><span class="h">Optional. Goes into the version history table.</span><input type="text" id="in-vn" data-vn="1" value="'+esc(S._vn||'')+'" placeholder="Added DeepL to the approved tools" autocomplete="off"></div>'
    +vChoice();
-  x+='<div class="big"><button class="dl" data-vsave="1">Save as version '+esc(nv)+'</button></div>'}
+  x+='<div class="big"><button class="dl vsavebig" data-vsave="1">Save as version '+esc(nv)+'</button></div>'}
  x+='</div>';
  if(L.length) x+='<h3 class="vh">Saved versions</h3><ul class="ck vlist">'+L.map(v=>'<li'+(v.v===cv?' class="cv"':'')+'><span class="vn">'+esc(v.v)+'</span><span class="ct">'+esc(fmtDate(v.d))+(v.note?'<br><span class="vnt">'+esc(clean(v.note))+'</span>':'')+(v.v===cv?'<br><span class="vnt"><b>Open now</b></span>':'')+'</span>'+(v.v===cv?'':'<button type="button" class="pb" data-vopen="'+esc(v.v)+'">Open</button>')+'<button type="button" class="pb" data-vdl="'+esc(v.v)+'">Word</button><button type="button" class="rm" data-vdel="'+esc(v.v)+'">Delete</button></li>').join('')+'</ul>';
  return x}
@@ -1080,7 +1079,7 @@ function vSave(){
  S.versions=L.filter(v=>v.v!==nv).concat([{v:nv,d:today,note:S.vnote,a:vSnap()}]).sort((a,b)=>vcmp(a.v,b.v));
  render();toast('Saved as version '+nv+'.');}
 function vTag(){const t=$('vtag');if(!t) return;const {cv,me,same}=vState(),L=vList();
- if(!L.length){t.innerHTML='<span class="vl">Draft</span><span class="vd">not saved as a version</span>';t.title='Save your policy as version 1.0 on the Download step'}
+ if(!L.length){t.innerHTML='<span class="vl">Version 1.0</span>';t.title='Save your policy as version 1.0 on the Download step when you are done'}
  else{const v=me||L.slice().sort(vcmp).pop();t.innerHTML='<span class="vl">Version '+esc(me?cv:v.v)+'</span><span class="vd">'+esc(fmtShort(v.d))+'</span>'+(same?'':'<span class="vch">changed</span>');t.title=same?'Saved version. Click to see all versions':'Changed since this version was saved. Click to save the next version'}
  t.hidden=false}
 function vOpen(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=vList();S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
@@ -1100,8 +1099,8 @@ function renderQ(R){
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
-  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a table of contents and page numbers. The blank framework and the highlighted policy also have a How to use page.</span></div>';
   x+=verHtml();
+  x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a table of contents and page numbers. The blank framework and the highlighted policy also have a How to use page.</span></div>';
   x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
