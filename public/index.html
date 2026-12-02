@@ -38,7 +38,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .qpanel{background:var(--panel);border-radius:14px;padding:24px;position:sticky;top:calc(var(--hh,70px) + 16px);max-height:calc(100vh - var(--hh,70px) - 32px);overflow-y:auto}
 .qpanel h1{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 20px;font-size:15px}
-.f{margin:0 0 22px}
+.f{margin:0 0 22px;position:relative}
+.chips button.qrm{border:1.5px dashed #7a7a7a;color:#555;background:transparent}
+.chips button.qrm:hover{border-color:var(--ink);color:var(--ink)}
+.chips button.qrm[aria-pressed=true]{background:#5a5a5a;border-color:#5a5a5a;border-style:solid;color:#fff}
+.f.qoff>.l{text-decoration:line-through;color:var(--mute)}
+.f.qoff input,.f.qoff textarea,.f.qoff fieldset{opacity:.45}
+.f .qnote{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.f .qrmw{margin-top:8px}
 .f>.l{display:block;font-weight:600;font-size:16px;margin-bottom:3px}
 .act{margin:10px 0 0;padding:10px 12px;border-left:4px solid var(--ink);background:var(--panel);font-size:14px;line-height:1.45}.act b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 .chk{list-style:none;padding:0;margin:8px 0 18px}.chk li{padding:7px 0 7px 26px;border-top:1px solid var(--line);position:relative;font-size:14px;line-height:1.45}.chk li:before{content:'';position:absolute;left:2px;top:10px;width:12px;height:12px;border:1.5px solid var(--ink);border-radius:2px}.rh{font-size:18px;margin:28px 0 4px}.chkw h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
@@ -72,6 +79,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .link{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font-weight:600}
 .openlist{list-style:none;padding:0;margin:0 0 18px}
 .openlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.openlist .od{color:#8a8a8a;text-decoration:line-through;padding:0 4px}
 .openlist mark{background:var(--yel);color:var(--yelink);padding:0 4px;border-radius:3px}
 .big{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
 .big .dl{padding:14px 18px;font-size:16px;text-align:center}
@@ -282,15 +290,83 @@ body.editing .paper .ed{background:light-dark(rgba(144,55,233,.10),rgba(144,55,2
 body.editing .paper mark{cursor:text}
 .paper .sp{text-decoration:underline wavy #E5484D;text-decoration-skip-ink:none;text-underline-offset:3px}
 .paper .sp.hit{background:#FFE4E5;color:#111;border-radius:3px}
+.paper h2:has(.secx){position:relative;padding-right:130px}
+.paper h2 .secx{position:absolute;right:0;top:50%;transform:translateY(-50%);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;border:1px solid var(--line);background:var(--chip);color:var(--mute);border-radius:8px;padding:5px 9px;cursor:pointer;opacity:1;transition:opacity .15s}
+.paper h2:hover .secx,.paper h2 .secx:focus-visible{opacity:1}
+.paper h2 .secx:hover{color:#5100C2;border-color:#9037E9}
+@media (hover:none){.paper h2 .secx{opacity:.85}}
+@media (max-width:640px){.paper h2:has(.secx){padding-right:0}.paper h2 .secx{position:static;transform:none;display:block;margin:8px 0 0;opacity:.85}}
+.paper .secrm .pb{border-color:#9037E9;color:#5100C2;background:transparent}
+.paper .secrm{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:13.5px}
+.seclist li.off .ct{color:var(--mute);text-decoration:line-through}
+.seclist li.off em{text-decoration:none;display:inline-block}
+.seclist li .ct{flex:1}
+.vbox{background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0 12px}
+.vbox .vst{margin:0 0 10px;font-size:14px;line-height:1.5}
+.vbox .big{margin:4px 0 0}
+.vbox .f{margin-bottom:10px}
+.vok{display:inline-block;background:light-dark(#E6F6EC,#173322);color:light-dark(#11703B,#7FE0A6);border-radius:6px;font-size:12px;font-weight:700;padding:2px 7px;margin-right:4px}
+.vh{font-size:15px;margin:16px 0 4px}
+.vlist li{align-items:center}
+.vlist .vn{flex:0 0 auto;min-width:44px;font-weight:700;font-size:15px;color:#5100C2}
+.vlist .ct{flex:1}
+.vlist .vnt{color:var(--mute);font-size:13px}
+.vlist li.cv{background:light-dark(#F6EEFE,#241a36);border-radius:8px;padding-left:8px;padding-right:8px}
+.vbig{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4;margin:2px 0 12px;cursor:pointer}
+.vbig input{width:18px;height:18px;margin:1px 0 0;accent-color:#5100C2;flex:none}
+.vwrap{position:relative;margin-left:auto}
+.vtag{display:flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.vtag[hidden]{display:none}
+.vtag:hover{border-color:#DA3FF6;background:rgba(218,63,246,.14)}
+.vtag:focus-visible{outline:2px solid #DA3FF6;outline-offset:2px}
+.vtag .vl{font-weight:700}
+.vtag .vd{color:#C9C9D6}
+.vtag .vch{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1d1a00;background:#ffe600;border-radius:6px;padding:2px 6px}
+@media (max-width:640px){.vtag{font-size:12.5px;padding:7px 10px;gap:6px}.vtag .vd{display:none}.vwrap+.who{flex:none}.vpop{position:fixed;left:16px;right:16px;top:130px;width:auto}}
+.vinfo{margin:2px 0 4px;font-size:15px}
+.vopts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.vopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-family:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.vopt .vt{font-weight:700;font-size:14.5px}
+.vopt .vhh{font-size:13px;line-height:1.4;color:var(--mute)}
+.vopt[aria-pressed="true"]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.vopt[aria-pressed="true"] .vhh{color:inherit;opacity:.85}
+.vbox .vsavebig{font-size:16px;padding:14px 18px}
+.vpop{position:absolute;top:calc(100% + 10px);right:0;z-index:45;width:min(380px,calc(100vw - 32px));background:#1A1A2E;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:12px 14px 14px;font-size:14px}
+.vpop[hidden]{display:none}
+.vph{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#A7A7B8;margin:2px 0 8px}
+.vpe{margin:0 0 10px;color:#C9C9D6;line-height:1.45}
+.vpl{list-style:none;margin:0 0 10px;padding:0;max-height:50vh;overflow:auto}
+.vpl li{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-top:1px solid rgba(255,255,255,.1)}
+.vpl li.cv{background:rgba(144,55,233,.18);border-radius:8px}
+.vpn{flex:0 0 38px;font-weight:700;font-size:15px;color:#DA3FF6}
+.vpt{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.35}
+.vpt em{font-style:normal;font-size:12px;color:#ffe600}
+.vpt span{color:#C9C9D6;font-size:13px}
+.vpb{display:flex;gap:6px;flex:none}
+.vpb button,.vpf{font-family:inherit;font-size:12.5px;font-weight:600;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.vpb button:hover,.vpf:hover{border-color:#DA3FF6;background:rgba(218,63,246,.14)}
+.vpf{width:100%;padding:9px;font-size:14px;background:#5100C2;border-color:#5100C2}
+.ckdl{margin-top:16px}
+@media (max-width:640px){.vpop{position:fixed;left:16px;right:16px;top:130px;width:auto}}
+.toast.tu{display:flex;align-items:center;gap:14px}
+.toast.tu button{font-family:inherit;font-weight:700;font-size:14px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:4px 10px;cursor:pointer}
+.vwbar{position:sticky;top:var(--hh,70px);z-index:15;background:#ffe600;color:#1d1a00}
+.vwbar[hidden]{display:none}
+.vwin{max-width:1440px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:14.5px}
+.vwb{display:flex;gap:8px;flex-wrap:wrap}
+.vwb button{font-family:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid #1d1a00;background:transparent;color:#1d1a00}
+.vwb button.pri{background:#1d1a00;color:#ffe600}
+body.viewing .qpanel{pointer-events:none;opacity:.5}
+body.viewing .paper .secx,body.viewing .paper .secrm button{display:none}
 </style>
 
 <header class="top" id="top"><div class="gut topin">
-  <div class="mn" id="mn"><button type="button" class="mnb" id="mnBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mnList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><div class="mnl" id="mnList" role="menu" aria-label="Menu" hidden><button type="button" class="mi" role="menuitem" id="miEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="ml">Edit text</span><span class="mk">ON</span><span class="ms">Change any wording in the policy before you download it</span></button><div class="mh" role="presentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15 6.5 5 10 15M4.2 11.5h4.6"/><path d="M13 5h3.2a2.4 2.4 0 0 1 0 4.8H13zM13 9.8h3.8a2.6 2.6 0 0 1 0 5.2H13z"/><path d="m13 19 2.5 2.5L21 16"/></svg>Spell check</div><button type="button" class="mi sp2" role="menuitemradio" aria-checked="false" id="miGB" data-lang="GB"><span></span><span class="ml">UK English</span><span class="mk">✓</span><span class="ms">colour, organise, licence</span></button><button type="button" class="mi sp2" role="menuitemradio" aria-checked="false" id="miUS" data-lang="US"><span></span><span class="ml">US English</span><span class="mk">✓</span><span class="ms">color, organize, license</span></button><hr><button type="button" class="mi" role="menuitem" id="miSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg><span class="ml">Save</span><span class="ms" id="miSaveS">Your work also saves automatically as you type</span></button><button type="button" class="mi" role="menuitem" id="miFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="ml">Save to file</span><span class="ms">Download your work as one small file to keep on your computer, server or SharePoint</span></button><button type="button" class="mi" role="menuitem" id="miOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 16v-5"/><path d="m9.5 13 2.5-2.5 2.5 2.5"/></svg><span class="ml">Open file</span><span class="ms">Carry on from a file you saved</span></button><button type="button" class="mi ex" role="menuitem" id="togTop"><svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="ml">See example</span><span class="ms">Fill the form with an example company</span></button></div></div>
+  <div class="mn" id="mn"><button type="button" class="mnb" id="mnBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="mnList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><div class="mnl" id="mnList" role="menu" aria-label="Menu" hidden><button type="button" class="mi" role="menuitem" id="miEdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="ml">Edit text</span><span class="mk">ON</span><span class="ms">Change any wording in the policy before you download it</span></button><div class="mh" role="presentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15 6.5 5 10 15M4.2 11.5h4.6"/><path d="M13 5h3.2a2.4 2.4 0 0 1 0 4.8H13zM13 9.8h3.8a2.6 2.6 0 0 1 0 5.2H13z"/><path d="m13 19 2.5 2.5L21 16"/></svg>Spell check</div><button type="button" class="mi sp2" role="menuitemradio" aria-checked="false" id="miGB" data-lang="GB"><span></span><span class="ml">UK English</span><span class="mk">✓</span><span class="ms">colour, organise, licence</span></button><button type="button" class="mi sp2" role="menuitemradio" aria-checked="false" id="miUS" data-lang="US"><span></span><span class="ml">US English</span><span class="mk">✓</span><span class="ms">color, organize, license</span></button><hr><button type="button" class="mi" role="menuitem" id="miFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="ml">Save to file</span><span class="ms">Download your work as one small file to keep on your computer, server or SharePoint</span></button><button type="button" class="mi" role="menuitem" id="miOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 16v-5"/><path d="m9.5 13 2.5-2.5 2.5 2.5"/></svg><span class="ml">Open file</span><span class="ms">Carry on from a file you saved</span></button><button type="button" class="mi ex" role="menuitem" id="togTop"><svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="i2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="ml">See example</span><span class="ms">Fill the form with an example company</span></button></div></div>
   <div class="brand"><span>AI Governance Policy Builder</span><span class="sep" aria-hidden="true"></span><img class="logo" src="data:image/png;base64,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" alt="Ignite" width="84" height="34"></div>
   <ol class="steps" id="steps" aria-label="Steps"></ol>
-  <div class="who" id="who" hidden><span class="pf" tabindex="0" id="whoPf"><span class="av" id="whoAv" aria-hidden="true"></span><span class="wt" role="tooltip" id="whoTip"><span class="wl">Signed in as</span><span class="wn" id="whoName"></span><span class="wc" id="whoCo"></span></span></span><a class="out" href="/logout">Log out</a></div>
+  <div class="vwrap"><button type="button" class="vtag" id="vtag" aria-haspopup="true" aria-expanded="false" aria-controls="vpop" hidden></button><div class="vpop" id="vpop" hidden></div></div><div class="who" id="who" hidden><span class="pf" tabindex="0" id="whoPf"><span class="av" id="whoAv" aria-hidden="true"></span><span class="wt" role="tooltip" id="whoTip"><span class="wl">Signed in as</span><span class="wn" id="whoName"></span><span class="wc" id="whoCo"></span></span></span><a class="out" href="/logout">Log out</a></div>
 </div></header>
-<div class="tabs gut" id="tabs"><button id="tQ" aria-pressed="true">Questions</button><button id="tP" aria-pressed="false">Policy</button></div>
+<div class="vwbar" id="vwbar" hidden></div><div class="tabs gut" id="tabs"><button id="tQ" aria-pressed="true">Questions</button><button id="tP" aria-pressed="false">Policy</button></div>
 <div class="main gut">
   <section class="qpanel" id="qpanel" aria-live="polite"></section>
   <div class="paperwrap">
@@ -453,7 +529,7 @@ const STEPS=[
   {id:'irows',type:'rows',label:'Industry regulations and standards that apply',help:'One per regulation or standard. Each one becomes a row in the Industry regulations section.',cols:[['rule','Regulation or standard','Sector regulation or code of conduct'],['where','Where it applies','All client work'],['what','How we align','A qualified person checks AI output before use']]},
  ]},
  {key:'doc',name:'Review',title:'Review and contact',lead:'For the cover page and the Review and Contact sections.',fields:[
-  {id:'version',type:'text',label:'Version',ph:'1.0'},
+  {id:'vinfo',type:'vinfo',label:'Version'},
   {id:'effdate',type:'date',label:'Effective date'},
   {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
   {id:'email',type:'email',label:'Contact email for questions',ph:'ai@company.com'},
@@ -468,7 +544,8 @@ const STEPS=[
   {id:'lrecordtext',type:'text',label:'Which ones, and what is required?',ph:'California: every participant agrees',show:s=>s.record==='yes'&&s.lrecord==='yes'},
   {id:'lregs',type:'rows',label:'Legal requirements to add to the policy',help:'One per regulation. Each one becomes a row in the Legal regulations appendix.',cols:[['reg','Regulation','Swiss Federal Act on Data Protection'],['where','Countries where it applies','Switzerland'],['what','How we align','Personal data is stored in Switzerland or the EU']]},
  ]},
- {key:'extra',name:'Add more',title:'Anything else to add?',lead:'Add your own sections to the policy, such as a topic that is specific to your company. Name each section, choose where it goes and write what it says. The sections after it are renumbered.',fields:[
+ {key:'extra',name:'Add more',title:'Add or remove sections',lead:'Remove any section you do not need, or add your own, such as a topic that is specific to your company. The sections are renumbered for you.',fields:[
+  {id:'hide',type:'hide',label:'Sections in your policy',help:'A removed section disappears from the policy, the table of contents and the Word file. You can put it back at any time.'},
   {id:'xadd',type:'one',label:'Do you want to add a section of your own?',opts:[['yes','Yes'],['no','No']]},
   {id:'xsecs',type:'secs',label:'Your sections',help:'Write in the same voice as the rest of the policy: what your company does, in line with the rules that apply. Start a line with a dash (-) to make a bullet point.',show:s=>s.xadd==='yes'}
  ]},
@@ -482,7 +559,7 @@ const hasAny=()=>Object.keys(S).some(k=>k!=='_ex'&&k!=='ck'&&k!=='_ok'&&!(k in D
 const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'GROUP',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','clientban','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],itime:'immediately',retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],clientlimits:'yes',record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',owner:'COO',approver:'GROUP',revs:['champs','arch'],aipm:'Priya Shah',ownername:'James Whitfield',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'All client work',what:'We keep client information confidential and a qualified accountant checks AI output before it is relied on.'},{rule:'ISQM (UK) 1',where:'Audit and assurance work',what:'Our system of quality management covers the AI tools we use.'},{rule:'Money Laundering Regulations 2017',where:'Client onboarding',what:'Qualified staff carry out customer due diligence. AI only supports them.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',lawyer:'Sarah Bennett, Bennett & Moore LLP',ldate:today,lrecord:'no',xadd:'yes',xsecs:[{name:'AI in tax and audit work',at:'after:How we use AI',body:'We use AI to prepare first drafts of tax computations, audit working papers and client letters.\n- A qualified accountant checks every figure against the source records before anything is filed or signed.\n- AI never files a tax return or signs an audit opinion.\n- We note in the working papers where AI helped prepare a document.'}],lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision about a person is made by AI alone, and people can ask for a human review.'},{reg:'EU AI Act',where:'Work for clients in the EU',what:'We align with its AI literacy and transparency duties.'}]};
 
 /* ---------------- state ---------------- */
-let S={},step=0,view='q';
+let S={},step=0,view='q',VW=null;
 // On the hosted site each signed-in user gets their own saved answers, so people sharing a browser don't see each other's work.
 const BU=window.__BUILDER_USER__&&window.__BUILDER_USER__.user?String(window.__BUILDER_USER__.user):'';
 const KEY=BU?'aipb2:u:'+BU:'aipb2';
@@ -498,7 +575,7 @@ const SRV=!!BU&&/^https?:$/.test(location.protocol),API='/api/progress';
 let lastRec=LOC0?JSON.stringify({a:LOC0.a,s:LOC0.s|0}):'',lastT=LOC0&&LOC0.t||0,svT=LOC0&&LOC0.sv||0,ready=!SRV,sTimer=null,sBusy=false,sAgain=false,sState=SRV?'wait':'local',sAt=0,sOut=false,SNAP0='';
 if(SRV){const n=document.getElementById('pnote');if(n) n.textContent='Live preview. Your work saves to your account.'}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({a:S,s:step,t:lastT,sv:svT}))}catch(e){}}
-function persist(){const rec=JSON.stringify({a:S,s:step});if(rec!==lastRec){lastRec=rec;lastT=Date.now()}writeLocal();if(SRV&&ready&&svT!==lastT){clearTimeout(sTimer);sTimer=setTimeout(push,1200)}}
+function persist(){if(VW) return;const rec=JSON.stringify({a:S,s:step});if(rec!==lastRec){lastRec=rec;lastT=Date.now()}writeLocal();if(SRV&&ready&&svT!==lastT){clearTimeout(sTimer);sTimer=setTimeout(push,1200)}}
 function setSync(st){sState=st;if(st==='ok')sAt=Date.now();const el=document.getElementById('miSaveS');if(!el) return;
  el.textContent=st==='ok'?'Saved to your account at '+new Date(sAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):st==='err'?'Saved in this browser. Could not reach your account, trying again':st==='out'?'Saved in this browser. Sign in again to save to your account':st==='busy'?'Saving to your account…':'Your work also saves automatically as you type'}
 async function push(){if(!SRV||!ready||sOut) return;if(sBusy){sAgain=true;return}clearTimeout(sTimer);if(svT===lastT){setSync('ok');return}
@@ -510,7 +587,7 @@ async function push(){if(!SRV||!ready||sOut) return;if(sBusy){sAgain=true;return
  catch(e){setSync('err');clearTimeout(sTimer);sTimer=setTimeout(push,20000)}
  sBusy=false;if(sAgain){sAgain=false;push()}}
 // When the page closes, hand any unsaved change to the browser to send.
-function flush(){persist();if(!SRV||!ready||sOut||svT===lastT) return;try{const b=JSON.stringify({a:S,s:step,t:lastT});if(b.length<60000&&navigator.sendBeacon) navigator.sendBeacon(API,new Blob([b],{type:'application/json'}));else fetch(API,{method:'PUT',credentials:'same-origin',keepalive:b.length<60000,headers:{'Content-Type':'application/json'},body:b})}catch(e){}}
+function flush(){if(VW) return;persist();if(!SRV||!ready||sOut||svT===lastT) return;try{const b=JSON.stringify({a:S,s:step,t:lastT});if(b.length<60000&&navigator.sendBeacon) navigator.sendBeacon(API,new Blob([b],{type:'application/json'}));else fetch(API,{method:'PUT',credentials:'same-origin',keepalive:b.length<60000,headers:{'Content-Type':'application/json'},body:b})}catch(e){}}
 async function pull(){
  try{const r=await fetch(API,{credentials:'same-origin',cache:'no-store'});
   if(r.status===401){sOut=true;ready=true;setSync('out');return}
@@ -543,18 +620,21 @@ let FLASH=0;
 const A=t=>(t==null||t===''||String(t).includes('⟦'))?t:'⟮'+String(t).replace(/[⟮⟯]/g,'')+'⟯';
 function OPL(id,v){const f=FIELDS[id];if(!f) return v;const o=(typeof f.opts==='function'?f.opts(S):(f.opts||[])).find(x=>x[0]===v);return o?o[1]:v}
 const lc1=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
-function val(id){const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto){const a=f.auto(S);if(a) return a}return typeof v==='string'?clean(v):v}
+function val(id){if(S._qo&&S._qo.has(id)) return null;const f=FIELDS[id];let v=S[id];if((v==null||v==='')&&f&&f.auto){const a=f.auto(S);if(a) return a}return typeof v==='string'?clean(v):v}
 function list(a){a=(a||[]).map(clean).filter(Boolean);if(a.length<2) return a[0]||'';return a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 
 /* ---------------- policy generator ---------------- */
-let OPEN=[];
-function need(id,label){const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)){const t=Array.isArray(v)?list(v):v;return unconf(id)?(FWB?'⟦'+t+'⟧':'⟬'+t):A(t)}OPEN.push({id,label});return '⟦'+label+'⟧'}
+let OPEN=[],NEEDS=[];
+function need(id,label){NEEDS.push({id,label});const v=val(id);if(v&&!(Array.isArray(v)&&!v.length)){const t=Array.isArray(v)?list(v):v;return unconf(id)?(FWB?'⟦'+t+'⟧':'⟬'+t):A(t)}OPEN.push({id,label});return '⟦'+label+'⟧'}
 function role(id,label){const v=S[id];if(v==='OTHER'){const t=clean(S[id+'other']||'');if(t) return 'the '+A(t);OPEN.push({id:id+'other',label});return '⟦'+label+'⟧'}if(!v){OPEN.push({id,label});return '⟦'+label+'⟧'}return v==='GROUP'?'the '+A('AI governance group'):'the '+A(RL[v])}
 const cap=s=>(s.charAt(0)==='⟬'||s.charAt(0)==='⟮')?s.charAt(0)+cap(s.slice(1)):s.charAt(0).toUpperCase()+s.slice(1);
 /* blank policy: a field nobody has answered yet shows as a yellow slot where its text will go */
 function sl(id,label){if(isEx()) return '';const f=FIELDS[id];if(!f||(f.show&&!f.show(S))) return '';const v=val(id);if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)) return '';OPEN.push({id,label});return '⟦'+label+'⟧'}
-function build(){
- OPEN=[];const B=[];let n=0,cs=0;
+function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return build0();
+ const keep=S;S=Object.assign({},S);qo.forEach(id=>{delete S[id];delete S[id+'other']});S._qo=new Set(qo);
+ try{return build0()}finally{S=keep}}
+function build0(){
+ OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'our AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague'};
  const rvs=(S.revs||[]).filter(k=>RV[k]).map(k=>RV[k]);
  const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'who checks AI output'});return '⟦who checks AI output⟧'};
@@ -576,7 +656,7 @@ function build(){
  const spec=oth(S.spec,S.specother).flatMap(x=>x.split(/\s*[,;\n]\s*|\s+and\s+/)).filter(Boolean);
  const mtools=oth(S.mtools,S.mtoolsother);
  const big=S.size==='l'||S.size==='xl';
- const aup='our '+(S.aupdone?A(val('aup')||'AI Acceptable Use Policy'):(val('aup')||'AI Acceptable Use Policy'));
+ const aup='our '+(val('aup')||'AI Acceptable Use Policy');
  if(!indSet) OPEN.push({id:'industry',label:'your industry'});
  else if(S.industry==='other'&&!val('industryother')) OPEN.push({id:'industryother',label:'your industry'});
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
@@ -654,7 +734,7 @@ function build(){
   P('Our company documents are kept in '+ds+'. '+(CN[S.connect]?A(CN[S.connect]):'AI access to them: '+sl('connect','whether AI connects to company documents')+'.'))}
  if(!S.record) P(need('record','whether you record meetings')+'.');
  else if(S.record==='no') P(A('We do not record or transcribe meetings with AI.'));
- else{P(A('When we record a meeting')+(mtools.length?' in '+list(mtools):'')+', internal or external, everyone is told first and agrees. AI then processes the transcript to produce notes, summaries and action points, and ignores anything not relevant to the meeting. Emotion, mood and per-person talk-time analytics stay switched off.'+(!isEx()&&S.recdel?' Recordings are deleted '+A(S.recdel)+' after the transcript exists.':'')+(!isEx()&&S.council==='yes'?' '+A('We have a works council or staff committee.'):!isEx()&&S.council==='no'?' '+A('We do not have a works council or staff committee.'):'')+'');
+ else{P(A('When we record a meeting')+(mtools.length?' in '+list(mtools):'')+', internal or external, everyone is told first and agrees. Anyone, internal or external, can decline recording or transcription at any time without giving a reason. If anyone declines, we do not record the meeting, or we stop recording. Declining has no consequences, and for employees it never affects their assessment, performance review, pay or career. AI then processes the transcript to produce notes, summaries and action points, and ignores anything not relevant to the meeting. Emotion, mood and per-person talk-time analytics stay switched off.'+(!isEx()&&S.recdel?' Recordings are deleted '+A(S.recdel)+' after the transcript exists.':'')+(!isEx()&&S.council==='yes'?' '+A('We have a works council or staff committee.'):!isEx()&&S.council==='no'?' '+A('We do not have a works council or staff committee.'):'')+'');
   T([['Meeting type','Rule'],['Internal working sessions','May be recorded when everyone is informed and agrees.'],['Client and external calls','Only with explicit agreement at the start, and no automatic sharing.'],['HR, performance, health, interviews, works council or confidential legal matters','Never recorded.']]);}
 
  cs=0;H('How we use AI');
@@ -772,6 +852,10 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  P('These people are responsible for this policy and our AI governance, and sign it off after each review.');
  cs=SI('people');
  T([['Role','Name','Signature and date'],['AI policy owner',need('ownername','policy owner name'),''],['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Internal AI leader',need('aipm','internal AI leader name'),''],['Legal reviewer',need('lawyer','legal reviewer'),''],['Compliance officer',need('compname','compliance officer name'),''],['Data protection officer',need('dpo','data protection officer'),'']]);
+ /* version history: only versions that were saved (a final copy); work not yet saved as a version has no entry */
+ {const cv=clean(S.version||''),rows=vList().filter(v=>!cv||vcmp(v.v,cv)<=0).sort((a,b)=>vcmp(a.v,b.v)).map(v=>[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']);
+  if(FWB) rows.push(['⟦1.0⟧','⟦effective date⟧','First version']);
+  if(rows.length){cs=SI('doc');H3('Version history');T([['Version','Date','What changed']].concat(rows))}}
  cs=SI('doc');H('Contact');
  P('For questions about this policy, due diligence requests or data processing agreements: '+need('email','contact email')+'. Data protection: '+need('dpoemail','data protection email')+'.');
  P(co+', '+need('address','company address')+'. '+need('website','website'));
@@ -802,6 +886,7 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
   g3.push('Turn on automatic deletion of recordings after '+(S.recdel||'the agreed period')+' in each meeting tool.');
   if(S.council==='yes'&&!S.lcouncil) g3.push('Ask your lawyer whether you must consult your works council or get its consent. This depends on the country, such as Germany, France or the Netherlands. If it applies, notify and consult it before you introduce or change an AI meeting tool. Keep its advice or consent on file.');
   if(S.council==='unsure'&&!S.lcouncil) g3.push('First find out whether you have a works council or staff committee. If you do, ask your lawyer whether you must consult it or get its consent (this depends on the country). If it applies, notify and consult it before you introduce or change an AI meeting tool, and keep its advice or consent on file.');
+  g3.push('Tell staff and meeting guests that they can decline recording at any time, without giving a reason, and that managers respect a no without consequences.');
   g3.push('Recording rules match the law in each country you work in.');
  }
  const g4=[S.aupdone==='yes'?'Your staff '+aupN+' matches this policy and has been shared with all staff.':'Create your staff '+aupN+', align it with this policy and share it with all staff.','The next policy review is in the calendar ('+(S.review||'once a year')+').'];
@@ -830,18 +915,34 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
   XS.push({i,at:r.at||'',x:nm||'⟦name of your added section⟧',h:{t:'h2',s:XK},bl})});
  const pre=[],secs=[],app=[];{let cur=null,inApp=false;
   B.forEach(b=>{if(b.t==='h2'&&/^Appendix/.test(b.x)) inApp=true;if(inApp){b.f=1;app.push(b);return}if(b.t==='h2'){cur={x:b.x.replace(/^\d+\.\s*/,''),h:b,bl:[]};secs.push(cur);return}(cur?cur.bl:pre).push(b)})}
+ const HID=new Set((Array.isArray(S.hide)?S.hide:[]).map(String)),isH=q=>q.i==null&&HID.has(q.x);
  const base=secs.map(q=>q.x),out=XS.filter(c=>c.at==='^');
  secs.forEach(q=>{out.push(q);XS.filter(c=>c.at==='after:'+q.x).forEach(c=>out.push(c))});
  XS.filter(c=>c.at!=='^'&&!base.includes(c.at.slice(6))).forEach(c=>out.push(c));
- const snum={},xnum={};out.forEach((q,k)=>{if(q.i==null) snum[q.x]=k+1;else xnum[q.i]=k+1});
- B.length=0;B.push(...pre);out.forEach((q,k)=>{B.push(Object.assign({},q.h,{x:(k+1)+'. '+q.x}));B.push(...q.bl)});B.push(...app);
+ const snum={},xnum={};out.filter(q=>!isH(q)).forEach((q,k)=>{if(q.i==null) snum[q.x]=k+1;else xnum[q.i]=k+1});
+ /* removed sections: left out of the policy, the contents and Word; the preview shows a line to put them back */
+ const RMV=[];B.length=0;B.push(...pre);let kn=0;
+ out.forEach(q=>{if(isH(q)){RMV.push(q.h,...q.bl);B.push({t:'rm',nm:q.x,s:q.h.s});return}kn++;B.push(Object.assign({},q.h,q.i==null?{x:kn+'. '+q.x,hn:q.x}:{x:kn+'. '+q.x,xi:q.i}));B.push(...q.bl)});
+ const appN=app.length?app[0].x:'';
+ if(app.length&&HID.has(appN)){RMV.push(...app);B.push({t:'rm',nm:appN,s:app[0].s,f:1})}else{if(app.length) app[0].hn=appN;B.push(...app)}
+ const rmT=JSON.stringify(RMV),kpT=JSON.stringify(B);
  B.forEach(b=>{if(b.t==='p') b.x=b.x.replace(/§§(.+?)§§/g,(m,t)=>snum[t]?'section '+snum[t]:'this policy')});
+ /* questions the company removed: drop every sentence, list item or table row that needs them */
+ if(S._qo){const qid=id=>S._qo.has(id)||S._qo.has(id.replace(/other$/,''));const MK=[...new Set(OPEN.filter(o=>qid(o.id)).map(o=>'⟦'+o.label+'⟧'))];
+  if(MK.length){const has=s=>typeof s==='string'&&MK.some(m=>s.includes(m));
+   for(let i=B.length-1;i>=0;i--){const b=B[i];
+    if(b.t==='p'&&has(b.x)){const k=b.x.split(/(?<=[.!?:])\s+/).filter(s=>!has(s)).join(' ');if(k.trim()) b.x=k;else B.splice(i,1)}
+    else if((b.t==='h3'||b.t==='h1')&&has(b.x)) B.splice(i,1);
+    else if(b.items){b.items=b.items.filter(s=>!has(s));if(!b.items.length) B.splice(i,1)}
+    else if(b.rows){b.rows=b.rows.filter((r,ri)=>(b.t==='meta'||ri>0||!b.head)?!r.some(has):true);if(!b.rows.length) B.splice(i,1)}}
+   OPEN=OPEN.filter(o=>!MK.includes('⟦'+o.label+'⟧'));NEEDS=NEEDS.filter(o=>!qid(o.id));
+   GOV.forEach(g=>{if(Array.isArray(g[1])) g[1]=g[1].filter(s=>!has(s))})}}
  /* open (yellow) blocks: anything holding a slot or a not-yet-confirmed default */
  const PD=s=>{if(isEx()||typeof s!=='string'||!s.includes('⟦')) return false;const m=(s.match(/⟦[^⟧]*⟧/g)||[]).join('').length;return m/s.replace(/[⟬⟮⟯*]/g,'').length>=0.28},UN=s=>typeof s==='string'?s.replace(/⟬/g,''):s;
  B.forEach(b=>{if(b.x!=null){b.pd=PD(b.x);b.x=UN(b.x)}if(b.items){b.pds=b.items.map(PD);b.items=b.items.map(UN)}if(b.rows){b.pdr=b.rows.map(r=>b.t!=='meta'&&PD(r.join(' ')));b.rows=b.rows.map(r=>r.map(UN))}});
  /* whole sections that stay yellow until filled: Industry regulations (until the industry step has content) and the Legal regulations appendix (until a legal reviewer is named) */
  if(!isEx()){const IS=SI('indus'),wi=!hasA,wl=!val('lawyer');B.forEach(b=>{if(!((wi&&b.s===IS&&!b.f)||(wl&&b.f))) return;b.pd=true;if(b.items) b.pds=b.items.map(()=>true);if(b.rows) b.pdr=b.rows.map(()=>true)})}
- const seen={},op=OPEN.filter(o=>!seen[o.label]&&(seen[o.label]=1));
+ const seen={},op=OPEN.filter(o=>!seen[o.label]&&(seen[o.label]=1)).filter(o=>!(rmT.includes('⟦'+o.label+'⟧')&&!kpT.includes('⟦'+o.label+'⟧')));
  const UM=s=>typeof s==='string'?s.replace(/[⟮⟯]/g,''):s,TM=s=>typeof s==='string'?s.replace(/⟮/g,'⟪').replace(/⟯/g,'⟫'):s;
  B.forEach(b=>{if(b.x!=null){b.xm=b.x;b.x=UM(b.x)}if(b.items){b.im=b.items;b.items=b.items.map(UM)}if(b.rows){b.rm=b.rows;b.rows=b.rows.map(r=>r.map(UM))}});
  const op2=applyEdits(B,op);
@@ -849,7 +950,9 @@ if(S.clientlimits==='no') P(A('The same controls apply to every client: client a
  const PH=s=>!isEx()&&typeof s==='string'&&s.includes('⟦');
  B.forEach(b=>{if(b.e) b.pd=PH(b.x);if(b.es) b.es.forEach((e,j)=>{if(!e||(Array.isArray(e)&&!e.some(Boolean))) return;if(b.items) b.pds[j]=PH(b.items[j]);else if(b.rows) b.pdr[j]=b.rows[j].some(PH)})});
  markAnswers(B);
- return {B,open:op2,gov:GOV,secs:base.map(t=>[t,snum[t]]),xnum,last:out.length};
+ const ol=new Set(op2.map(o=>o.label)),ns={};const needs=NEEDS.filter(o=>!ns[o.label]&&(ns[o.label]=1)&&FIELDS[o.id]).map(o=>({id:o.id,label:o.label,done:!ol.has(o.label)}));
+ op2.forEach(o=>{if(!ns[o.label]){ns[o.label]=1;needs.push({id:o.id,label:o.label,done:false})}});
+ return {B,open:op2,needs,gov:GOV,secs:base.filter(t=>!HID.has(t)).map(t=>[t,snum[t]]),all:out.map(q=>q.i==null?[q.x,snum[q.x]||0]:[q.x,xnum[q.i]||0,1]).concat(appN?[[appN,0]]:[]),hidden:HID,xnum,last:out.length-RMV.filter(b=>b.t==='h2').length};
 }
 
 /* ---------------- text edits: wording changed by hand in the preview ---------------- */
@@ -928,7 +1031,9 @@ function renderPaper(R){
  const li=(b,i,j)=>E?'<li'+pa(b.pds&&b.pds[j])+ea(b.ks[j],b.es[j])+'>'+inl(i)+'</li>':'<li'+pa(b.pds&&b.pds[j])+'>'+inl(i)+'</li>';
  const h=R.B.map(b=>{
   const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"'+(b.f?' data-fine="1"':'')+pa(b.pd);
-  if(b.t==='h1') return frontHtml(R);
+  if(b.t==='h1') return ''; // the preview starts at Document details; cover, How to use and contents are only in the Word files
+  if(b.t==='rm') return '<div class="secrm"'+d+'><span><b>Removed:</b> '+esc(clean(b.nm))+'</span><button type="button" class="pb" data-unhide="'+esc(b.nm)+'">Put back</button></div>';
+  if(b.t==='h2'&&!E&&(b.hn||b.xi!=null)) return '<h2'+d+c+'>'+inl(b.x)+'<button type="button" class="secx" '+(b.hn?'data-hide="'+esc(b.hn)+'"':'data-delx="'+b.xi+'"')+' title="Remove this section from your policy">Remove section</button></h2>';
   if(b.t==='h2') return E?'<h2'+d+c+'>'+(b.n?'<span class="hn">'+esc(b.n)+'</span>':'')+'<span'+ea(b.k,b.e)+'>'+inl(b.x.slice(b.n.length))+'</span></h2>':'<h2'+d+c+'>'+inl(b.x)+'</h2>';
   if(b.t==='h3') return '<h3'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</h3>';
   if(b.t==='p') return '<p'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</p>';
@@ -947,12 +1052,15 @@ function renderPaper(R){
 /* ---------------- render: questions ---------------- */
 function fieldHtml(f){
  if(f.show&&!f.show(S)) return '';
- let x='<div class="f" id="f-'+f.id+'">';
+ const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
+ const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
+ let x='<div class="f'+(qo?' qoff':'')+'" id="f-'+f.id+'">';
  const lab=(f.type==='one'||f.type==='many')?'<span class="l" id="lb-'+f.id+'">'+esc(f.label)+'</span>':'<label class="l" for="in-'+f.id+'">'+esc(f.label)+'</label>';
  x+=lab+(f.help?'<span class="h">'+esc(f.help)+'</span>':'');
  if(f.type==='one'||f.type==='many'){
   const cur=S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):undefined);
-  x+='<div class="chips" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l])=>{const on=f.type==='many'?(cur||[]).includes(v):cur===v;return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(l)+'</button>'}).join('')+'</div>';
+  x+='<div class="chips" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l])=>{const on=!qo&&(f.type==='many'?(cur||[]).includes(v):cur===v);return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(l)+'</button>'}).join('')+(canQ?QB:'')+'</div>';
+  if(qo) x+='<p class="qnote">This question is left out of the policy. Pick an answer to put it back.</p>';
   const a=f.act&&f.act(S);if(a) x+='<p class="act"><b>Action</b>'+esc(a)+'</p>';
  } else if(f.type==='rows'){
   const arr=S[f.id]||[],n=Math.max(3,arr.length);
@@ -970,29 +1078,97 @@ function fieldHtml(f){
    +((arr.length>1||r.name||r.body||r.at)?'<button type="button" class="link" data-delsec="'+i+'">Remove this section</button>':'')
    +'</fieldset>'});
   x+='<button type="button" class="link" data-addsec="1">Add another section</button>';
+ } else if(f.type==='vinfo'){
+  const {cv,me,same}=vState(),L=vList();
+  x+='<p class="vinfo">'+(!L.length?'This is version <b>1.0</b>.':me&&same?'This is version <b>'+esc(cv)+'</b>, saved '+esc(fmtDate(me.d))+'.':'This is version <b>'+esc(cv)+'</b>, with changes since you saved it.')+'</p><span class="h">The version number goes up each time you save a version. When you are done, save it as a version on the Download step.</span>';
+ } else if(f.type==='hide'){
+  const L=(R&&R.all)||[],H=(R&&R.hidden)||new Set();
+  x+='<ul class="ck seclist">'+L.map(([t,k,own])=>{if(own) return '<li><span class="ct">'+(k?k+'. ':'')+esc(clean(t))+' <em>(your own section, below)</em></span></li>';const off=H.has(t);return '<li'+(off?' class="off"':'')+'><span class="ct">'+(off?'':(k?k+'. ':''))+esc(clean(t))+(off?' <em>(removed)</em>':'')+'</span>'+(off?'<button type="button" class="pb" data-unhide="'+esc(t)+'">Put back</button>':'<button type="button" class="rm" data-hide="'+esc(t)+'">Remove</button>')+'</li>'}).join('')+'</ul>';
+  if(H.size>1) x+='<button type="button" class="link" data-unhideall="1">Put all sections back</button>';
  } else if(f.type==='area'){
   x+='<textarea id="in-'+f.id+'" data-f="'+f.id+'">'+esc(S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'')+'</textarea>';
  } else {
   const v=S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'';
   x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off">';
  }
+ if(canQ&&f.type!=='one'&&f.type!=='many'){x+='<div class="chips qrmw">'+QB+'</div>';if(qo) x+='<p class="qnote">This question is left out of the policy. Type an answer to put it back.</p>'}
  return x+'</div>';
 }
 function secOpts(at){const L=(R&&R.secs)||[],last=L[L.length-1];
  return [['','At the end'+(last?', after '+last[1]+'. '+last[0]:'')],['^','At the start, as section 1']].concat(L.map(([t,k])=>['after:'+t,'After '+k+'. '+t])).map(([v,l])=>'<option value="'+esc(v)+'"'+(v===at?' selected':'')+'>'+esc(l)+'</option>').join('')}
 function secNo(i){const k=R&&R.xnum&&R.xnum[i];return k?'This becomes section '+k+'. The sections after it move down one number.':'It appears in the policy once you give it a name or text.'}
+/* ---------------- versions ---------------- */
+/* S.versions holds each saved version: v (number), d (date saved), note (what changed), a (a copy of all answers then). */
+function vcmp(a,b){const p=s=>String(s).split(/[^0-9]+/).filter(Boolean).map(Number),x=p(a),y=p(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d) return d}return String(a).localeCompare(String(b))}
+function vList(){return (Array.isArray(S.versions)?S.versions:[]).filter(v=>v&&v.v&&v.a&&typeof v.a==='object');}
+function vSnap(){const o={};Object.keys(S).sort().forEach(k=>{if(k!=='versions'&&k!=='_ex'&&k!=='_vn'&&k!=='_vb') o[k]=S[k]});return JSON.parse(JSON.stringify(o))}
+// compare without the bookkeeping of which defaults were confirmed
+const vSig=o=>{const c=Object.assign({},o);delete c._ok;delete c.ck;delete c._ckopen;delete c._vn;delete c._vb;delete c.versions;delete c._ex;return JSON.stringify(c,Object.keys(c).sort())};
+// next number: the first save is 1.0; after that one up from the highest saved version (1.1, 1.2...), or the next whole number for a big change
+function vNext(big){const L=vList().map(x=>x.v);if(!L.length) return clean(S.version||'')||'1.0';
+ const top=L.slice().sort(vcmp).pop(),p=String(top).split('.').map(n=>parseInt(n,10)||0);
+ if(big) return (p[0]+1)+'.0';let n=(p[1]||0)+1;while(L.includes(p[0]+'.'+n)) n++;return p[0]+'.'+n}
+function vState(){const cv=clean(S.version||'')||'1.0',me=vList().find(v=>v.v===cv);return {cv,me,same:!!me&&vSig(me.a)===vSig(vSnap())}}
+const fmtShort=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+function verHtml(){
+ const {cv,me,same}=vState(),L=vList().slice().sort((a,b)=>vcmp(b.v,a.v)),first=!L.length,nv=vNext(!!S._vb);
+ let x='<h2 class="rh" id="verbox">Versions</h2><div class="vbox">';
+ if(same) x+='<p class="vst"><span class="vok">Saved</span> <b>Version '+esc(cv)+'</b>, '+esc(fmtDate(me.d))+'. If you change the policy later, come back here to save the next version.</p>';
+ else{
+  x+='<p class="vst">'+(first?'<b>If you are done with your policy, first save it as a version.</b> The version and its date then show at the top of the screen and in the version history of your policy.':'<b>You changed the policy</b> since version '+esc(me?cv:L[0].v)+'. Save it as the next version, so the version history stays complete.')+'</p>';
+  if(!first) x+='<div class="f"><label class="l" for="in-vn">What changed?</label><span class="h">Optional. Goes into the version history table.</span><input type="text" id="in-vn" data-vn="1" value="'+esc(S._vn||'')+'" placeholder="Added DeepL to the approved tools" autocomplete="off"></div>'
+   +vChoice();
+  x+='<div class="big"><button class="dl vsavebig" data-vsave="1">Save as version '+esc(nv)+'</button></div>'}
+ x+='</div>';
+ if(L.length) x+='<h3 class="vh">Saved versions</h3><ul class="ck vlist">'+L.map(v=>'<li'+(v.v===cv?' class="cv"':'')+'><span class="vn">'+esc(v.v)+'</span><span class="ct">'+esc(fmtDate(v.d))+(v.note?'<br><span class="vnt">'+esc(clean(v.note))+'</span>':'')+(v.v===cv?'<br><span class="vnt"><b>Open now</b></span>':'')+'</span>'+(v.v===cv?'':'<button type="button" class="pb" data-vopen="'+esc(v.v)+'">Open</button>')+'<button type="button" class="pb" data-vdl="'+esc(v.v)+'">Word</button><button type="button" class="rm" data-vdel="'+esc(v.v)+'">Delete</button></li>').join('')+'</ul>';
+ return x}
+function vChoice(){const a=vNext(false),b=vNext(true),big=!!S._vb;
+ const opt=(on,v,t,h)=>'<button type="button" class="vopt" data-vbig="'+v+'" aria-pressed="'+on+'"><span class="vt">'+t+'</span><span class="vhh">'+h+'</span></button>';
+ return '<div class="f"><span class="l">Is it a small change or a big change?</span><div class="vopts" role="group">'
+  +opt(!big,0,'Small change: version '+esc(a),'Updated details, such as a new AI tool, a new contact or owner, or a corrected line. How you work with AI stays the same.')
+  +opt(big,1,'Big change: version '+esc(b),'A section added or removed, a new AI system used across the company, a new law, or a different way of working with AI.')+'</div></div>'}
+function vSave(){
+ const L=vList(),first=!L.length,nv=vNext(!!S._vb),prev=L.find(v=>v.v===clean(S.version||''));
+ if(!first&&prev&&prev.a&&S.effdate===prev.a.effdate) S.effdate=today; // a new version takes effect today unless you set another date
+ S.vnote=first?'First version':clean(S._vn||'');S.version=nv;delete S._vn;delete S._vb;okField('version');okField('effdate');
+ S.versions=L.filter(v=>v.v!==nv).concat([{v:nv,d:today,note:S.vnote,a:vSnap()}]).sort((a,b)=>vcmp(a.v,b.v));
+ render();toast('Saved as version '+nv+'.');}
+function vTag(){const t=$('vtag');if(!t) return;const {cv,me,same}=vState(),L=vList();
+ if(!L.length){t.innerHTML='<span class="vl">Version 1.0</span>';t.title='Save your policy as version 1.0 on the Download step when you are done'}
+ else{const v=me||L.slice().sort(vcmp).pop();t.innerHTML='<span class="vl">Version '+esc(me?cv:v.v)+'</span><span class="vd">'+esc(fmtShort(v.d))+'</span>'+(VW?'<span class="vch">viewing</span>':same?'':'<span class="vch">changed</span>');t.title=same?'Saved version. Click to see all versions':'Changed since this version was saved. Click to save the next version'}
+ t.hidden=false}
+/* looking at an earlier version: read only, the current work stays untouched until you go back */
+function vView(v){const o=vList().find(x=>x.v===v);if(!o) return;if(editing) setEditing(false);
+ if(!VW) VW={S:S,step};S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:VW.S.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
+ document.body.classList.add('viewing');render();window.scrollTo({top:0})}
+function vBack(){if(!VW) return;S=VW.S;step=VW.step;VW=null;document.body.classList.remove('viewing');render();toast('Back to your current version.')}
+function vwBar(){const el=$('vwbar');if(!el) return;el.hidden=!VW;if(!VW) return;
+ el.innerHTML='<div class="vwin"><span><b>You are looking at version '+esc(clean(S.version||''))+'</b>. It is read only. Your current work is kept.</span><span class="vwb"><button type="button" class="pri" id="vwBack">Back to current version</button></span></div>'}
+function vDownload(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=S;
+ let blob;try{S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];blob=toDocx('plain')}catch(e){blob=null}finally{S=keep;R=build()}
+ if(!blob){toast('Could not build the Word file.');return}
+ save((slug(o.a.company)||'company')+'-ai-policy-v'+String(v).replace(/[^0-9A-Za-z.]+/g,'-')+'.docx',blob,'Version '+v)}
+// buttons that need a second tap before they replace or delete something
+function tap2(b,msg,fn){if(b.dataset.c){delete b.dataset.c;return fn()}const t=b.textContent;b.dataset.c='1';b.textContent=msg;setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;b.textContent=t}},3000)}
+const qOff=id=>Array.isArray(S.qoff)&&S.qoff.includes(id);
+function setQ(id,on){const sn=snapNow();const a=(Array.isArray(S.qoff)?S.qoff:[]).filter(x=>x!==id);if(on) a.push(id);if(a.length) S.qoff=a;else delete S.qoff;
+ const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;
+ if(on) toastU('Removed from the policy. You can put it back any time.',()=>restoreSnap(sn));else toast('Put back in the policy.')}
+function setHide(t,on){const a=(Array.isArray(S.hide)?S.hide:[]).filter(x=>x!==t);if(on) a.push(t);if(a.length) S.hide=a;else delete S.hide;
+ const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;
+ toast(on?'Section removed. To put it back, use the line in the policy or step '+(SI('extra')+1)+'.':'Section put back.')}
 function renderQ(R){
  const st=STEPS[step];let x='<h1>'+esc(st.title)+'</h1>'+(st.lead?'<p class="lead">'+esc(st.lead)+'</p>':'');
  if(step===0) x+='<div class="intro"><p>Answer the steps above and your AI governance policy writes itself as you go. The Industry and Legal steps are for your industry expert and your lawyer. Most questions are one tap. Skip anything you are unsure of: it stays marked in yellow and appears on the checklist.</p>'+'</div>';
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
-  if(R.open.length) x+='<ul class="openlist">'+R.open.map(o=>'<li><mark>'+esc(o.label)+'</mark><button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">Answer</button></li>').join('')+'</ul>';
-  x+='<div class="big"><button class="dl" id="dlBig">Download filled-in policy (.docx)</button><button class="dl alt" id="dlPlain">Download filled-in policy without highlights (.docx)</button><button class="dl alt" id="dlFw">Download blank framework (.docx)</button><span class="note">The filled-in policy shows every answer you gave in light pink, and anything still open in yellow. The version without highlights is the clean copy to publish. The blank framework shows every part to fill in yellow. All three have a cover, a How to use page, a table of contents and page numbers.</span></div>';
-  x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
+  if(R.needs.length) x+='<ul class="openlist">'+R.needs.map(o=>'<li'+(o.done?' class="done"':'')+'>'+(o.done?'<span class="od">'+esc(o.label)+'</span>':'<mark>'+esc(o.label)+'</mark>')+'<button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">'+(o.done?'Change':'Answer')+'</button></li>').join('')+'</ul>';
+  x+=verHtml();
+  x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlPlain">Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
- const answered=st.fields.filter(f=>(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
- const total=st.fields.filter(f=>!f.show||f.show(S)).length;
+ const answered=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
+ const total=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))).length;
  x+='<div class="nav"><button id="bk"'+(step===0?' hidden':'')+'>Back</button><span class="cnt">'+(total?answered+' of '+total+' answered':'')+'</span>'+(step<STEPS.length-1?'<button class="nx" id="nx">'+(step===STEPS.length-2?'Review':'Next')+'</button>':'<span></span>')+'</div>';
  $('qpanel').innerHTML=x;
  requestAnimationFrame(()=>{const c=$('steps').querySelector('[aria-current]');if(c&&window.innerWidth<900){const ul=$('steps');ul.scrollLeft=c.offsetLeft-ul.offsetLeft-16}});
@@ -1010,10 +1186,10 @@ function ckHtml(R){
  const L=ckList(R.gov),kept=[].concat(...L.map(g=>g[1].filter(i=>!i.x))),off=[].concat(...L.map(g=>g[1].filter(i=>i.x).map(i=>Object.assign({h:g[0]},i)))),dn=kept.filter(i=>i.d).length;
  let x='<h2 class="rh">Governance checklist</h2><p class="note">'+(kept.length?dn+' of '+kept.length+' done.':'No actions left.')+' Tick what is done, and remove what does not apply to you. Only the items you keep go into the download. It is a separate document and not part of the policy.</p>';
  if(kept.length) x+='<div class="ckbar" aria-hidden="true"><i style="width:'+Math.round(100*dn/kept.length)+'%"></i></div>';
- x+='<div class="big"><button class="dl" id="dlChk">Download checklist (.docx)</button></div><div class="chkw">';
+ x+='<div class="chkw">';
  L.forEach(([h,items])=>{const k=items.filter(i=>!i.x);if(!k.length) return;
   x+='<h3>'+esc(h)+'</h3><ul class="ck">'+k.map(i=>'<li'+(i.d?' class="dn"':'')+'><button type="button" class="cb" role="checkbox" aria-checked="'+i.d+'" data-ckd="'+i.k+'" aria-label="Done: '+esc(clean(i.t))+'">'+CKSVG+'</button><span class="ct" data-ckd="'+i.k+'">'+esc(clean(i.t))+'</span><button type="button" class="rm" data-ckx="'+i.k+'" title="Remove from the checklist">Remove</button></li>').join('')+'</ul>'});
- x+='</div>';
+ x+='</div><div class="big ckdl"><button class="dl" id="dlChk">Download checklist (.docx)</button><span class="note">Only the items you keep go into the checklist file.</span></div>';
  if(off.length) x+='<details class="ckoff"'+(S._ckopen?' open':'')+'><summary>Removed items ('+off.length+')</summary><ul>'+off.map(i=>'<li><span>'+esc(clean(i.t))+'</span><button type="button" class="pb" data-ckb="'+i.k+'">Put back</button></li>').join('')+'</ul>'+(off.length>1?'<button type="button" class="ckall" id="ckAll">Put all back</button>':'')+'</details>';
  return x}
 let R=null;
@@ -1021,9 +1197,9 @@ function render(full){
  const pv=FLASH?new Set([...$('paper').querySelectorAll('p,li,tr,h1,h3')].map(e=>e.textContent)):null;
  R=build();renderPaper(R);
  if(pv){FLASH=0;flashNew(pv)}if(full!==false) renderQ(R);
- else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>!f.show||f.show(S));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
+ else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S)));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
  {const t=$('togTop');if(!t.dataset.c){const blank=!hasAny();t.querySelector('.ml').textContent=blank?'See example':'Start over';t.querySelector('.ms').textContent=blank?'Fill the form with an example company':'Clear all answers and text changes, and start again';t.classList.toggle('ex',blank)}}
- persist();
+ vTag();vwBar();persist();
 }
 function flashNew(pv){
  const nw=[...$('paper').querySelectorAll('p,li,tr,h1,h3')].filter(e=>!pv.has(e.textContent)&&!e.closest('[data-fine]'));if(!nw.length) return;
@@ -1038,6 +1214,7 @@ function go(i,fid){step=Math.max(0,Math.min(STEPS.length-1,i));render();$('qpane
 $('qpanel').addEventListener('click',e=>{
  const sp=e.target.closest('span.ct[data-ckd]');if(sp){const cb=sp.parentNode.querySelector('.cb');if(cb){cb.click();return}}
  const b=e.target.closest('button');if(!b) return;
+ if(b.dataset.f&&qOff(b.dataset.f)){S.qoff=S.qoff.filter(x=>x!==b.dataset.f);if(!S.qoff.length) delete S.qoff;if(b.dataset.v!=null) S[b.dataset.f]=FIELDS[b.dataset.f].type==='many'?[]:undefined}
  if(b.dataset.f){const f=FIELDS[b.dataset.f],v=b.dataset.v;okField(f.id);FLASH=1;
   if(f.type==='many'){const a=(S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):[])).slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);S[f.id]=a}
   else S[f.id]=S[f.id]===v?'':v;
@@ -1048,6 +1225,18 @@ $('qpanel').addEventListener('click',e=>{
  if(b.dataset.addrow){const id=b.dataset.addrow,a=(S[id]||[]).slice();while(a.length<3)a.push({});a.push({});S[id]=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$('in-'+id+(a.length-1)+FIELDS[id].cols[0][0]);el&&el.focus();return}
  if(b.dataset.addsec){const a=(S.xsecs&&S.xsecs.length?S.xsecs:[{}]).slice();a.push({});S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$('in-xsecs'+(a.length-1)+'name');el&&el.focus();return}
  if(b.dataset.delsec!=null){const a=(S.xsecs||[]).slice();a.splice(+b.dataset.delsec,1);S.xsecs=a;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('Section removed.');return}
+ if(b.dataset.hide) return setHide(b.dataset.hide,true);
+ if(b.dataset.qoff) return setQ(b.dataset.qoff,b.getAttribute('aria-pressed')!=='true');
+ if(b.dataset.qon) return setQ(b.dataset.qon,false);
+ if(b.dataset.unhide) return setHide(b.dataset.unhide,false);
+ if(b.dataset.unhideall){delete S.hide;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('All sections are back.');return}
+ if(b.dataset.vsave) return vSave();
+ if(b.dataset.tover) return toVer();
+ if(b.dataset.vbig!=null){if(b.dataset.vbig==='1') S._vb=true;else delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}
+ if(b.dataset.vdl) return vDownload(b.dataset.vdl);
+ if(b.dataset.vopen){const safe=vState().same;
+  return vView(b.dataset.vopen)}
+ if(b.dataset.vdel){const sn=snapNow();const v=b.dataset.vdel;S.versions=vList().filter(x=>x.v!==v);if(!S.versions.length) delete S.versions;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toastU('Version '+v+' is deleted.',()=>restoreSnap(sn));return}
  if(b.id==='nx'){okStep(step);return go(step+1)}
  if(b.id==='bk') return go(step-1);
  if(b.dataset.go!=null) return go(+b.dataset.go,b.dataset.fid);
@@ -1066,18 +1255,19 @@ $('qpanel').addEventListener('click',e=>{
   const f=b.dataset.ckd&&$('qpanel').querySelector('.cb[data-ckd="'+b.dataset.ckd+'"]');f&&f.focus({preventScroll:true});return}
  if(b.id==='sv') return saveAnswers();
  if(b.id==='ld') return askOpen(b,()=>{b.textContent='Tap again to open a file'},()=>{b.textContent='Open file'});
- if(b.id==='rs'){if(b.dataset.c){S=Object.assign({},DEF);step=0;render();toast('Answers cleared')}else{b.dataset.c='1';b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Start over'}},3000)}}
+ if(b.id==='rs') return doReset();
 });
-$('qpanel').addEventListener('input',e=>{const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
+$('qpanel').addEventListener('input',e=>{if(e.target.dataset.vn){S._vn=e.target.value;persist();return}if(e.target.id==='in-vb'){S._vb=e.target.checked||undefined;if(!S._vb) delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(qOff(id)){S.qoff=S.qoff.filter(x=>x!==id);if(!S.qoff.length) delete S.qoff;const fe=$('f-'+id);if(fe){fe.classList.remove('qoff');const q=fe.querySelector('.qrm');q&&q.setAttribute('aria-pressed','false');const n=fe.querySelector('.qnote');n&&n.remove()}}if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
 $('qpanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f==='xsecs'){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$(e.target.id);el&&el.focus({preventScroll:true})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b) go(+b.dataset.step)});
-$('paper').addEventListener('click',e=>{if(editing) return;const m=e.target.closest('mark');if(!m||!R) return;const o=R.open.find(x=>x.label===m.textContent);if(o&&FIELDS[o.id]){setView('q');go(FIELDS[o.id].step,o.id)}});
-const doReset=()=>{S=Object.assign({},DEF);step=0;render();window.scrollTo({top:0});toast('All answers cleared. The form is blank.')};
+$('paper').addEventListener('click',e=>{const sb=e.target.closest('button[data-hide],button[data-unhide],button[data-delx]');
+ if(sb){if(sb.dataset.delx!=null){const i=+sb.dataset.delx,a=(S.xsecs||[]).slice(),nm=clean((a[i]&&a[i].name)||'this section');const sn=snapNow();a.splice(i,1);S.xsecs=a;render();toastU('Your section '+nm+' is deleted.',()=>restoreSnap(sn));return}return sb.dataset.hide?setHide(sb.dataset.hide,true):setHide(sb.dataset.unhide,false)}
+ if(editing) return;const m=e.target.closest('mark');if(!m||!R) return;const o=R.open.find(x=>x.label===m.textContent);if(o&&FIELDS[o.id]){setView('q');go(FIELDS[o.id].step,o.id)}});
+const doReset=()=>{const sn=snapNow();S=Object.assign({},DEF,S.versions?{versions:S.versions}:{});step=0;render();window.scrollTo({top:0});toastU('All answers cleared. Your saved versions are kept.',()=>restoreSnap(sn))};
 const isEx=()=>!!(S._ex||S.company===EXAMPLE.company);
 $('togTop').onclick=e=>{const b=e.currentTarget;
  if(!hasAny()){closeMenu();S=JSON.parse(JSON.stringify(EXAMPLE));S._ex=1;render();toast('Example answers loaded. Open the menu and choose Start over to clear them.');return}
- if(isEx()||b.dataset.c){delete b.dataset.c;closeMenu();return doReset()}
- b.dataset.c='1';b.querySelector('.ml').textContent='Tap again to clear';b.querySelector('.ms').textContent='This clears every answer and text change';setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;render(false)}},3000)};
+ closeMenu();return doReset()};
 
 /* ---------------- menu ---------------- */
 function openMenu(){$('mnList').hidden=false;$('mnBtn').setAttribute('aria-expanded','true');syncMenu();const f=$('mnList').querySelector('.mi');f&&f.focus()}
@@ -1092,12 +1282,28 @@ $('mnList').addEventListener('keydown',e=>{const it=[...$('mnList').querySelecto
  else if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}
  else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}
  else if(e.key==='Tab') closeMenu()});
-$('miEdit').onclick=()=>{closeMenu();setEditing(!editing)};
+$('miEdit').onclick=()=>{closeMenu();if(VW){toast('Go back to your current version to change the text.');return}setEditing(!editing)};
 $('miFile').onclick=()=>{closeMenu();saveFile()};
+const toVer=()=>{setView('q');go(SI('review'));requestAnimationFrame(()=>{const el=$('verbox');el&&el.scrollIntoView({block:'start',behavior:'smooth'})})};
+$('vwbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;if(b.id==='vwBack') vBack();});
+/* header version label: a dropdown with every saved version, to open or download any of them */
+function vPopHtml(){const {cv,me,same}=vState(),L=vList().slice().sort((a,b)=>vcmp(b.v,a.v));
+ let x='<div class="vph">Versions of this policy</div>';
+ if(!L.length) x+='<p class="vpe">No saved versions yet. When the policy is done, save it as version 1.0.</p>';
+ else x+='<ul class="vpl">'+L.map(v=>{const cur=v.v===cv;return '<li'+(cur?' class="cv"':'')+'><span class="vpn">'+esc(v.v)+'</span><span class="vpt"><b>'+esc(fmtDate(v.d))+'</b>'+(cur?' <em>'+(same?'open now':'open, with changes')+'</em>':'')+(v.note?'<span>'+esc(clean(v.note))+'</span>':'')+'</span><span class="vpb">'+(cur&&same?'':'<button type="button" data-vopen="'+esc(v.v)+'">Open</button>')+'<button type="button" data-vdl="'+esc(v.v)+'">Word</button></span></li>'}).join('')+'</ul>';
+ x+='<button type="button" class="vpf" data-tover="1">'+(!L.length?'Save version 1.0':same?'Go to Versions':'Save the next version')+'</button>';
+ return x}
+function vPopShow(on){const pp=$('vpop'),t=$('vtag');if(on) pp.innerHTML=vPopHtml();pp.hidden=!on;t.setAttribute('aria-expanded',String(on))}
+$('vtag').onclick=e=>{e.stopPropagation();vPopShow($('vpop').hidden)};
+$('vpop').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b) return;
+ if(b.dataset.tover){vPopShow(false);return toVer()}
+ if(b.dataset.vdl) return vDownload(b.dataset.vdl);
+ if(b.dataset.vopen){vPopShow(false);return vView(b.dataset.vopen)}});
+document.addEventListener('click',()=>{if(!$('vpop').hidden) vPopShow(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vpop').hidden){vPopShow(false);$('vtag').focus()}});
 $('miOpen').onclick=e=>{const b=e.currentTarget;askOpen(b,()=>{b.querySelector('.ml').textContent='Tap again to open a file';b.querySelector('.ms').textContent='The file replaces the answers on screen'},()=>{b.querySelector('.ml').textContent='Open file';b.querySelector('.ms').textContent='Carry on from a file you saved'},()=>closeMenu())};
 // Opening a file replaces the work on screen, so ask for a second tap when there is work to lose.
-function askOpen(b,warn,undo,go){if(!hasAny()||b.dataset.c){delete b.dataset.c;undo();go&&go();$('fLoad').click();return}
- b.dataset.c='1';warn();setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;undo()}},3000)}
+function askOpen(b,warn,undo,go){go&&go();$('fLoad').click()}
 $('miGB').onclick=()=>{closeMenu();runSpell('GB')};
 $('miUS').onclick=()=>{closeMenu();runSpell('US')};
 
@@ -1133,7 +1339,7 @@ $('ebar').addEventListener('pointerdown',e=>{if(e.target.closest('#eRestore')) e
 $('ebar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;
  if(b.id==='eDone') return setEditing(false);
  if(b.id==='eRestore'&&eFocus){const k=eKey(eFocus);setEdit(k,k.slice(k.indexOf('|')+1));const y=window.scrollY;render(false);window.scrollTo(0,y);toast('Original wording restored.');return}
- if(b.id==='eUndo'){if(b.dataset.c){delete S.edits;render(false);toast('All text changes undone.')}else{b.dataset.c='1';b.textContent='Tap again to undo all';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Undo all changes'}},3000)}}});
+ if(b.id==='eUndo'){const sn=snapNow();delete S.edits;render(false);toastU('All text changes undone.',()=>restoreSnap(sn))}});
 
 /* ---------------- spell check (in the browser, no service is called) ---------------- */
 const SPK='aipb2:spell'+(BU?':u:'+BU:'');
@@ -1202,10 +1408,14 @@ $('sbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  if(b.dataset.to){const n=spFix(b.dataset.w,b.dataset.to);render(false);toast(n?'Changed '+b.dataset.w+' to '+b.dataset.to+(n>1?' in '+n+' places.':'.'):'Nothing to change.');return}
  if(b.dataset.ign){SP.ign=SP.ign.concat(b.dataset.ign);spSave();render(false);toast('“'+b.dataset.ign+'” will not be flagged again.');return}
  if(b.dataset.go){const el=$('paper').querySelector('.sp[data-w="'+CSS.escape(b.dataset.go)+'"]');if(el){$('paper').querySelectorAll('.sp.hit').forEach(x=>x.classList.remove('hit'));el.classList.add('hit');el.scrollIntoView({block:'center',behavior:'smooth'})}}});
-$('paper').addEventListener('click',e=>{const a=e.target.closest('a[data-toc]');if(!a) return;e.preventDefault();const t=a.dataset.toc;const h=[...$('paper').querySelectorAll('h2')].find(x=>clean(x.textContent)===t);if(h) h.scrollIntoView({block:'start',behavior:'smooth'})});
+$('paper').addEventListener('click',e=>{const a=e.target.closest('a[data-toc]');if(!a) return;e.preventDefault();const t=a.dataset.toc;const h=[...$('paper').querySelectorAll('h2')].find(x=>clean([...x.childNodes].filter(n=>!(n.classList&&n.classList.contains('secx'))).map(n=>n.textContent).join(''))===t);if(h) h.scrollIntoView({block:'start',behavior:'smooth'})});
 function setView(v){view=v;document.body.dataset.view=v;$('tQ').setAttribute('aria-pressed',String(v==='q'));$('tP').setAttribute('aria-pressed',String(v==='p'))}
 $('tQ').onclick=()=>setView('q');$('tP').onclick=()=>setView('p');
 $('fLoad').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl) openFile(fl)};
+/* one tap does it; a toast offers Undo for 10 seconds instead of asking to tap twice */
+const snapNow=()=>({S:JSON.parse(JSON.stringify(S)),step});
+function restoreSnap(sn){S=sn.S;step=sn.step;render();toast('Undone.')}
+function toastU(m,undo){$('toasts').replaceChildren();const t=document.createElement('div');t.className='toast tu';t.setAttribute('role','status');const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=()=>{t.remove();undo()};t.append(sp,b);$('toasts').appendChild(t);setTimeout(()=>t.remove(),10000)}
 function toast(m){$('toasts').replaceChildren();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
 {const U=window.__BUILDER_USER__;if(U&&(U.name||U.user)){const n=String(U.name||U.user),c=String(U.company||'');$('whoName').textContent=n;$('whoCo').textContent=c;$('whoAv').textContent=n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();const pf=$('whoPf');pf.setAttribute('aria-label','Signed in as '+n+(c?', '+c:''));pf.setAttribute('aria-describedby','whoTip');pf.addEventListener('click',e=>{e.stopPropagation();pf.classList.toggle('open')});document.addEventListener('click',()=>pf.classList.remove('open'));document.querySelector('#who .out').addEventListener('click',()=>flush());$('who').hidden=false}}
 const setHH=()=>document.documentElement.style.setProperty('--hh',($('top').offsetHeight||70)+'px');
@@ -1231,8 +1441,8 @@ function openFile(fl){
   if(!j||typeof j!=='object'||(j.app!==FAPP&&j.app!=='ai-policy-builder-v2')||!j.answers||typeof j.answers!=='object'||Array.isArray(j.answers)){toast(bad);return}
   if((j.format|0)>1){toast('This file was saved by a newer version of the builder. Please reload the page and try again.');return}
   const a={};Object.keys(j.answers).forEach(k=>{if(!/^(__proto__|constructor|prototype)$/.test(k)) a[k]=j.answers[k]});
-  const oS=S,oStep=step;
-  try{S=Object.assign({},DEF,a);step=Math.max(0,Math.min(j.step|0,STEPS.length-1));render();window.scrollTo({top:0});toast('Opened '+fl.name+'. You can carry on where you left off.')}
+  const oS=S,oStep=step,hasA0=hasAny();
+  try{S=Object.assign({},DEF,a);step=Math.max(0,Math.min(j.step|0,STEPS.length-1));render();window.scrollTo({top:0});if(hasA0) toastU('Opened '+fl.name+'. You can carry on where you left off.',()=>restoreSnap({S:oS,step:oStep}));else toast('Opened '+fl.name+'. You can carry on where you left off.')}
   catch(x){S=oS;step=oStep;render();toast(bad)}
  }).catch(()=>toast('Could not read that file.'))}
 function downloadDocx(){try{save((slug(S.company)||'company')+'-ai-policy.docx',toDocx(),'Word policy')}catch(e){toast('Could not build the Word file.')}}
@@ -1296,6 +1506,8 @@ function toDocx2(kind){
  body+=para('CoverTitle',run('AI Governance Policy'),'<w:spacing w:before="4800" w:after="360"/>')+rule(RL,8300);
  body+=para('CoverCo',runs(coMark()))+para('CoverSub',runs('Version '+(ver?(kind==='fw'||unconf('version')?'⟦'+ver+'⟧':ver):'⟦version⟧')));
  body+='<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="5200" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr>'+(dt&&kind!=='fw'?run(' '+dt+' ','<w:color w:val="FFFFFF"/><w:sz w:val="18"/><w:shd w:val="clear" w:color="auto" w:fill="'+NV+'"/>'):runs('⟦Effective date⟧','<w:sz w:val="18"/>'))+'</w:p>';
+ /* 2. how to use (not in the clean copy: it explains highlights that copy does not have) */
+ if(kind!=='plain'){
  /* 2. how to use: a full dark page */
  const h=howTo(kind),WH='<w:color w:val="262626"/>',SH='<w:sz w:val="22"/>';
  const hp=(rx,ppr)=>para('',rx,(ppr||'')+'<w:spacing w:after="160" w:line="288" w:lineRule="auto"/>');
@@ -1304,6 +1516,7 @@ function toDocx2(kind){
  cell+='<w:p><w:pPr><w:spacing w:before="200" w:after="0"/></w:pPr></w:p>'+rule(RL,0)+para('',run('Disclaimer: ','<w:b/><w:i/><w:color w:val="595959"/><w:sz w:val="16"/>')+run(h.disc.replace(/^Disclaimer: /,''),'<w:i/><w:color w:val="595959"/><w:sz w:val="16"/>'),'<w:jc w:val="both"/>');
  body+=cell;
  body+='<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>'+sect([1440,1440,1440,1440],false)+'</w:pPr></w:p>';
+ }
  /* 3. table of contents (a real Word field; Word fills in the page numbers when the file opens) */
  body+=para('TOCHead',run('Table of Contents'));
  const TE=r.B.filter(b=>b.t==='h2'&&!b.f);
