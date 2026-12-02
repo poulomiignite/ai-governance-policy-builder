@@ -314,6 +314,13 @@ body.editing .paper mark{cursor:text}
 .vtag .vd{color:#C9C9D6}
 .vtag .vch{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#1d1a00;background:#ffe600;border-radius:6px;padding:2px 6px}
 @media (max-width:640px){.vtag{font-size:12.5px;padding:7px 10px;gap:6px}.vtag .vd{display:none}.vtag+.who{flex:none}}
+.vinfo{margin:2px 0 4px;font-size:15px}
+.vopts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.vopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font-family:inherit;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.vopt .vt{font-weight:700;font-size:14.5px}
+.vopt .vhh{font-size:13px;line-height:1.4;color:var(--mute)}
+.vopt[aria-pressed="true"]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.vopt[aria-pressed="true"] .vhh{color:inherit;opacity:.85}
 </style>
 
 <header class="top" id="top"><div class="gut topin">
@@ -484,7 +491,8 @@ const STEPS=[
   {id:'ireg',type:'text',label:'Which regulator or supervisory body oversees your industry?',ph:'The Dutch Authority for the Financial Markets (AFM)'},
   {id:'irows',type:'rows',label:'Industry regulations and standards that apply',help:'One per regulation or standard. Each one becomes a row in the Industry regulations section.',cols:[['rule','Regulation or standard','Sector regulation or code of conduct'],['where','Where it applies','All client work'],['what','How we align','A qualified person checks AI output before use']]},
  ]},
- {key:'doc',name:'Review',title:'Review and contact',lead:'For the cover page and the Review and Contact sections. The version number is set when you save a version on the Download step.',fields:[
+ {key:'doc',name:'Review',title:'Review and contact',lead:'For the cover page and the Review and Contact sections.',fields:[
+  {id:'vinfo',type:'vinfo',label:'Version'},
   {id:'effdate',type:'date',label:'Effective date'},
   {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
   {id:'email',type:'email',label:'Contact email for questions',ph:'ai@company.com'},
@@ -1017,6 +1025,9 @@ function fieldHtml(f){
    +((arr.length>1||r.name||r.body||r.at)?'<button type="button" class="link" data-delsec="'+i+'">Remove this section</button>':'')
    +'</fieldset>'});
   x+='<button type="button" class="link" data-addsec="1">Add another section</button>';
+ } else if(f.type==='vinfo'){
+  const {cv,me,same}=vState(),L=vList();
+  x+='<p class="vinfo">'+(!L.length?'<b>Draft.</b> It becomes version 1.0 when you save it as a version.':me&&same?'<b>Version '+esc(cv)+'</b>, saved '+esc(fmtDate(me.d))+'.':'<b>Version '+esc(cv)+'</b>, with changes since you saved it.')+'</p><span class="h">The version number is set for you each time you save a version. The cover, the document details and the version history use it.</span>'+(L.length&&!same?vChoice():'')+'<button type="button" class="link" data-tover="1">'+(L.length?(same?'Go to Versions':'Save as version '+esc(vNext(!!S._vb))):'Save as a version')+'</button>';
  } else if(f.type==='hide'){
   const L=(R&&R.all)||[],H=(R&&R.hidden)||new Set();
   x+='<ul class="ck seclist">'+L.map(([t,k,own])=>{if(own) return '<li><span class="ct">'+(k?k+'. ':'')+esc(clean(t))+' <em>(your own section, below)</em></span></li>';const off=H.has(t);return '<li'+(off?' class="off"':'')+'><span class="ct">'+(off?'':(k?k+'. ':''))+esc(clean(t))+(off?' <em>(removed)</em>':'')+'</span>'+(off?'<button type="button" class="pb" data-unhide="'+esc(t)+'">Put back</button>':'<button type="button" class="rm" data-hide="'+esc(t)+'">Remove</button>')+'</li>'}).join('')+'</ul>';
@@ -1052,11 +1063,16 @@ function verHtml(){
  else{
   x+='<p class="vst">'+(first?'Not saved as a version yet.':'<b>You changed the policy</b> since version '+esc(me?cv:L[0].v)+'.')+'</p>';
   if(!first) x+='<div class="f"><label class="l" for="in-vn">What changed?</label><span class="h">Optional. Goes into the version history table.</span><input type="text" id="in-vn" data-vn="1" value="'+esc(S._vn||'')+'" placeholder="Added DeepL to the approved tools" autocomplete="off"></div>'
-   +'<label class="vbig"><input type="checkbox" id="in-vb"'+(S._vb?' checked':'')+'> <span><b>Big change</b> (makes it version '+esc(vNext(true))+' instead of '+esc(vNext(false))+')</span></label>';
+   +vChoice();
   x+='<div class="big"><button class="dl" data-vsave="1">Save as version '+esc(nv)+'</button></div>'}
  x+='</div>';
  if(L.length) x+='<h3 class="vh">Saved versions</h3><ul class="ck vlist">'+L.map(v=>'<li'+(v.v===cv?' class="cv"':'')+'><span class="vn">'+esc(v.v)+'</span><span class="ct">'+esc(fmtDate(v.d))+(v.note?'<br><span class="vnt">'+esc(clean(v.note))+'</span>':'')+(v.v===cv?'<br><span class="vnt"><b>Open now</b></span>':'')+'</span>'+(v.v===cv?'':'<button type="button" class="pb" data-vopen="'+esc(v.v)+'">Open</button>')+'<button type="button" class="pb" data-vdl="'+esc(v.v)+'">Word</button><button type="button" class="rm" data-vdel="'+esc(v.v)+'">Delete</button></li>').join('')+'</ul>';
  return x}
+function vChoice(){const a=vNext(false),b=vNext(true),big=!!S._vb;
+ const opt=(on,v,t,h)=>'<button type="button" class="vopt" data-vbig="'+v+'" aria-pressed="'+on+'"><span class="vt">'+t+'</span><span class="vhh">'+h+'</span></button>';
+ return '<div class="f"><span class="l">Is it a small change or a big change?</span><div class="vopts" role="group">'
+  +opt(!big,0,'Small change: version '+esc(a),'Updated details, such as a new AI tool, a new contact or owner, or a corrected line. How you work with AI stays the same.')
+  +opt(big,1,'Big change: version '+esc(b),'A section added or removed, a new AI system used across the company, a new law, or a different way of working with AI.')+'</div></div>'}
 function vSave(){
  const L=vList(),first=!L.length,nv=vNext(!!S._vb),prev=L.find(v=>v.v===clean(S.version||''));
  if(!first&&prev&&prev.a&&S.effdate===prev.a.effdate) S.effdate=today; // a new version takes effect today unless you set another date
@@ -1089,8 +1105,8 @@ function renderQ(R){
   x+='<div class="row2"><button id="sv">Save to file</button><button id="ld">Open file</button><button id="rs">Start over</button></div><p class="note">Save to file downloads one small file with all your answers, sections and text changes. Keep it on your computer, server or SharePoint, and choose Open file to carry on later or to pass the work to a colleague.'+(SRV?' Your work also saves to your account automatically.':'')+'</p>';
   x+=ckHtml(R);
  } else x+=st.fields.map(fieldHtml).join('');
- const answered=st.fields.filter(f=>f.type!=='hide'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
- const total=st.fields.filter(f=>f.type!=='hide'&&(!f.show||f.show(S))).length;
+ const answered=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
+ const total=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))).length;
  x+='<div class="nav"><button id="bk"'+(step===0?' hidden':'')+'>Back</button><span class="cnt">'+(total?answered+' of '+total+' answered':'')+'</span>'+(step<STEPS.length-1?'<button class="nx" id="nx">'+(step===STEPS.length-2?'Review':'Next')+'</button>':'<span></span>')+'</div>';
  $('qpanel').innerHTML=x;
  requestAnimationFrame(()=>{const c=$('steps').querySelector('[aria-current]');if(c&&window.innerWidth<900){const ul=$('steps');ul.scrollLeft=c.offsetLeft-ul.offsetLeft-16}});
@@ -1119,7 +1135,7 @@ function render(full){
  const pv=FLASH?new Set([...$('paper').querySelectorAll('p,li,tr,h1,h3')].map(e=>e.textContent)):null;
  R=build();renderPaper(R);
  if(pv){FLASH=0;flashNew(pv)}if(full!==false) renderQ(R);
- else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>f.type!=='hide'&&(!f.show||f.show(S)));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
+ else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S)));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
  {const t=$('togTop');if(!t.dataset.c){const blank=!hasAny();t.querySelector('.ml').textContent=blank?'See example':'Start over';t.querySelector('.ms').textContent=blank?'Fill the form with an example company':'Clear all answers and text changes, and start again';t.classList.toggle('ex',blank)}}
  vTag();persist();
 }
@@ -1150,6 +1166,8 @@ $('qpanel').addEventListener('click',e=>{
  if(b.dataset.unhide) return setHide(b.dataset.unhide,false);
  if(b.dataset.unhideall){delete S.hide;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('All sections are back.');return}
  if(b.dataset.vsave) return vSave();
+ if(b.dataset.tover) return toVer();
+ if(b.dataset.vbig!=null){if(b.dataset.vbig==='1') S._vb=true;else delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}
  if(b.dataset.vdl) return vDownload(b.dataset.vdl);
  if(b.dataset.vopen){const safe=vState().same;
   return safe?vOpen(b.dataset.vopen):tap2(b,'Tap again: replaces your unsaved work',()=>vOpen(b.dataset.vopen))}
