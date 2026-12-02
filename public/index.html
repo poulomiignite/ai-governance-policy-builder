@@ -888,7 +888,7 @@ function renderPaper(R){
  }).join('');
  $('paper').lang=SP.lang==='US'?'en-US':'en-GB';
  $('paper').innerHTML=h+'<p class="credit">Built with the Ignite AI Governance Policy Framework. This template is guidance, not legal advice.</p>';
- $('pstat').innerHTML=(isEx()?'<span class="exhint">Example: text <strong class="ans">highlighted in fuchsia</strong> comes from the answers.</span> ':'')+(R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>')+(isEx()?'':' <span class="exhint">Yellow is still to complete. Your answers show in <strong class="ans">fuchsia</strong>.</span>');
+ $('pstat').innerHTML=(isEx()?'<span class="exhint">Example: text <strong class="ans">highlighted in fuchsia</strong> comes from the answers.</span> ':'')+(R.open.length?'<mark>'+R.open.length+' open</mark> <b>items left to complete</b>':'<b>All answers in. Ready to download.</b>')+(isEx()||!hasAny()?'':' <span class="exhint">Yellow is still to complete. Your answers show in <strong class="ans">fuchsia</strong>.</span>');
  renderBars();
 }
 
