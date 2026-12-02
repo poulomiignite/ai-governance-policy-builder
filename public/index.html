@@ -340,6 +340,16 @@ body.editing .paper mark{cursor:text}
 .vpf{width:100%;padding:9px;font-size:14px;background:#5100C2;border-color:#5100C2}
 .ckdl{margin-top:16px}
 @media (max-width:640px){.vpop{position:fixed;left:16px;right:16px;top:130px;width:auto}}
+.toast.tu{display:flex;align-items:center;gap:14px}
+.toast.tu button{font-family:inherit;font-weight:700;font-size:14px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:4px 10px;cursor:pointer}
+.vwbar{position:sticky;top:var(--hh,70px);z-index:15;background:#ffe600;color:#1d1a00}
+.vwbar[hidden]{display:none}
+.vwin{max-width:1440px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:14.5px}
+.vwb{display:flex;gap:8px;flex-wrap:wrap}
+.vwb button{font-family:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid #1d1a00;background:transparent;color:#1d1a00}
+.vwb button.pri{background:#1d1a00;color:#ffe600}
+body.viewing .qpanel{pointer-events:none;opacity:.5}
+body.viewing .paper .secx,body.viewing .paper .secrm button{display:none}
 </style>
 
 <header class="top" id="top"><div class="gut topin">
@@ -348,7 +358,7 @@ body.editing .paper mark{cursor:text}
   <ol class="steps" id="steps" aria-label="Steps"></ol>
   <div class="vwrap"><button type="button" class="vtag" id="vtag" aria-haspopup="true" aria-expanded="false" aria-controls="vpop" hidden></button><div class="vpop" id="vpop" hidden></div></div><div class="who" id="who" hidden><span class="pf" tabindex="0" id="whoPf"><span class="av" id="whoAv" aria-hidden="true"></span><span class="wt" role="tooltip" id="whoTip"><span class="wl">Signed in as</span><span class="wn" id="whoName"></span><span class="wc" id="whoCo"></span></span></span><a class="out" href="/logout">Log out</a></div>
 </div></header>
-<div class="tabs gut" id="tabs"><button id="tQ" aria-pressed="true">Questions</button><button id="tP" aria-pressed="false">Policy</button></div>
+<div class="vwbar" id="vwbar" hidden></div><div class="tabs gut" id="tabs"><button id="tQ" aria-pressed="true">Questions</button><button id="tP" aria-pressed="false">Policy</button></div>
 <div class="main gut">
   <section class="qpanel" id="qpanel" aria-live="polite"></section>
   <div class="paperwrap">
@@ -541,7 +551,7 @@ const hasAny=()=>Object.keys(S).some(k=>k!=='_ex'&&k!=='ck'&&k!=='_ok'&&!(k in D
 const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'GROUP',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','clientban','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],itime:'immediately',retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],clientlimits:'yes',record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',owner:'COO',approver:'GROUP',revs:['champs','arch'],aipm:'Priya Shah',ownername:'James Whitfield',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'All client work',what:'We keep client information confidential and a qualified accountant checks AI output before it is relied on.'},{rule:'ISQM (UK) 1',where:'Audit and assurance work',what:'Our system of quality management covers the AI tools we use.'},{rule:'Money Laundering Regulations 2017',where:'Client onboarding',what:'Qualified staff carry out customer due diligence. AI only supports them.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',lawyer:'Sarah Bennett, Bennett & Moore LLP',ldate:today,lrecord:'no',xadd:'yes',xsecs:[{name:'AI in tax and audit work',at:'after:How we use AI',body:'We use AI to prepare first drafts of tax computations, audit working papers and client letters.\n- A qualified accountant checks every figure against the source records before anything is filed or signed.\n- AI never files a tax return or signs an audit opinion.\n- We note in the working papers where AI helped prepare a document.'}],lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision about a person is made by AI alone, and people can ask for a human review.'},{reg:'EU AI Act',where:'Work for clients in the EU',what:'We align with its AI literacy and transparency duties.'}]};
 
 /* ---------------- state ---------------- */
-let S={},step=0,view='q';
+let S={},step=0,view='q',VW=null;
 // On the hosted site each signed-in user gets their own saved answers, so people sharing a browser don't see each other's work.
 const BU=window.__BUILDER_USER__&&window.__BUILDER_USER__.user?String(window.__BUILDER_USER__.user):'';
 const KEY=BU?'aipb2:u:'+BU:'aipb2';
@@ -557,7 +567,7 @@ const SRV=!!BU&&/^https?:$/.test(location.protocol),API='/api/progress';
 let lastRec=LOC0?JSON.stringify({a:LOC0.a,s:LOC0.s|0}):'',lastT=LOC0&&LOC0.t||0,svT=LOC0&&LOC0.sv||0,ready=!SRV,sTimer=null,sBusy=false,sAgain=false,sState=SRV?'wait':'local',sAt=0,sOut=false,SNAP0='';
 if(SRV){const n=document.getElementById('pnote');if(n) n.textContent='Live preview. Your work saves to your account.'}
 function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({a:S,s:step,t:lastT,sv:svT}))}catch(e){}}
-function persist(){const rec=JSON.stringify({a:S,s:step});if(rec!==lastRec){lastRec=rec;lastT=Date.now()}writeLocal();if(SRV&&ready&&svT!==lastT){clearTimeout(sTimer);sTimer=setTimeout(push,1200)}}
+function persist(){if(VW) return;const rec=JSON.stringify({a:S,s:step});if(rec!==lastRec){lastRec=rec;lastT=Date.now()}writeLocal();if(SRV&&ready&&svT!==lastT){clearTimeout(sTimer);sTimer=setTimeout(push,1200)}}
 function setSync(st){sState=st;if(st==='ok')sAt=Date.now();const el=document.getElementById('miSaveS');if(!el) return;
  el.textContent=st==='ok'?'Saved to your account at '+new Date(sAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):st==='err'?'Saved in this browser. Could not reach your account, trying again':st==='out'?'Saved in this browser. Sign in again to save to your account':st==='busy'?'Saving to your account…':'Your work also saves automatically as you type'}
 async function push(){if(!SRV||!ready||sOut) return;if(sBusy){sAgain=true;return}clearTimeout(sTimer);if(svT===lastT){setSync('ok');return}
@@ -569,7 +579,7 @@ async function push(){if(!SRV||!ready||sOut) return;if(sBusy){sAgain=true;return
  catch(e){setSync('err');clearTimeout(sTimer);sTimer=setTimeout(push,20000)}
  sBusy=false;if(sAgain){sAgain=false;push()}}
 // When the page closes, hand any unsaved change to the browser to send.
-function flush(){persist();if(!SRV||!ready||sOut||svT===lastT) return;try{const b=JSON.stringify({a:S,s:step,t:lastT});if(b.length<60000&&navigator.sendBeacon) navigator.sendBeacon(API,new Blob([b],{type:'application/json'}));else fetch(API,{method:'PUT',credentials:'same-origin',keepalive:b.length<60000,headers:{'Content-Type':'application/json'},body:b})}catch(e){}}
+function flush(){if(VW) return;persist();if(!SRV||!ready||sOut||svT===lastT) return;try{const b=JSON.stringify({a:S,s:step,t:lastT});if(b.length<60000&&navigator.sendBeacon) navigator.sendBeacon(API,new Blob([b],{type:'application/json'}));else fetch(API,{method:'PUT',credentials:'same-origin',keepalive:b.length<60000,headers:{'Content-Type':'application/json'},body:b})}catch(e){}}
 async function pull(){
  try{const r=await fetch(API,{credentials:'same-origin',cache:'no-store'});
   if(r.status===401){sOut=true;ready=true;setSync('out');return}
@@ -1098,10 +1108,19 @@ function vSave(){
  render();toast('Saved as version '+nv+'.');}
 function vTag(){const t=$('vtag');if(!t) return;const {cv,me,same}=vState(),L=vList();
  if(!L.length){t.innerHTML='<span class="vl">Version 1.0</span>';t.title='Save your policy as version 1.0 on the Download step when you are done'}
- else{const v=me||L.slice().sort(vcmp).pop();t.innerHTML='<span class="vl">Version '+esc(me?cv:v.v)+'</span><span class="vd">'+esc(fmtShort(v.d))+'</span>'+(same?'':'<span class="vch">changed</span>');t.title=same?'Saved version. Click to see all versions':'Changed since this version was saved. Click to save the next version'}
+ else{const v=me||L.slice().sort(vcmp).pop();t.innerHTML='<span class="vl">Version '+esc(me?cv:v.v)+'</span><span class="vd">'+esc(fmtShort(v.d))+'</span>'+(VW?'<span class="vch">viewing</span>':same?'':'<span class="vch">changed</span>');t.title=same?'Saved version. Click to see all versions':'Changed since this version was saved. Click to save the next version'}
  t.hidden=false}
 function vOpen(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=vList();S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
  render();const el=$('verbox');el&&el.scrollIntoView({block:'start'});toast('Version '+v+' is open. If you change it, saving makes it the next version.')}
+/* looking at an earlier version: read only, the current work stays untouched until you go back */
+function vView(v){const o=vList().find(x=>x.v===v);if(!o) return;if(editing) setEditing(false);
+ if(!VW) VW={S:S,step};S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:VW.S.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];
+ document.body.classList.add('viewing');render();window.scrollTo({top:0})}
+function vBack(){if(!VW) return;S=VW.S;step=VW.step;VW=null;document.body.classList.remove('viewing');render();toast('Back to your current version.')}
+function vMakeCurrent(){if(!VW) return;const keep={S:VW.S,step:VW.step},v=clean(S.version||'');VW=null;document.body.classList.remove('viewing');render();
+ toastU('Version '+v+' is now your current work. If you change it, saving makes it the next version.',()=>restoreSnap(keep))}
+function vwBar(){const el=$('vwbar');if(!el) return;el.hidden=!VW;if(!VW) return;
+ el.innerHTML='<div class="vwin"><span><b>You are looking at version '+esc(clean(S.version||''))+'</b>. It is read only. Your current work is kept.</span><span class="vwb"><button type="button" class="pri" id="vwBack">Back to current version</button><button type="button" id="vwMake">Make this my current work</button></span></div>'}
 function vDownload(v){const o=vList().find(x=>x.v===v);if(!o) return;const keep=S;
  let blob;try{S=Object.assign(JSON.parse(JSON.stringify(o.a)),{versions:keep.versions});for(const k in DEF) if(S[k]==null) S[k]=DEF[k];blob=toDocx('plain')}catch(e){blob=null}finally{S=keep;R=build()}
  if(!blob){toast('Could not build the Word file.');return}
@@ -1153,7 +1172,7 @@ function render(full){
  if(pv){FLASH=0;flashNew(pv)}if(full!==false) renderQ(R);
  else{$('qpanel').querySelectorAll('[data-secno]').forEach(h=>{h.textContent=secNo(+h.dataset.secno)});$('qpanel').querySelectorAll('select.xsel').forEach(t=>{if(t!==document.activeElement){const a=(S.xsecs||[])[+t.dataset.i]||{};t.innerHTML=secOpts(a.at||'')}});const c=$('qpanel').querySelector('.cnt'),st=STEPS[step];if(c&&st.fields.length){const vis=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S)));c.textContent=vis.filter(f=>S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length+' of '+vis.length+' answered'}}
  {const t=$('togTop');if(!t.dataset.c){const blank=!hasAny();t.querySelector('.ml').textContent=blank?'See example':'Start over';t.querySelector('.ms').textContent=blank?'Fill the form with an example company':'Clear all answers and text changes, and start again';t.classList.toggle('ex',blank)}}
- vTag();persist();
+ vTag();vwBar();persist();
 }
 function flashNew(pv){
  const nw=[...$('paper').querySelectorAll('p,li,tr,h1,h3')].filter(e=>!pv.has(e.textContent)&&!e.closest('[data-fine]'));if(!nw.length) return;
@@ -1186,8 +1205,8 @@ $('qpanel').addEventListener('click',e=>{
  if(b.dataset.vbig!=null){if(b.dataset.vbig==='1') S._vb=true;else delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}
  if(b.dataset.vdl) return vDownload(b.dataset.vdl);
  if(b.dataset.vopen){const safe=vState().same;
-  return safe?vOpen(b.dataset.vopen):tap2(b,'Tap again: replaces your unsaved work',()=>vOpen(b.dataset.vopen))}
- if(b.dataset.vdel) return tap2(b,'Tap again to delete',()=>{const v=b.dataset.vdel;S.versions=vList().filter(x=>x.v!==v);if(!S.versions.length) delete S.versions;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('Version '+v+' is deleted.')});
+  return vView(b.dataset.vopen)}
+ if(b.dataset.vdel){const sn=snapNow();const v=b.dataset.vdel;S.versions=vList().filter(x=>x.v!==v);if(!S.versions.length) delete S.versions;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toastU('Version '+v+' is deleted.',()=>restoreSnap(sn));return}
  if(b.id==='nx'){okStep(step);return go(step+1)}
  if(b.id==='bk') return go(step-1);
  if(b.dataset.go!=null) return go(+b.dataset.go,b.dataset.fid);
@@ -1206,20 +1225,19 @@ $('qpanel').addEventListener('click',e=>{
   const f=b.dataset.ckd&&$('qpanel').querySelector('.cb[data-ckd="'+b.dataset.ckd+'"]');f&&f.focus({preventScroll:true});return}
  if(b.id==='sv') return saveAnswers();
  if(b.id==='ld') return askOpen(b,()=>{b.textContent='Tap again to open a file'},()=>{b.textContent='Open file'});
- if(b.id==='rs'){if(b.dataset.c){S=Object.assign({},DEF);step=0;render();toast('Answers cleared')}else{b.dataset.c='1';b.textContent='Tap again to clear';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Start over'}},3000)}}
+ if(b.id==='rs') return doReset();
 });
 $('qpanel').addEventListener('input',e=>{if(e.target.dataset.vn){S._vn=e.target.value;persist();return}if(e.target.id==='in-vb'){S._vb=e.target.checked||undefined;if(!S._vb) delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
 $('qpanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f==='xsecs'){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$(e.target.id);el&&el.focus({preventScroll:true})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b) go(+b.dataset.step)});
 $('paper').addEventListener('click',e=>{const sb=e.target.closest('button[data-hide],button[data-unhide],button[data-delx]');
- if(sb){if(sb.dataset.delx!=null){const i=+sb.dataset.delx,a=(S.xsecs||[]).slice(),nm=clean((a[i]&&a[i].name)||'this section');return tap2(sb,'Tap again to delete '+nm,()=>{a.splice(i,1);S.xsecs=a;render();toast('Your own section is deleted.')})}return sb.dataset.hide?setHide(sb.dataset.hide,true):setHide(sb.dataset.unhide,false)}
+ if(sb){if(sb.dataset.delx!=null){const i=+sb.dataset.delx,a=(S.xsecs||[]).slice(),nm=clean((a[i]&&a[i].name)||'this section');const sn=snapNow();a.splice(i,1);S.xsecs=a;render();toastU('Your section '+nm+' is deleted.',()=>restoreSnap(sn));return}return sb.dataset.hide?setHide(sb.dataset.hide,true):setHide(sb.dataset.unhide,false)}
  if(editing) return;const m=e.target.closest('mark');if(!m||!R) return;const o=R.open.find(x=>x.label===m.textContent);if(o&&FIELDS[o.id]){setView('q');go(FIELDS[o.id].step,o.id)}});
-const doReset=()=>{S=Object.assign({},DEF);step=0;render();window.scrollTo({top:0});toast('All answers cleared. The form is blank.')};
+const doReset=()=>{const sn=snapNow();S=Object.assign({},DEF,S.versions?{versions:S.versions}:{});step=0;render();window.scrollTo({top:0});toastU('All answers cleared. Your saved versions are kept.',()=>restoreSnap(sn))};
 const isEx=()=>!!(S._ex||S.company===EXAMPLE.company);
 $('togTop').onclick=e=>{const b=e.currentTarget;
  if(!hasAny()){closeMenu();S=JSON.parse(JSON.stringify(EXAMPLE));S._ex=1;render();toast('Example answers loaded. Open the menu and choose Start over to clear them.');return}
- if(isEx()||b.dataset.c){delete b.dataset.c;closeMenu();return doReset()}
- b.dataset.c='1';b.querySelector('.ml').textContent='Tap again to clear';b.querySelector('.ms').textContent='This clears every answer and text change';setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;render(false)}},3000)};
+ closeMenu();return doReset()};
 
 /* ---------------- menu ---------------- */
 function openMenu(){$('mnList').hidden=false;$('mnBtn').setAttribute('aria-expanded','true');syncMenu();const f=$('mnList').querySelector('.mi');f&&f.focus()}
@@ -1234,10 +1252,11 @@ $('mnList').addEventListener('keydown',e=>{const it=[...$('mnList').querySelecto
  else if(e.key==='ArrowDown'){e.preventDefault();it[(i+1)%it.length].focus()}
  else if(e.key==='ArrowUp'){e.preventDefault();it[(i-1+it.length)%it.length].focus()}
  else if(e.key==='Tab') closeMenu()});
-$('miEdit').onclick=()=>{closeMenu();setEditing(!editing)};
+$('miEdit').onclick=()=>{closeMenu();if(VW){toast('Go back to your current version to change the text.');return}setEditing(!editing)};
 $('miFile').onclick=()=>{closeMenu();saveFile()};
 const toVer=()=>{setView('q');go(SI('review'));requestAnimationFrame(()=>{const el=$('verbox');el&&el.scrollIntoView({block:'start',behavior:'smooth'})})};
 $('miVer').onclick=()=>{closeMenu();toVer()};
+$('vwbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;if(b.id==='vwBack') vBack();if(b.id==='vwMake') vMakeCurrent()});
 /* header version label: a dropdown with every saved version, to open or download any of them */
 function vPopHtml(){const {cv,me,same}=vState(),L=vList().slice().sort((a,b)=>vcmp(b.v,a.v));
  let x='<div class="vph">Versions of this policy</div>';
@@ -1250,13 +1269,12 @@ $('vtag').onclick=e=>{e.stopPropagation();vPopShow($('vpop').hidden)};
 $('vpop').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b) return;
  if(b.dataset.tover){vPopShow(false);return toVer()}
  if(b.dataset.vdl) return vDownload(b.dataset.vdl);
- if(b.dataset.vopen){const v=b.dataset.vopen,go=()=>{vPopShow(false);setView('q');vOpen(v)};return vState().same?go():tap2(b,'Tap again: replaces unsaved work',go)}});
+ if(b.dataset.vopen){vPopShow(false);return vView(b.dataset.vopen)}});
 document.addEventListener('click',()=>{if(!$('vpop').hidden) vPopShow(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vpop').hidden){vPopShow(false);$('vtag').focus()}});
 $('miOpen').onclick=e=>{const b=e.currentTarget;askOpen(b,()=>{b.querySelector('.ml').textContent='Tap again to open a file';b.querySelector('.ms').textContent='The file replaces the answers on screen'},()=>{b.querySelector('.ml').textContent='Open file';b.querySelector('.ms').textContent='Carry on from a file you saved'},()=>closeMenu())};
 // Opening a file replaces the work on screen, so ask for a second tap when there is work to lose.
-function askOpen(b,warn,undo,go){if(!hasAny()||b.dataset.c){delete b.dataset.c;undo();go&&go();$('fLoad').click();return}
- b.dataset.c='1';warn();setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;undo()}},3000)}
+function askOpen(b,warn,undo,go){go&&go();$('fLoad').click()}
 $('miGB').onclick=()=>{closeMenu();runSpell('GB')};
 $('miUS').onclick=()=>{closeMenu();runSpell('US')};
 
@@ -1292,7 +1310,7 @@ $('ebar').addEventListener('pointerdown',e=>{if(e.target.closest('#eRestore')) e
 $('ebar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;
  if(b.id==='eDone') return setEditing(false);
  if(b.id==='eRestore'&&eFocus){const k=eKey(eFocus);setEdit(k,k.slice(k.indexOf('|')+1));const y=window.scrollY;render(false);window.scrollTo(0,y);toast('Original wording restored.');return}
- if(b.id==='eUndo'){if(b.dataset.c){delete S.edits;render(false);toast('All text changes undone.')}else{b.dataset.c='1';b.textContent='Tap again to undo all';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Undo all changes'}},3000)}}});
+ if(b.id==='eUndo'){const sn=snapNow();delete S.edits;render(false);toastU('All text changes undone.',()=>restoreSnap(sn))}});
 
 /* ---------------- spell check (in the browser, no service is called) ---------------- */
 const SPK='aipb2:spell'+(BU?':u:'+BU:'');
@@ -1365,6 +1383,10 @@ $('paper').addEventListener('click',e=>{const a=e.target.closest('a[data-toc]');
 function setView(v){view=v;document.body.dataset.view=v;$('tQ').setAttribute('aria-pressed',String(v==='q'));$('tP').setAttribute('aria-pressed',String(v==='p'))}
 $('tQ').onclick=()=>setView('q');$('tP').onclick=()=>setView('p');
 $('fLoad').onchange=e=>{const fl=e.target.files[0];e.target.value='';if(fl) openFile(fl)};
+/* one tap does it; a toast offers Undo for 10 seconds instead of asking to tap twice */
+const snapNow=()=>({S:JSON.parse(JSON.stringify(S)),step});
+function restoreSnap(sn){S=sn.S;step=sn.step;render();toast('Undone.')}
+function toastU(m,undo){$('toasts').replaceChildren();const t=document.createElement('div');t.className='toast tu';t.setAttribute('role','status');const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.textContent='Undo';b.onclick=()=>{t.remove();undo()};t.append(sp,b);$('toasts').appendChild(t);setTimeout(()=>t.remove(),10000)}
 function toast(m){$('toasts').replaceChildren();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;$('toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
 {const U=window.__BUILDER_USER__;if(U&&(U.name||U.user)){const n=String(U.name||U.user),c=String(U.company||'');$('whoName').textContent=n;$('whoCo').textContent=c;$('whoAv').textContent=n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();const pf=$('whoPf');pf.setAttribute('aria-label','Signed in as '+n+(c?', '+c:''));pf.setAttribute('aria-describedby','whoTip');pf.addEventListener('click',e=>{e.stopPropagation();pf.classList.toggle('open')});document.addEventListener('click',()=>pf.classList.remove('open'));document.querySelector('#who .out').addEventListener('click',()=>flush());$('who').hidden=false}}
 const setHH=()=>document.documentElement.style.setProperty('--hh',($('top').offsetHeight||70)+'px');
@@ -1390,8 +1412,8 @@ function openFile(fl){
   if(!j||typeof j!=='object'||(j.app!==FAPP&&j.app!=='ai-policy-builder-v2')||!j.answers||typeof j.answers!=='object'||Array.isArray(j.answers)){toast(bad);return}
   if((j.format|0)>1){toast('This file was saved by a newer version of the builder. Please reload the page and try again.');return}
   const a={};Object.keys(j.answers).forEach(k=>{if(!/^(__proto__|constructor|prototype)$/.test(k)) a[k]=j.answers[k]});
-  const oS=S,oStep=step;
-  try{S=Object.assign({},DEF,a);step=Math.max(0,Math.min(j.step|0,STEPS.length-1));render();window.scrollTo({top:0});toast('Opened '+fl.name+'. You can carry on where you left off.')}
+  const oS=S,oStep=step,hasA0=hasAny();
+  try{S=Object.assign({},DEF,a);step=Math.max(0,Math.min(j.step|0,STEPS.length-1));render();window.scrollTo({top:0});if(hasA0) toastU('Opened '+fl.name+'. You can carry on where you left off.',()=>restoreSnap({S:oS,step:oStep}));else toast('Opened '+fl.name+'. You can carry on where you left off.')}
   catch(x){S=oS;step=oStep;render();toast(bad)}
  }).catch(()=>toast('Could not read that file.'))}
 function downloadDocx(){try{save((slug(S.company)||'company')+'-ai-policy.docx',toDocx(),'Word policy')}catch(e){toast('Could not build the Word file.')}}
