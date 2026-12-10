@@ -715,11 +715,18 @@ function build0(){
   '**Moderate risk**: Client work and the use of company data, such as first drafts of '+(!isEx()&&!indSet?'⟬':'')+ind.deliv+'. Requires the approval of the tool approver.',
   '**High risk**: Large-scale processing of personal data, regulated records and any use affecting the rights of individuals. Requires the approval of the tool approver and the data protection officer, and a data protection impact assessment where required.',
   '**Prohibited**: Profiling, ranking or scoring of individuals, emotion recognition, social scoring, biometric categorisation and any unlawful use. Never approved; any such use is withdrawn without delay.']);
- H3('Managing AI risk');
- UL(['Decisions concerning individuals are always made by a person. Special category data is not processed by means of AI.',
-  'AI output is reviewed by '+revT()+' before it is relied upon or released, and AI does not send client communications, approve payments or execute agreements without human approval.']);
+ H3('Guiding principles and risk management');
+ P('The company’s use of AI is governed by the following principles and controls:');
+ UL(['**Fairness**: AI is used in a manner that avoids bias and produces fair outcomes for clients and individuals, irrespective of protected characteristics.',
+  '**Human oversight**: Decisions concerning individuals are always made by a person. AI output is reviewed by '+revT()+' before it is relied upon or released.',
+  '**Accountability**: Each AI tool and workflow has a named owner, and any harm caused by AI is identified, reported and remedied.',
+  '**Transparency**: The purpose, data and logic of each AI application are documented, and the company explains its use of AI to clients on request.',
+  '**Privacy and security**: Only the data necessary for a task is used, special category data is not processed by means of AI, and security controls apply from selection to retirement.',
+  '**Permitted use**: No prohibited application is approved. Any prohibited use that is identified is withdrawn without delay and reported to '+role('approver','tool approver')+'.',
+  '**Level of approval**: No AI application is deployed without the approval required for its risk level. AI does not send client communications, approve payments or execute agreements without human approval.',
+  '**Documentation**: Before deployment, each AI application is documented with its purpose and scope, the data it uses, the results of testing and the arrangements that apply if it fails. The level of detail corresponds to the risk level.']);
 
- cs=SI('inc');H('AI systems and workflows');
+ const incB=()=>{cs=SI('inc');if(S.build==='yes') H3('Approval, monitoring and retirement');else H('AI systems and workflows');
  P('The company introduces AI through a controlled process, from approval and deployment to monitoring, retirement and the handling of incidents. Before deployment, each new AI tool or workflow is assigned a risk level and approved in accordance with §§Risk level framework§§. Approved tools and workflows are reviewed '+need('review','review rhythm')+' to confirm that they remain appropriate and fit for purpose, and are retired when they are no longer required or no longer meet the requirements of this policy.');
  H3('Incident management');
  const IH={email:'a designated email address',form:'an incident form',chat:'a Teams or Slack channel',ticket:'an IT helpdesk ticket',manager:'their manager'};
@@ -730,8 +737,9 @@ function build0(){
   const lg=S.ilog==='yes'?A('All incidents are recorded in an incident log'):S.ilog==='no'?A('No incident log is kept yet'):S.ilog?A('The company is confirming whether it keeps an incident log'):a;
   const rv=S.ireview?' and reviewed '+A(S.ireview):b?' and reviewed '+b:'';
   if(lg) P(lg+(S.ilog==='yes'?rv:'')+'.');else if(rv) P('Incidents are'+rv.replace(/^ and/,'')+'.')}
+ cs=SI('people')};
  const it=[];
- cs=SI('people');
+ if(S.build!=='yes') incB();
 
  if(S.build==='yes'||S.build==='templates'){
   cs=SI('custom');
@@ -754,6 +762,7 @@ function build0(){
    P('These guardrails are embedded in the AI system and enforced through three layers of control:');
    UL(['Each workflow operates under a written rules file that specifies its permitted and prohibited actions, the data it may process and the circumstances in which human approval is required. Rules files are maintained under version control and reviewed upon each change.','Automated checks (hooks) are executed before and after each action. They block any action that would breach the company’s rules, such as the transmission of Restricted data or action without the required approval, and record each event.','Each workflow is governed by permission settings that specify the tools, files, data and actions it may access. All other access is blocked.']);
    P('These controls are tested prior to deployment and verified at each review.');
+   incB();cs=SI('custom');
   } else P('Shared prompts, templates and assistants are reviewed by a second person before they are made available, and are subject to the data rules in this policy.');
   cs=SI('people');
  }
