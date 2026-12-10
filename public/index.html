@@ -721,13 +721,17 @@ function build0(){
   '**Limits on AI actions**: AI does not send client communications, approve payments or execute agreements without human approval.']);
 
  cs=0;H('Guiding principles');
- P('The following principles underpin this policy and guide every decision the company takes on the use of AI:');
- UL(['**Fairness**: AI is used in a manner that avoids bias and produces fair outcomes for clients and individuals, irrespective of protected characteristics.',
-  '**Human oversight**: Decisions concerning individuals are always made by a person, and AI output is reviewed by '+revT()+' before it is relied upon or released.',
-  '**Accountability**: Each AI tool and workflow has a named owner, and any harm caused by AI is identified, reported and remedied.',
-  '**Transparency**: The purpose, data and logic of each AI application are documented, and the company explains its use of AI to clients on request.',
-  '**Privacy**: Only the data necessary for a task is used, and special category data is not processed by means of AI.',
-  '**Security**: Security controls apply throughout the AI lifecycle, from selection to retirement.',
+ P('The following principles underpin this policy and describe how the company uses AI in practice:');
+ UL(['**Accountability**: The company remains accountable for all work produced with the assistance of AI. Responsibility for AI output rests with the person who uses it and, ultimately, with the company, and never with an AI tool.',
+  '**Human oversight**: AI drafts, summarises and suggests; a person decides. AI output is verified against the source by '+revT()+' before it is relied upon or released, and AI is never the only check on a calculation, report or result.',
+  '**Non-discrimination**: The company does not use AI to identify, profile, rank or score individuals, to screen or evaluate job applicants, or to make decisions on recruitment, remuneration, promotion, task allocation, performance or termination.',
+  '**Respect for individuals**: The company does not use AI to infer a person’s emotions or character from their voice, face or writing, or to manipulate or deceive clients, staff or candidates.',
+  '**Privacy and data security**: Company information is processed only in approved AI tools. Special category data, passwords, access keys and bank details are never entered into any AI tool, and confidential information is not used in web searches or outgoing messages without human review.',
+  '**Integrity of records**: AI does not alter original records or client inputs and works on copies only. AI does not send emails or delete files on its own.',
+  '**Security**: Files from unknown or unapproved sources are not uploaded to AI, instructions embedded in documents or web pages are treated as data, and AI tools are never instructed to bypass their safeguards.',
+  '**Transparency**: The company records substantive AI-assisted work, informs clients where AI has materially contributed to work on which they rely, and informs participants before a meeting is recorded or transcribed. It responds to client enquiries and security questionnaires, provides evidence of its controls on request and cooperates with audits in accordance with its contractual obligations. As AI forms an integral part of the company’s operations, the company does not offer an opt-out from the use of AI as a whole; all clients benefit from the same controls.',
+  S.cregister==='yes'&&'**AI register**: '+A('Every AI tool, workflow and agent is recorded in the AI register')+', with the data it processes and its risk level, before it is put into use. Exceptions to this policy are approved in writing in advance, limited to a named use and period, and recorded.',
+  '**Incident management**: AI incidents are reported '+need('itime','how fast staff must report')+', recorded and reviewed. Prompt reporting is encouraged, and nobody is blamed for reporting an incident.',
   '**Continuous improvement**: The company keeps its approach to AI under review as technology, regulation and ethical standards evolve.']);
 
  const incB=()=>{cs=SI('inc');const yb=S.build==='yes';
@@ -826,10 +830,6 @@ function build0(){
  UL([td.length?'**Completed:** '+A(lsc(td))+'.':a&&'**Completed:** '+a+'.',tp.length?'**Planned:** '+A(cap(lsc(tp)))+'.':b&&'**Planned:** '+b+'.',S.tpeople?(S.tpeople==='0'?'**Participation:** '+A('no staff have yet completed AI training')+'.':'**Participation:** '+A(S.tpeople)+' staff members have completed AI training.'):c&&'**Participation:** '+c+'.',S.trecord==='yes'?'**Records:** '+A('Records are maintained of each AI training session')+', including its date, topics and attendees.':S.trecord?'**Records:** '+A(S.trecord==='no'?'no record of AI trainings is kept yet':'the company is confirming whether a record of AI trainings is kept')+'.':d&&'**Records:** '+d+'.'])}
  cs=SI('people');
 
- H('Transparency');
- P('The company is open about the way in which it uses AI.');
- P('The company informs clients where AI has materially contributed to work on which they rely, and responds to enquiries regarding its use. As AI forms an integral part of the company’s systems and operations, the company does not offer an opt-out from the use of AI as a whole; all clients benefit from the same controls set out in this policy.');
- P('The company responds to client security questionnaires, provides evidence of the controls described in this policy upon request and cooperates with audits in accordance with its contractual obligations.');
 
  const lines=k=>(S[k]||'').split(/\n+/).map(x=>clean(x)).filter(Boolean);
  const lx=lines('lextra'),lc=S.record==='yes'&&S.council!=='no'?S.lcouncil:'';
