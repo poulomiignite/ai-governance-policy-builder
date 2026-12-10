@@ -358,6 +358,15 @@ body.editing .paper mark{cursor:text}
 .vwb button.pri{background:#1d1a00;color:#ffe600}
 body.viewing .qpanel{pointer-events:none;opacity:.5}
 body.viewing .paper .secx,body.viewing .paper .secrm button{display:none}
+.paper h2:has(.secbtns){position:relative;padding-right:215px}
+.paper h2 .secbtns{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+.paper h2 .secbtns .secx{position:static;transform:none}
+.paper h2 .secmv{min-width:30px;font-size:14px;padding:4px 8px}
+.paper h2 .secmv:disabled{opacity:.35;cursor:default}
+.paper h2 .secmv:disabled:hover{color:var(--mute);border-color:var(--line)}
+@media (max-width:640px){.paper h2:has(.secbtns){padding-right:0}.paper h2 .secbtns{position:static;transform:none;margin:8px 0 0}}
+.seclist .mv{border:1px solid var(--line);background:transparent;border-radius:7px;padding:2px 8px;margin-right:6px;cursor:pointer;color:var(--mute);font:inherit;font-size:13px}
+.seclist .mv:disabled{opacity:.35;cursor:default}
 </style>
 
 <header class="top" id="top"><div class="gut topin">
@@ -544,8 +553,8 @@ const STEPS=[
   {id:'lrecordtext',type:'text',label:'Which ones, and what is required?',ph:'California: every participant agrees',show:s=>s.record==='yes'&&s.lrecord==='yes'},
   {id:'lregs',type:'rows',label:'Legal requirements to add to the policy',help:'One per regulation. Each one becomes a row in the Legal regulations appendix.',cols:[['reg','Regulation','Swiss Federal Act on Data Protection'],['where','Countries where it applies','Switzerland'],['what','How we align','Personal data is stored in Switzerland or the EU']]},
  ]},
- {key:'extra',name:'Add more',title:'Add or remove sections',lead:'Remove any section you do not need, or add your own, such as a topic that is specific to your company. The sections are renumbered for you.',fields:[
-  {id:'hide',type:'hide',label:'Sections in your policy',help:'A removed section disappears from the policy, the table of contents and the Word file. You can put it back at any time.'},
+ {key:'extra',name:'Add more',title:'Add, remove or reorder sections',lead:'Remove any section you do not need, move sections up or down with the arrows, or add your own, such as a topic that is specific to your company. The sections are renumbered for you.',fields:[
+  {id:'hide',type:'hide',label:'Sections in your policy',help:'A removed section disappears from the policy, the table of contents and the Word file. You can put it back at any time. The arrows here and next to each heading in the policy change the order.'},
   {id:'xadd',type:'one',label:'Do you want to add a section of your own?',opts:[['yes','Yes'],['no','No']]},
   {id:'xsecs',type:'secs',label:'Your sections',help:'Write in the same voice as the rest of the policy: what your company does, in line with the rules that apply. Start a line with a dash (-) to make a bullet point.',show:s=>s.xadd==='yes'}
  ]},
@@ -958,10 +967,16 @@ function build0(){
  const base=secs.map(q=>q.x),out=XS.filter(c=>c.at==='^');
  secs.forEach(q=>{out.push(q);XS.filter(c=>c.at==='after:'+q.x).forEach(c=>out.push(c))});
  XS.filter(c=>c.at!=='^'&&!base.includes(c.at.slice(6))).forEach(c=>out.push(c));
+ /* the company's own section order (moved with the arrows): sections not in the saved order keep their place after their default neighbour */
+ const ky=q=>q.i==null?q.x:'x'+q.i;
+ if(Array.isArray(S.order)&&S.order.length){const m=new Map(out.map(q=>[ky(q),q])),res=[];
+  S.order.map(k=>SECREN[k]||k).forEach(k=>{const q=m.get(k);if(q&&!res.includes(q)) res.push(q)});
+  const dk=out.map(ky);dk.forEach((k,j)=>{const q=m.get(k);if(res.includes(q)) return;let p=-1;for(let t=j-1;t>=0;t--){const r=res.indexOf(m.get(dk[t]));if(r>=0){p=r;break}}res.splice(p+1,0,q)});
+  out.length=0;out.push(...res)}
  const snum={},xnum={};out.filter(q=>!isH(q)).forEach((q,k)=>{if(q.i==null) snum[q.x]=k+1;else xnum[q.i]=k+1});
  /* removed sections: left out of the policy, the contents and Word; the preview shows a line to put them back */
- const RMV=[];B.length=0;B.push(...pre);let kn=0;
- out.forEach(q=>{if(isH(q)){RMV.push(q.h,...q.bl);B.push({t:'rm',nm:q.x,s:q.h.s});return}kn++;B.push(Object.assign({},q.h,q.i==null?{x:kn+'. '+q.x,hn:q.x}:{x:kn+'. '+q.x,xi:q.i}));B.push(...q.bl)});
+ const RMV=[];B.length=0;B.push(...pre);let kn=0;const nv=out.filter(q=>!isH(q)).length;
+ out.forEach(q=>{if(isH(q)){RMV.push(q.h,...q.bl);B.push({t:'rm',nm:q.x,s:q.h.s});return}kn++;B.push(Object.assign({},q.h,q.i==null?{x:kn+'. '+q.x,hn:q.x}:{x:kn+'. '+q.x,xi:q.i},{mk:ky(q),mu:kn>1,md:kn<nv}));B.push(...q.bl)});
  const appN=app.length?app[0].x:'';
  if(app.length&&HID.has(appN)){RMV.push(...app);B.push({t:'rm',nm:appN,s:app[0].s,f:1})}else{if(app.length) app[0].hn=appN;B.push(...app)}
  const rmT=JSON.stringify(RMV),kpT=JSON.stringify(B);
@@ -991,7 +1006,7 @@ function build0(){
  markAnswers(B);
  const ol=new Set(op2.map(o=>o.label)),ns={};const needs=NEEDS.filter(o=>!ns[o.label]&&(ns[o.label]=1)&&FIELDS[o.id]).map(o=>({id:o.id,label:o.label,done:!ol.has(o.label)}));
  op2.forEach(o=>{if(!ns[o.label]){ns[o.label]=1;needs.push({id:o.id,label:o.label,done:false})}});
- return {B,open:op2,needs,gov:GOV,secs:base.filter(t=>!HID.has(t)).map(t=>[t,snum[t]]),all:out.map(q=>q.i==null?[q.x,snum[q.x]||0]:[q.x,xnum[q.i]||0,1]).concat(appN?[[appN,0]]:[]),hidden:HID,xnum,last:out.length-RMV.filter(b=>b.t==='h2').length};
+ return {B,open:op2,needs,gov:GOV,secs:base.filter(t=>!HID.has(t)).map(t=>[t,snum[t]]),all:out.map(q=>q.i==null?[q.x,snum[q.x]||0,0,q.x]:[q.x,xnum[q.i]||0,1,'x'+q.i]).concat(appN?[[appN,0]]:[]),order:out.map(ky),hidden:HID,xnum,last:out.length-RMV.filter(b=>b.t==='h2').length};
 }
 
 /* ---------------- text edits: wording changed by hand in the preview ---------------- */
@@ -1072,7 +1087,7 @@ function renderPaper(R){
   const c=b.s===step?' class="cur"':'',d=' data-s="'+b.s+'"'+(b.f?' data-fine="1"':'')+pa(b.pd);
   if(b.t==='h1') return ''; // the preview starts at Document details; cover, How to use and contents are only in the Word files
   if(b.t==='rm') return '<div class="secrm"'+d+'><span><b>Removed:</b> '+esc(clean(b.nm))+'</span><button type="button" class="pb" data-unhide="'+esc(b.nm)+'">Put back</button></div>';
-  if(b.t==='h2'&&!E&&(b.hn||b.xi!=null)) return '<h2'+d+c+'>'+inl(b.x)+'<button type="button" class="secx" '+(b.hn?'data-hide="'+esc(b.hn)+'"':'data-delx="'+b.xi+'"')+' title="Remove this section from your policy">Remove section</button></h2>';
+  if(b.t==='h2'&&!E&&(b.hn||b.xi!=null)) return '<h2'+d+c+'>'+inl(b.x)+'<span class="secbtns"><button type="button" class="secx secmv" data-mv="'+esc(b.mk)+'" data-d="-1"'+(b.mu?'':' disabled')+' title="Move this section up" aria-label="Move section up">↑</button><button type="button" class="secx secmv" data-mv="'+esc(b.mk)+'" data-d="1"'+(b.md?'':' disabled')+' title="Move this section down" aria-label="Move section down">↓</button><button type="button" class="secx" '+(b.hn?'data-hide="'+esc(b.hn)+'"':'data-delx="'+b.xi+'"')+' title="Remove this section from your policy">Remove section</button></span></h2>';
   if(b.t==='h2') return E?'<h2'+d+c+'>'+(b.n?'<span class="hn">'+esc(b.n)+'</span>':'')+'<span'+ea(b.k,b.e)+'>'+inl(b.x.slice(b.n.length))+'</span></h2>':'<h2'+d+c+'>'+inl(b.x)+'</h2>';
   if(b.t==='h3') return '<h3'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</h3>';
   if(b.t==='p') return '<p'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</p>';
@@ -1122,8 +1137,10 @@ function fieldHtml(f){
   x+='<p class="vinfo">'+(!L.length?'This is version <b>1.0</b>.':me&&same?'This is version <b>'+esc(cv)+'</b>, saved '+esc(fmtDate(me.d))+'.':'This is version <b>'+esc(cv)+'</b>, with changes since you saved it.')+'</p><span class="h">The version number goes up each time you save a version. When you are done, save it as a version on the Download step.</span>';
  } else if(f.type==='hide'){
   const L=(R&&R.all)||[],H=(R&&R.hidden)||new Set();
-  x+='<ul class="ck seclist">'+L.map(([t,k,own])=>{if(own) return '<li><span class="ct">'+(k?k+'. ':'')+esc(clean(t))+' <em>(your own section, below)</em></span></li>';const off=H.has(t);return '<li'+(off?' class="off"':'')+'><span class="ct">'+(off?'':(k?k+'. ':''))+esc(clean(t))+(off?' <em>(removed)</em>':'')+'</span>'+(off?'<button type="button" class="pb" data-unhide="'+esc(t)+'">Put back</button>':'<button type="button" class="rm" data-hide="'+esc(t)+'">Remove</button>')+'</li>'}).join('')+'</ul>';
+  const vis=L.filter(([t,k,own,mk])=>mk&&(own||!H.has(t))).map(r=>r[3]);const MV=mk=>{const i=vis.indexOf(mk);return '<span class="mvs"><button type="button" class="mv" data-mv="'+esc(mk)+'" data-d="-1"'+(i>0?'':' disabled')+' title="Move up" aria-label="Move up">↑</button><button type="button" class="mv" data-mv="'+esc(mk)+'" data-d="1"'+(i>=0&&i<vis.length-1?'':' disabled')+' title="Move down" aria-label="Move down">↓</button></span>'};
+  x+='<ul class="ck seclist">'+L.map(([t,k,own,mk])=>{if(own) return '<li><span class="ct">'+(k?k+'. ':'')+esc(clean(t))+' <em>(your own section, below)</em></span>'+MV(mk)+'</li>';const off=H.has(t);return '<li'+(off?' class="off"':'')+'><span class="ct">'+(off?'':(k?k+'. ':''))+esc(clean(t))+(off?' <em>(removed)</em>':'')+'</span>'+(off||!mk?'':MV(mk))+(off?'<button type="button" class="pb" data-unhide="'+esc(t)+'">Put back</button>':'<button type="button" class="rm" data-hide="'+esc(t)+'">Remove</button>')+'</li>'}).join('')+'</ul>';
   if(H.size>1) x+='<button type="button" class="link" data-unhideall="1">Put all sections back</button>';
+  if(Array.isArray(S.order)&&S.order.length) x+='<button type="button" class="link" data-resetorder="1">Back to the standard order</button>';
  } else if(f.type==='area'){
   x+='<textarea id="in-'+f.id+'" data-f="'+f.id+'">'+esc(S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'')+'</textarea>';
  } else {
@@ -1193,6 +1210,11 @@ const qOff=id=>Array.isArray(S.qoff)&&S.qoff.includes(id);
 function setQ(id,on){const sn=snapNow();const a=(Array.isArray(S.qoff)?S.qoff:[]).filter(x=>x!==id);if(on) a.push(id);if(a.length) S.qoff=a;else delete S.qoff;
  const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;
  if(on) toastU('Removed from the policy. You can put it back any time.',()=>restoreSnap(sn));else toast('Put back in the policy.')}
+function moveSec(k,d){if(!R||!R.order) return;const a=R.order.slice(),H=R.hidden||new Set(),i=a.indexOf(k);if(i<0) return;
+ let j=i+d;while(j>=0&&j<a.length&&H.has(a[j])) j+=d;if(j<0||j>=a.length) return;
+ const sn=snapNow();a.splice(i,1);a.splice(j,0,k);S.order=a;
+ const y=$('qpanel').scrollTop,py=$('paper').parentElement?$('paper').parentElement.scrollTop:0;render();$('qpanel').scrollTop=y;
+ toastU('Section moved '+(d<0?'up':'down')+'.',()=>restoreSnap(sn))}
 function setHide(t,on){const a=(Array.isArray(S.hide)?S.hide:[]).filter(x=>x!==t&&SECREN[x]!==t);if(on) a.push(t);if(a.length) S.hide=a;else delete S.hide;
  const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;
  toast(on?'Section removed. To put it back, use the line in the policy or step '+(SI('extra')+1)+'.':'Section put back.')}
@@ -1268,6 +1290,8 @@ $('qpanel').addEventListener('click',e=>{
  if(b.dataset.qoff) return setQ(b.dataset.qoff,b.getAttribute('aria-pressed')!=='true');
  if(b.dataset.qon) return setQ(b.dataset.qon,false);
  if(b.dataset.unhide) return setHide(b.dataset.unhide,false);
+ if(b.dataset.mv){return moveSec(b.dataset.mv,+b.dataset.d)}
+ if(b.dataset.resetorder){const sn=snapNow();delete S.order;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toastU('Sections are back in the standard order.',()=>restoreSnap(sn));return}
  if(b.dataset.unhideall){delete S.hide;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;toast('All sections are back.');return}
  if(b.dataset.vsave) return vSave();
  if(b.dataset.tover) return toVer();
@@ -1299,7 +1323,8 @@ $('qpanel').addEventListener('click',e=>{
 $('qpanel').addEventListener('input',e=>{if(e.target.dataset.vn){S._vn=e.target.value;persist();return}if(e.target.id==='in-vb'){S._vb=e.target.checked||undefined;if(!S._vb) delete S._vb;const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}const id=e.target.dataset.f;if(!id) return;okField(id);FLASH=1;if(qOff(id)){S.qoff=S.qoff.filter(x=>x!==id);if(!S.qoff.length) delete S.qoff;const fe=$('f-'+id);if(fe){fe.classList.remove('qoff');const q=fe.querySelector('.qrm');q&&q.setAttribute('aria-pressed','false');const n=fe.querySelector('.qnote');n&&n.remove()}}if(e.target.dataset.k){const a=(S[id]||[]).slice(),i=+e.target.dataset.i;while(a.length<=i)a.push({});a[i]=Object.assign({},a[i],{[e.target.dataset.k]:e.target.value});S[id]=a}else S[id]=e.target.value;render(false)});
 $('qpanel').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f==='xsecs'){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const el=$(e.target.id);el&&el.focus({preventScroll:true})}});
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b) go(+b.dataset.step)});
-$('paper').addEventListener('click',e=>{const sb=e.target.closest('button[data-hide],button[data-unhide],button[data-delx]');
+$('paper').addEventListener('click',e=>{const mv=e.target.closest('button[data-mv]');if(mv){if(!mv.disabled) moveSec(mv.dataset.mv,+mv.dataset.d);return}
+ const sb=e.target.closest('button[data-hide],button[data-unhide],button[data-delx]');
  if(sb){if(sb.dataset.delx!=null){const i=+sb.dataset.delx,a=(S.xsecs||[]).slice(),nm=clean((a[i]&&a[i].name)||'this section');const sn=snapNow();a.splice(i,1);S.xsecs=a;render();toastU('Your section '+nm+' is deleted.',()=>restoreSnap(sn));return}return sb.dataset.hide?setHide(sb.dataset.hide,true):setHide(sb.dataset.unhide,false)}
  if(editing) return;const m=e.target.closest('mark');if(!m||!R) return;const o=R.open.find(x=>x.label===m.textContent);if(o&&FIELDS[o.id]){setView('q');go(FIELDS[o.id].step,o.id)}});
 const doReset=()=>{const sn=snapNow();S=Object.assign({},DEF,S.versions?{versions:S.versions}:{});step=0;render();window.scrollTo({top:0});toastU('All answers cleared. Your saved versions are kept.',()=>restoreSnap(sn))};
