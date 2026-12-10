@@ -669,13 +669,13 @@ function build0(){
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
 
  cs=0;B.push({t:'h1',x:co+': AI Governance Policy',s:0});
- B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',cap(role('owner','policy owner').replace(/^the /,''))],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Applies to','All staff, contractors and interns'+(multi?' in every company and country of the group':'')]]});
+ B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',cap(role('owner','policy owner').replace(/^the /,''))],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
 
  cs=0;H('Purpose and scope');
- P('This AI Governance Policy outlines the framework for governing the selection, development, deployment, operation and retirement of artificial intelligence (AI) systems at '+co+' (the company). The policy ensures that the use of AI aligns with the company’s core values, business objectives, legal and regulatory requirements and ethical standards. It defines the processes for risk management, data protection, accountability and human oversight, ensuring the responsible use of AI while maximising its benefits to the organisation and its clients. The company is committed to identifying, and aligning with, the laws and regulations that apply in the jurisdictions in which it operates.');
- P('This policy supports the identification and mitigation of risks associated with the use of AI, including inaccuracy, bias, breaches of confidentiality and information security risks. It is intended for the company’s clients, partners, vendors and auditors, and provides transparency on how AI is governed within the organisation.');
+ P('This AI Governance Policy sets out the principles and controls under which '+co+' (the company) selects, builds, deploys, operates and retires artificial intelligence (AI) systems. Its purpose is to ensure that every use of AI is consistent with the company’s values, its commercial objectives, its ethical standards and its legal and regulatory obligations. The policy establishes how AI-related risk is assessed, how data is protected, where accountability lies and how human oversight is maintained, so that the company and its clients obtain the benefits of AI in a responsible manner. The company identifies the laws and regulations applicable in each jurisdiction in which it operates and aligns its use of AI with them.');
+ P('The policy enables the company to recognise and reduce the risks that AI may present, such as inaccurate output, bias, loss of confidentiality and threats to information security. It is addressed to the company’s clients, partners, vendors and auditors, and gives them a clear account of how AI is governed within the organisation.');
  H3('Scope');
- P('This policy applies to all employees, contractors, interns and temporary staff'+(multi?' of all group companies and offices'+(ctry.length?' in '+list(cNames(true)):''):'')+' involved in the use, development or management of AI, and to all AI tools, systems and features used for company or client work, including AI capabilities embedded in existing software. The operational rules for staff are set out in '+aup+', which implements this policy.');
+ P('This policy covers all AI tools, systems and features used by or on behalf of the company'+(multi?', in all group companies and offices'+(ctry.length?' in '+list(cNames(true)):''):'')+' for company or client work, including AI capabilities embedded in existing software, and all persons who use, develop or manage AI for the company. Internal operating rules are set out separately in '+aup+'.');
  if(!isEx()){
   const iT=!indSet?'⟦your industry⟧':S.industry==='other'?(val('industryother')?'the '+A(val('industryother'))+' sector':'⟦your industry⟧'):'the '+A(lc1(OPL('industry',S.industry)))+' sector';
   const cT=ctry.length?A(list(cNames(true))):'⟦countries you work in⟧';
@@ -689,27 +689,27 @@ function build0(){
 
  cs=0;H('Definitions');
  P('This policy uses the following terms:');
- UL(['**Artificial intelligence (AI)**: Computer systems, software or technologies capable of performing tasks that typically require human intelligence, including large language models, chatbots, AI agents, machine learning algorithms and image and speech recognition. For the purpose of this policy, any tool or application that processes data and generates content, or makes recommendations, predictions or decisions, based on learned patterns is considered AI.',
+ UL(['**Artificial intelligence (AI)**: Technology that performs tasks ordinarily associated with human reasoning, such as large language models, chatbots, AI agents, machine learning and image or speech recognition. Within this policy, AI includes any tool or application that draws on learned patterns to produce content, recommendations, predictions or decisions from data.',
   S.build==='yes'&&'**AI system**: The integrated AI environment that the company develops and operates, referred to as '+SYS+'. It comprises the company’s AI workflows, agents and integrations and its central knowledge base (the company brain).',
   S.build==='yes'&&'**Workflow**: An automated sequence of steps performed by the AI system for a defined purpose, such as the processing of invoices or the preparation of reports.',
   '**Approved AI tool**: An AI tool that is listed in §§Vendors and AI procurement§§ and used under a paid business account held in the company’s name.',
   '**Vendor AI technology**: AI technology developed by a third party and used within the company’s systems, including AI features embedded in existing software.',
   '**AI output**: Any content, analysis, recommendation or other result generated by AI.',
-  '**Risk-based approach**: The application of a level of scrutiny to each AI application that is proportionate to its assessed risk. The level of risk is assessed by both the severity and the likelihood of potential harm.',
-  '**AI lifecycle**: The stages of selecting or developing, testing, deploying, monitoring and retiring an AI application.',
+  '**Risk-based approach**: The principle that the depth of review and approval for an AI application reflects its risk, determined by how serious and how likely any resulting harm would be.',
+  '**AI lifecycle**: The period from the selection or development of an AI application, through its testing, deployment and monitoring, to its retirement.',
   '**Personal data** and **special category data**: These terms have the meaning given to them in the GDPR.',
   '**Prompt injection**: Hidden or malicious instructions embedded in emails, documents or web pages that attempt to make an AI tool act outside its intended purpose.']);
  cs=SI('people');
  H('Roles and responsibilities');
- P('Establishing clear roles and responsibilities is essential to ensure accountability and transparency throughout the AI lifecycle. This section defines the key stakeholders involved in AI governance, risk management and oversight at the company. By assigning specific responsibilities to each role, the company ensures that AI is deployed and managed effectively, while minimising risks related to ethics, security and compliance.');
+ P('Accountability for AI requires that each responsibility is assigned to a named role at every stage of the AI lifecycle. This section identifies the persons and groups who govern, approve and oversee AI at the company, and the duties allocated to each, so that AI is introduced and managed in a controlled manner and ethical, security and compliance risks are kept to a minimum.');
  const wn=(r,id)=>val(id)?r+', '+val(id):r;
- const rr=[['Role','Who','Responsibility'],['Policy owner',wn(cap(role('owner','policy owner').replace(/^the /,'')),'ownername'),'Maintains this policy and reviews it '+need('review','review rhythm')+'.'],['Tool approver',cap(role('approver','tool approver').replace(/^the /,'')),'Approves new AI tools and higher-risk uses, and maintains the list of approved tools.'],['Data protection officer',need('dpo','data protection officer'),'Oversees personal data, data processing agreements and impact assessments.']].concat(val('compname')?[['Compliance officer',val('compname'),'Monitors the alignment of the company’s use of AI with applicable law and its contractual obligations.']]:sl('compname','compliance officer name')?[['Compliance officer','⟦compliance officer name⟧','Monitors the alignment of the company’s use of AI with applicable law and its contractual obligations.']]:[]).concat(S.build==='yes'?[['AI architect','Poulomi Basu of Ignite AI Consulting, external consultant','Designs and builds the company’s AI system, its architecture and its guardrails.']]:[]).concat(val('aipm')?[['AI project manager',val('aipm'),'Leads AI projects and maintains the AI register.']]:[]).concat((S.revs||[]).includes('lead')?[['AI lead',val('aipm')||'one leader for the whole company','Sets standards for the review of AI output and responds to staff enquiries.']]:[]).concat((S.revs||[]).includes('champs')?[['AI champions','one per department','Support the use of AI within their department, review AI output and escalate questions and incidents.']]:[]).concat([['All staff','all employees and contractors','Comply with '+aup+' and report incidents.']]);
+ const rr=[['Role','Who','Responsibility'],['Policy owner',wn(cap(role('owner','policy owner').replace(/^the /,'')),'ownername'),'Maintains this policy and reviews it '+need('review','review rhythm')+'.'],['Tool approver',cap(role('approver','tool approver').replace(/^the /,'')),'Approves new AI tools and higher-risk uses, and maintains the list of approved tools.'],['Data protection officer',need('dpo','data protection officer'),'Oversees personal data, data processing agreements and impact assessments.']].concat(val('compname')?[['Compliance officer',val('compname'),'Monitors the alignment of the company’s use of AI with applicable law and its contractual obligations.']]:sl('compname','compliance officer name')?[['Compliance officer','⟦compliance officer name⟧','Monitors the alignment of the company’s use of AI with applicable law and its contractual obligations.']]:[]).concat(S.build==='yes'?[['AI architect','Poulomi Basu of Ignite AI Consulting, external consultant','Designs and builds the company’s AI system, its architecture and its guardrails.']]:[]).concat(val('aipm')?[['AI project manager',val('aipm'),'Leads AI projects and maintains the AI register.']]:[]).concat((S.revs||[]).includes('lead')?[['AI lead',val('aipm')||'one leader for the whole company','Sets standards for the review of AI output and responds to staff enquiries.']]:[]).concat((S.revs||[]).includes('champs')?[['AI champions','one per department','Support the use of AI within their department, review AI output and escalate questions and incidents.']]:[]).concat([['Personnel','employees and contractors','Use AI in accordance with '+aup+' and report incidents.']]);
  if(big&&S.approver!=='GROUP') rr.splice(3,0,['AI governance group','comprising the policy owner, the tool approver, the data protection officer, IT and a business lead','Meets '+need('review','review rhythm')+' to review the use of AI, incidents and new requests.']);
- P('The responsibilities for AI governance at the company are allocated as follows:');
+ P('Responsibility for AI governance is allocated as follows:');
  UL(rr.slice(1).map(r=>'**'+r[0]+'**'+(r[1]?' ('+r[1]+')':'')+': '+lcs(r[2])));
 
  cs=0;H('Risk level framework');
- P('AI systems inherently carry risks, from inaccurate output to ethical concerns such as bias or discrimination. This section defines the company’s approach to AI risk and categorises each AI application as low, moderate or high risk, or as prohibited, providing a structured approach for assessing and managing risks according to the potential impact of each application.');
+ P('Every use of AI involves some degree of risk, ranging from incorrect output to ethical issues such as bias or unfair treatment. The company therefore classifies each AI application as low, moderate or high risk, or as prohibited, and matches the controls applied to the potential impact of that application.');
  P(S.build==='yes'?'The company deploys AI across all functions and departments through '+SYS+', which integrates the company’s tools, data and people, in order to enhance the efficiency, quality and consistency of its work.':'The company deploys approved AI tools across all functions and departments in order to enhance the efficiency, quality and consistency of its work.');
  H3('Risk levels');
  P('Before a new AI tool, feature or workflow is deployed, it is assigned to one of the following risk levels:');
@@ -718,15 +718,15 @@ function build0(){
   UL(['**Low risk**: Internal, low-impact use of AI, such as grammar and formatting checks, research using public sources, the summarisation of '+(!isEx()&&!indSet?'⟬':'')+ind.sources+', the drafting of routine correspondence and the organisation of tasks, which poses minimal risk to clients or employees. Low-risk use requires an approved AI tool and the review of the output by a qualified person.',
    '**Moderate risk**: Use of AI in client work or in connection with company data, such as the preparation of first drafts of '+(!isEx()&&!indSet?'⟬':'')+ind.deliv+', '+ix+ds+'data analysis and reporting, and the preparation of meeting minutes, where inaccurate output could have operational or reputational consequences. Moderate-risk use requires the approval of the tool approver and a review for confidential or personal data.',
    '**High risk**: Use of AI involving the large-scale processing of personal data, regulated records, any use affecting the rights of individuals, and AI meeting recorders, where errors could have significant legal or reputational consequences. High-risk use requires the approval of the tool approver and the data protection officer, a data protection impact assessment where required, testing and logging.',
-   '**Prohibited AI**: The use of AI to evaluate, profile, rank or score individuals, or to draw inferences about individuals from their personal data; emotion recognition, social scoring or biometric categorisation; the generation of sexual or intimate imagery of real persons without their consent, or of any child sexual abuse material; and the use of AI to circumvent security controls, licence terms or the rights of third parties.'])}
- H3('A risk-based approach to managing AI');
- UL(['**Permitted use**: AI that falls within the prohibited category is not deployed under any circumstances. Any such AI identified within the organisation is decommissioned promptly, and the matter is escalated to '+role('approver','tool approver')+'.',
+   '**Prohibited**: The use of AI to evaluate, profile, rank or score individuals, or to draw inferences about individuals from their personal data; emotion recognition, social scoring or biometric categorisation; the generation of sexual or intimate imagery of real persons without their consent, or of any child sexual abuse material; and the use of AI to circumvent security controls, licence terms or the rights of third parties.'])}
+ H3('Managing AI risk');
+ UL(['**Prohibited applications**: No AI application in the prohibited category is approved. Should such an application be found in use, it is withdrawn without delay and the matter is referred to '+role('approver','tool approver')+'.',
   '**Decisions about individuals**: All decisions concerning an individual’s employment, remuneration or access to services are made by a natural person. Special category data within the meaning of Article 9 of the GDPR, such as data concerning health, religion or ethnic origin, is not processed by means of AI.',
   '**Professional judgement**: AI does not replace professional judgement or independent verification. AI output is not presented as verified fact, and is not released to a client or the public until it has been reviewed by '+revT()+'.',
   '**Limits on AI actions**: AI does not send communications to clients or prospects without human approval, approve payments, execute agreements, or modify records outside approved and tested workflows'+(ind.extra?'. In addition, AI does not '+lc1(ind.extra[2]).replace(/\.$/,''):'')+'.']);
 
  cs=SI('inc');H('AI systems and workflows');
- P('A well-defined workflow is essential for the responsible and compliant implementation of AI. This section sets out the processes that the company applies to the approval, deployment, monitoring and retirement of AI tools and workflows, and to the management of incidents. Before deployment, each new AI tool or workflow is assigned a risk level and approved in accordance with §§Risk level framework§§. Approved tools and workflows are reviewed '+need('review','review rhythm')+' to confirm that they remain appropriate and fit for purpose, and are retired when they are no longer required or no longer meet the requirements of this policy.');
+ P('The company introduces AI through a controlled process, from approval and deployment to monitoring, retirement and the handling of incidents. Before deployment, each new AI tool or workflow is assigned a risk level and approved in accordance with §§Risk level framework§§. Approved tools and workflows are reviewed '+need('review','review rhythm')+' to confirm that they remain appropriate and fit for purpose, and are retired when they are no longer required or no longer meet the requirements of this policy.');
  H3('Incident management');
  const IH={email:'a designated email address',form:'an incident form',chat:'a Teams or Slack channel',ticket:'an IT helpdesk ticket',manager:'their manager'};
  const ih=(S.ihow||[]).map(k=>IH[k]).filter(Boolean);
@@ -743,7 +743,7 @@ function build0(){
   cs=SI('custom');
   const yes=S.build==='yes';
   H(yes?'The AI system':'Shared prompts and assistants');
-  if(yes) P('In addition to standard AI tools, the company operates its own integrated AI environment. This section sets out how '+SYS+' is designed, governed and safeguarded, and the controls that apply throughout its lifecycle.');
+  if(yes) P('Alongside standard AI tools, the company operates its own integrated AI environment. This section describes how '+SYS+' is designed, governed and safeguarded, and the controls that apply throughout its lifecycle.');
   const cp=['GitHub'].concat(tools.slice(0,1)).concat(oth(S.cplat,S.cplatother).filter(x=>x!=='None')),cf=oth(S.cflows,S.cflowsother);
   const CD={pub:'public information',int:'internal documents',conf:'client confidential information',pers:'personal data of clients or staff',fin:'financial data'};
   const cd=(S.cdata||[]).map(k=>CD[k]).filter(Boolean);
@@ -767,7 +767,7 @@ function build0(){
  else if(S.build==='no'&&!isEx()){cs=SI('custom');P(A('The company does not build its own AI systems.')+' It uses only the approved tools listed in §§Vendors and AI procurement§§.');cs=SI('people')}
 
  cs=SI('tools');H('Vendors and AI procurement');
- P('The company relies on third-party providers for its AI tools. This section sets out the AI tools approved for use, the criteria applied in the selection of AI providers and the contractual and technical safeguards that govern their use.');
+ P('The company sources its AI tools from third-party providers. This section lists the approved tools, the basis on which providers are selected and the contractual and technical safeguards that apply to them.');
  if(tools.length||builtin.length||spec.length){
   const rows=[];
   const PLAN={team:'a company Team or Business plan',ent:'a company Enterprise plan',both:'a company Team, Business or Enterprise plan'};
@@ -794,21 +794,21 @@ function build0(){
  P('Before engaging an AI provider, the company performs a due diligence assessment to verify that the provider holds independent security certifications, such as ISO/IEC 27001 or SOC 2, and enters into a data processing agreement with it. These certifications are held by the provider and not by the company. The AI providers are recorded in the company’s register of sub-processors.');
 
  cs=SI('people');H('Human oversight and training');
- P('AI systems can deliver significant benefits, but they do not operate without human oversight, particularly where output affects clients, individuals or business-critical decisions. This section defines the human review of AI output and the training that enables staff to use AI responsibly.');
+ P('Human judgement remains central to the company’s use of AI, above all where output affects clients, individuals or important business decisions. This section describes how AI output is reviewed and how personnel are trained to use AI responsibly.');
  H3('Human review');
  P('All AI-assisted work is subject to human review, as follows:');
  UL([cap(revT())+' reviews AI-assisted work against the source material before it is relied upon, provided to a client or published.','Any member of staff may reject, amend or escalate AI output that appears inaccurate, incomplete or biased.','The person using AI remains accountable for the output as if it were their own work.']);
- cs=SI('train');H3('Training and competency');
+ cs=SI('train');H3('AI training');
  const TL={basics:'AI basics',prompting:'prompting',data:'data protection and confidentiality',checking:'verification of AI output for errors and bias',tools:'use of the approved tools',systems:'using our company AI systems and workflows',security:'AI security risks',law:'the EU AI Act and AI literacy',meetings:'meeting recording rules',role:'role-specific use cases'};
  const tl=(a,o)=>(S[a]||[]).filter(k=>TL[k]).map(k=>TL[k]).concat((S[a]||[]).includes('other')&&S[o]&&clean(S[o])?[clean(S[o])]:[]);
  const td=tl('tdone','tdoneother'),tp=tl('tplan','tplanother');
- P('All staff receive AI training '+need('training','training rhythm')+', in support of the AI literacy obligation under Article 4 of the EU AI Act.');
+ P('Personnel receive AI training '+need('training','training rhythm')+', in support of the AI literacy obligation under Article 4 of the EU AI Act.');
  {const a=!td.length&&sl('tdone','training topics staff have completed'),b=!tp.length&&sl('tplan','training topics planned next'),c=sl('tpeople','how many people have completed AI training'),d=sl('trecord','whether you keep a record of AI trainings');
  UL([td.length?'**Completed:** '+A(lsc(td))+'.':a&&'**Completed:** '+a+'.',tp.length?'**Planned:** '+A(cap(lsc(tp)))+'.':b&&'**Planned:** '+b+'.',S.tpeople?(S.tpeople==='0'?'**Participation:** '+A('no staff have yet completed AI training')+'.':'**Participation:** '+A(S.tpeople)+' staff members have completed AI training.'):c&&'**Participation:** '+c+'.',S.trecord==='yes'?'**Records:** '+A('Records are maintained of each AI training session')+', including its date, topics and attendees.':S.trecord?'**Records:** '+A(S.trecord==='no'?'no record of AI trainings is kept yet':'the company is confirming whether a record of AI trainings is kept')+'.':d&&'**Records:** '+d+'.'])}
  cs=SI('people');
 
  H('Transparency');
- P('The company is committed to transparency regarding its use of AI.');
+ P('The company is open about the way in which it uses AI.');
  P('The company informs clients where AI has materially contributed to work on which they rely, and responds to enquiries regarding its use. As AI forms an integral part of the company’s systems and operations, the company does not offer an opt-out from the use of AI as a whole; all clients benefit from the same controls set out in this policy.');
  P('The company responds to client security questionnaires, provides evidence of the controls described in this policy upon request and cooperates with audits in accordance with its contractual obligations.');
 
@@ -820,7 +820,7 @@ function build0(){
  const istd=oth(S.istd,S.istdother);
  const hasA=!!(arows.length||irw.length||val('ireg')||istd.length);
  cs=SI('data');H('Data protection and security');
- P('AI governance does not exist in isolation; it is integrated with the company’s data protection, information security and confidentiality practices. This section sets out how information is classified, handled and protected when AI is used.');
+ P('The governance of AI forms part of the company’s wider data protection, information security and confidentiality arrangements. This section describes how information is classified, handled and safeguarded when AI is used.');
  P('The company classifies information into four categories, each subject to a fixed rule. In cases of doubt, the stricter category applies.');
  const sens=S.sensitive||[];
  const rs=S.restricted||[];
@@ -866,7 +866,7 @@ function build0(){
   cs=SI('doc')}
 
  cs=SI('doc');H('AI governance oversight');
- P('To maintain the effectiveness and relevance of the AI governance framework, this policy is evaluated and updated on a regular basis, ensuring that it keeps pace with technological developments, regulatory changes and emerging risks. The policy is reviewed '+need('review','review rhythm')+', and whenever the company’s AI tools or the applicable legal requirements change. Changes to this policy are approved by the policy owner and communicated to all relevant staff.');
+ P('The company keeps this policy under regular review so that it continues to reflect developments in technology, changes in regulation and new risks. The policy is reviewed '+need('review','review rhythm')+', and whenever the company’s AI tools or the applicable legal requirements change. Changes to this policy are approved by the policy owner and communicated to all relevant staff.');
  P('The following persons are responsible for this policy and the company’s AI governance, and sign it off after each review:');
  cs=SI('people');
  T([['Role','Name','Signature and date'],['AI policy owner',need('ownername','policy owner name'),''],['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Internal AI leader',need('aipm','internal AI leader name'),''],['Legal reviewer',need('lawyer','legal reviewer'),''],['Compliance officer',need('compname','compliance officer name'),''],['Data protection officer',need('dpo','data protection officer'),'']]);
