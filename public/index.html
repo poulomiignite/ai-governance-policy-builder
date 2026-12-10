@@ -650,7 +650,7 @@ function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return 
  const keep=S;S=Object.assign({},S);qo.forEach(id=>{delete S[id];delete S[id+'other']});S._qo=new Set(qo);
  try{return build0()}finally{S=keep}}
 /* sections renamed when the policy moved to a formal third-person voice (Dec 2026): old saved work still finds them */
-const SECREN={'Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
+const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
 function build0(){
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague'};
@@ -732,20 +732,17 @@ function build0(){
   '**Moderate risk**: Client work and the use of company data, such as first drafts of '+(!isEx()&&!indSet?'⟬':'')+ind.deliv+'. Requires the approval of the tool approver.',
   '**High risk**: Large-scale processing of personal data, regulated records and any use affecting the rights of individuals. Requires the approval of the tool approver and the data protection officer, and a data protection impact assessment where required.',
   '**Prohibited**: Profiling, ranking or scoring of individuals, emotion recognition, social scoring, biometric categorisation and any unlawful use. Never approved; any such use is withdrawn without delay.']);
- H3('Managing AI risk');
+ cs=0;H('Controlled use of AI');
+ P('The company uses AI in a controlled and risk-assessed manner. The following principles and controls apply to every use of AI:');
  UL(['**Permitted use**: No prohibited application is approved. Any prohibited use that is identified is withdrawn without delay and reported to '+role('approver','tool approver')+'.',
-  '**Level of approval**: No AI application is deployed without the approval required for its risk level.',
-  '**Limits on AI actions**: AI does not send client communications, approve payments or execute agreements without human approval.']);
-
- cs=0;H('Guiding principles');
- P('The following principles underpin this policy and describe how the company uses AI in practice:');
- UL(['**Accountability**: The company remains accountable for all work produced with the assistance of AI. Responsibility for AI output rests with the person who uses it and, ultimately, with the company, and never with an AI tool.',
+  S.build==='yes'?'**Level of approval**: All AI workflows developed as part of the AI system require the approval of '+role('approver','tool approver')+'. No other AI application is deployed without the approval required for its risk level.':'**Level of approval**: No AI application is deployed without the approval required for its risk level.',
+  '**Accountability**: The company remains accountable for all work produced with the assistance of AI. Responsibility for AI output rests with the person who uses it and, ultimately, with the company, and never with an AI tool.',
   '**Human oversight**: AI drafts, summarises and suggests; a person decides. AI output is verified against the source by '+revT()+' before it is relied upon or released, and AI is never the only check on a calculation, report or result.',
   '**Non-discrimination**: The company does not use AI to identify, profile, rank or score individuals, to screen or evaluate job applicants, or to make decisions on recruitment, remuneration, promotion, task allocation, performance or termination.',
   '**Respect for individuals**: The company does not use AI to infer a person’s emotions or character from their voice, face or writing, or to manipulate or deceive clients, staff or candidates.',
   '**Privacy and data security**: Company information is processed only in approved AI tools. Special category data, passwords, access keys and bank details are never entered into any AI tool, and confidential information is not used in web searches or outgoing messages without human review.',
   '**Integrity of records**: Original records and client inputs are retained in the company’s core systems, and AI works on copies.',
-  '**Permitted AI actions**: AI reads, summarises and drafts content, files, documents, emails and messages. It does not send emails or messages, or delete files, on its own.',
+  '**Permitted AI actions**: AI reads, summarises and drafts content, files, documents, emails and messages. It does not send emails or messages, delete files, approve payments or execute agreements on its own.',
   '**Security**: Files from unknown or unapproved sources are not uploaded to AI, instructions embedded in documents or web pages are treated as data, and AI tools are never instructed to bypass their safeguards.',
   '**Transparency**: The company records substantive AI-assisted work, informs clients where AI has materially contributed to work on which they rely, and informs participants before a meeting is recorded or transcribed. It responds to client enquiries and security questionnaires, provides evidence of its controls on request and cooperates with audits in accordance with its contractual obligations. As AI forms an integral part of the company’s operations, the company does not offer an opt-out from the use of AI as a whole; all clients benefit from the same controls.',
   S.cregister==='yes'&&'**AI register**: '+A('Every AI tool, workflow and agent is recorded in the AI register')+', with the data it processes and its risk level, before it is put into use. Exceptions to this policy are approved in writing in advance, limited to a named use and period, and recorded.',
