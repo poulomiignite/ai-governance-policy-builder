@@ -840,7 +840,7 @@ function build0(){
  P('Before engaging an AI provider, the company performs a due diligence assessment to verify that the provider holds independent security certifications, such as ISO/IEC 27001 or SOC 2, and enters into a data processing agreement with it. These certifications are held by the provider and not by the company. The AI providers are recorded in the company’s register of sub-processors.');
 
  cs=SI('people');H('Human oversight and training');
- P('Human judgement remains central to the company’s use of AI, above all where output affects clients, individuals or important business decisions. This section describes how AI output is reviewed and how personnel are trained to use AI responsibly.');
+ P('Human judgement remains central to the company’s use of AI, above all where output affects clients, individuals or important business decisions. This section describes how AI output is reviewed and how employees are trained to use AI responsibly.');
  H3('Human review');
  P('All AI-assisted work is subject to human review, as follows:');
  UL([cap(revT())+' reviews AI-assisted work against the source material before it is relied upon, provided to a client or published.','Any member of staff may reject, amend or escalate AI output that appears inaccurate, incomplete or biased.','The person using AI remains accountable for the output as if it were their own work.']);
@@ -848,7 +848,7 @@ function build0(){
  const TL={basics:'AI basics',prompting:'prompting',data:'data protection and confidentiality',checking:'verification of AI output for errors and bias',tools:'use of the approved tools',systems:'using our company AI systems and workflows',security:'AI security risks',law:'the EU AI Act and AI literacy',meetings:'meeting recording rules',role:'role-specific use cases'};
  const tl=(a,o)=>(S[a]||[]).filter(k=>TL[k]).map(k=>TL[k]).concat((S[a]||[]).includes('other')&&S[o]&&clean(S[o])?[clean(S[o])]:[]);
  const td=tl('tdone','tdoneother'),tp=tl('tplan','tplanother');
- P('Personnel receive AI training '+need('training','training rhythm')+', in support of the AI literacy obligation under Article 4 of the EU AI Act.');
+ P('Employees receive AI training '+need('training','training rhythm')+', in support of the AI literacy obligation under Article 4 of the EU AI Act.');
  {const a=!td.length&&sl('tdone','training topics staff have completed'),b=!tp.length&&sl('tplan','training topics planned next'),c=sl('tpeople','how many people have completed AI training'),d=sl('trecord','whether you keep a record of AI trainings');
  UL([td.length?'**Completed:** '+A(lsc(td))+'.':a&&'**Completed:** '+a+'.',tp.length?'**Planned:** '+A(cap(lsc(tp)))+'.':b&&'**Planned:** '+b+'.',S.tpeople?(S.tpeople==='0'?'**Participation:** '+A('no staff have yet completed AI training')+'.':'**Participation:** '+A(S.tpeople)+' staff members have completed AI training.'):c&&'**Participation:** '+c+'.',S.trecord==='yes'?'**Records:** '+A('Records are maintained of each AI training session')+', including its date, topics and attendees.':S.trecord?'**Records:** '+A(S.trecord==='no'?'no record of AI trainings is kept yet':'the company is confirming whether a record of AI trainings is kept')+'.':d&&'**Records:** '+d+'.'])}
  cs=SI('people');
