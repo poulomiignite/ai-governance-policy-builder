@@ -643,7 +643,7 @@ function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return 
  const keep=S;S=Object.assign({},S);qo.forEach(id=>{delete S[id];delete S[id+'other']});S._qo=new Set(qo);
  try{return build0()}finally{S=keep}}
 /* sections renamed when the policy moved to a formal third-person voice (Dec 2026): old saved work still finds them */
-const SECREN={'How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
+const SECREN={'Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
 function build0(){
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague'};
@@ -885,7 +885,7 @@ function build0(){
  else if(S.record==='no') db.push('**Meetings**: '+A('The company does not record or transcribe meetings with AI.'));
  else db.push('**Meetings**: '+A('Meetings are recorded')+(mtools.length?' in '+list(mtools):'')+' only with the prior agreement of all participants, and any participant may decline. Transcripts are used solely to produce minutes, summaries and action points, and emotion, mood and talk-time analytics are disabled. Meetings on HR, performance, health or confidential legal matters are not recorded.'+(!isEx()&&S.recdel?' Recordings are deleted '+A(S.recdel)+' after the transcript has been created.':'')+(!isEx()&&S.council==='yes'?' '+A('The company has a works council or staff committee.'):''));
  P('The following safeguards also apply:');UL(db)}
- cs=SI('indus');H3('Industry regulations and standards');
+ cs=SI('indus');H('Industry regulations and standards');
  if(!hasA){if(val('ireviewer')) P('Reviewed by '+A(val('ireviewer'))+'.');const r=sl('ireg','regulator or supervisory body'),t=sl('istd','certifications and standards you hold');if(r) P('The company’s industry is supervised by '+r+'.');if(t) P('The company holds the following certifications and standards: '+t+'.');OPEN.push({id:'irows',label:'industry regulations from your compliance officer'});P('⟦industry regulations from your compliance officer⟧')}
  else{
   if(val('ireviewer')) P('Reviewed by '+A(val('ireviewer'))+'.');
