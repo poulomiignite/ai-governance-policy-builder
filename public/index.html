@@ -27,7 +27,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .brand{font-weight:700;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
 .brand small{font-weight:500;color:var(--mute);font-size:13px;margin-left:8px}
 .steps{display:flex;gap:4px;flex:1 1 420px;list-style:none;margin:0;padding:0}
-.steps li{flex:1}
+.steps li{flex:1 1 auto;min-width:0}
 .steps button{width:100%;border:0;background:none;padding:6px 2px 0;cursor:pointer;text-align:left;font-size:12.5px;color:var(--mute);border-top:4px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .steps button.done{border-top-color:var(--mute);color:var(--ink)}
 .steps button[aria-current=step]{border-top-color:var(--ink);color:var(--ink);font-weight:700}
@@ -107,7 +107,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper p{margin:8px 0}
 .paper [data-fine]{font-size:12px;font-style:italic;line-height:1.5;color:light-dark(#555,#aaa)}
 .paper h2[data-fine]{font-size:12px;font-weight:600;margin:40px 0 4px;padding-top:12px;border-top:1px solid light-dark(#ddd,#444);letter-spacing:0}
-.paper h2[data-fine].cur{border-left:none;padding-left:0;margin-left:0}
+.paper h2[data-fine].cur{border-left:4px solid var(--ink);padding-left:10px;margin-left:-14px}
 .paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
 .paper [data-fine] table{font-size:11px}
 .paper ul,.paper ol{padding-left:22px;margin:8px 0}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
@@ -557,14 +557,16 @@ const STEPS=[
   {id:'ireg',type:'text',label:'Which regulator or supervisory body oversees your industry?',ph:'The Dutch Authority for the Financial Markets (AFM)'},
   {id:'irows',type:'rows',label:'Industry regulations and standards that apply',help:'One per regulation or standard. Each one becomes a row in the Industry regulations section.',cols:[['rule','Regulation or standard','Sector regulation or code of conduct'],['where','Where it applies','All client work'],['what','How we align','A qualified person checks AI output before use']]},
  ]},
- {key:'doc',name:'Review',title:'Review and contact',lead:'For the cover page and the Review and Contact sections.',fields:[
+ {key:'doc',name:'Oversight',title:'AI governance oversight',lead:'The version, effective date and how often the policy is reviewed. Fills Document details at the top and the AI governance oversight section.',fields:[
   {id:'vinfo',type:'vinfo',label:'Version'},
   {id:'effdate',type:'date',label:'Effective date'},
   {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
+ ]},
+ {key:'contact',name:'Contact',title:'Contact',lead:'Fills the Contact section.',fields:[
   {id:'email',type:'email',label:'Contact email for questions',ph:'ai@company.com'},
   {id:'address',type:'text',label:'Company address',ph:'Street, city, country'}
  ]},
- {key:'legal',name:'Legal',title:'Legal review',lead:'For your lawyer or data protection adviser. Their answers go into the policy and the governance checklist. Skip this step until the review happens.',fields:[
+ {key:'legal',name:'Appendix',title:'Appendix: Legal regulations',lead:'For your lawyer or data protection adviser. Their answers fill the Legal regulations appendix at the end of the policy and the governance checklist. Skip this step until the review happens.',fields:[
   {id:'lcouncil',type:'one',label:'Is works council consultation or consent required?',show:s=>s.record==='yes'&&s.council!=='no',opts:[['consent','Consent required'],['consult','Consultation only'],['none','Not required']]},
   {id:'lrecord',type:'one',label:'Do any countries or states need stricter consent for recordings?',help:'All-party consent in some US states.',show:s=>s.record==='yes',opts:[['yes','Yes'],['no','No']]},
   {id:'lrecordtext',type:'text',label:'Which ones, and what is required?',ph:'California: every participant agrees',show:s=>s.record==='yes'&&s.lrecord==='yes'},
@@ -919,7 +921,7 @@ function build0(){
  {const cv=clean(S.version||''),rows=vList().filter(v=>!cv||vcmp(v.v,cv)<=0).sort((a,b)=>vcmp(a.v,b.v)).map(v=>[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']);
   if(FWB) rows.push(['⟦1.0⟧','⟦effective date⟧','First version']);
   if(rows.length){cs=SI('doc');H3('Version history');T([['Version','Date','What changed']].concat(rows))}}
- cs=SI('doc');H('Contact');
+ cs=SI('contact');H('Contact');
  P('Questions or concerns regarding this policy, enquiries regarding data protection, due diligence requests and requests for data processing agreements may be directed to '+need('email','contact email')+'.');
  P(co+', '+need('address','company address')+'. '+need('website','website'));
  cs=0;
@@ -931,7 +933,7 @@ function build0(){
  cs=0;
  if(S.record==='yes'&&S.council==='unsure') OPEN.push({id:'council',label:'whether you have a works council'});
  const aupN=val('aup')||'AI Acceptable Use Policy';
- const g1=[!val('lawyer')&&'A lawyer or data protection adviser has reviewed this policy, and the Legal review step is filled in.','The list of approved tools matches what staff actually use.'];
+ const g1=[!val('lawyer')&&'A lawyer or data protection adviser has reviewed this policy, and the Appendix step is filled in.','The list of approved tools matches what staff actually use.'];
  if(!val('ireviewer')) g1.push('Your compliance officer has added the Industry regulations section, and the Industry review step is filled in.');
  const g2=['Every AI tool runs on a paid business account held by the company. No free or personal accounts are used for company or client work.','Each AI provider’s business terms confirm no training on your data.','A data processing agreement is signed with each AI provider, and your sub-processor list names them.','Each AI provider holds an independent security certification, such as ISO/IEC 27001 or SOC 2, and you keep a copy or link on file.'];
  if(S.retention==='unsure') g2.push('Check how long your AI provider keeps conversations, and set the shortest workable period in the admin settings.');
@@ -1235,7 +1237,7 @@ function setHide(t,on){const a=(Array.isArray(S.hide)?S.hide:[]).filter(x=>x!==t
  toast(on?'Section removed. To put it back, use the line in the policy or step '+(SI('extra')+1)+'.':'Section put back.')}
 function renderQ(R){
  const st=STEPS[step];let x='<h1>'+esc(st.title)+'</h1>'+(st.lead?'<p class="lead">'+esc(st.lead)+'</p>':'');
- if(step===0) x+='<div class="intro"><p>Answer the steps above and your AI governance policy writes itself as you go. The Industry and Legal steps are for your industry expert and your lawyer. Most questions are one tap. Skip anything you are unsure of: it stays marked in yellow and appears on the checklist.</p>'+'</div>';
+ if(step===0) x+='<div class="intro"><p>Answer the steps above and your AI governance policy writes itself as you go. The Industry and Appendix steps are for your industry expert and your lawyer. Most questions are one tap. Skip anything you are unsure of: it stays marked in yellow and appears on the checklist.</p>'+'</div>';
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.needs.length) x+='<ul class="openlist">'+R.needs.map(o=>'<li'+(o.done?' class="done"':'')+'>'+(o.done?'<span class="od">'+esc(o.label)+'</span>':'<mark>'+esc(o.label)+'</mark>')+'<button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">'+(o.done?'Change':'Answer')+'</button></li>').join('')+'</ul>';
