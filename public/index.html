@@ -110,7 +110,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper h2[data-fine].cur{border-left:4px solid var(--ink);padding-left:10px;margin-left:-14px}
 .paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
 .paper [data-fine] table{font-size:11px}
-.paper ul,.paper ol{padding-left:22px;margin:8px 0}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
+.paper ul,.paper ol{padding-left:22px;margin:8px 0}.lockinfo .lk{margin:2px 0 10px;font-size:16px;font-weight:600;color:#1B1B2F}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
 .paper li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}
 .paper table{overflow-wrap:normal;border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
@@ -467,7 +467,6 @@ const pick=(...k)=>k.map(x=>[x,RL[x]]);
 const STEPS=[
  {key:'company',name:'Company',title:'About your company',lead:'These answers shape the wording, the laws that apply and which sections you need.',fields:[
   {id:'company',type:'text',label:'Company name',help:'The full legal name. The policy calls it “the company” after the first mention.',ph:'Northwind Advisory B.V.'},
-  {id:'website',type:'text',label:'Website',ph:'www.company.com'},
   {id:'industry',type:'one',label:'Industry',help:'Shapes the examples and wording in the policy.',opts:Object.entries(IND).map(([k,v])=>[k,v.label])},
   {id:'industryother',type:'text',label:'Your industry',ph:'Logistics, construction or retail',show:s=>s.industry==='other'},
   {id:'countries',type:'many',label:'Countries you work in',help:'Names the countries in the scope of the policy.',opts:Object.entries(CTRY).map(([k,v])=>[k,v.label])},
@@ -704,7 +703,7 @@ function build0(){
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
 
  cs=0;B.push({t:'h1',x:co+': AI Governance Policy',s:0});
- B.push({t:'meta',s:SI('doc'),rows:[['Company',co],['Website',need('website','website')],['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Final decision maker and policy owner',val('fdmname')?A(val('fdmname')):need('fdmname','final decision maker and policy owner')],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
+ B.push({t:'meta',s:SI('doc'),rows:[['Company',co],...(LOCKWEB?[['Website',A(LOCKWEB)]]:[]),['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Final decision maker and policy owner',val('fdmname')?A(val('fdmname')):need('fdmname','final decision maker and policy owner')],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
 
  cs=0;H('Purpose and scope');
  P('This AI Governance Policy sets out the principles and controls under which '+co+' (hereafter referred to as “the company”) selects, builds, deploys, and operates artificial intelligence (AI) systems. Its purpose is to ensure that every use of AI is consistent with the company’s values, its commercial objectives, its ethical standards and its legal and regulatory obligations. The policy establishes how AI-related risk is assessed, how data is protected, where accountability lies and how human oversight is maintained, so that the company and its clients obtain the benefits of AI in a responsible manner. The company identifies the laws and regulations applicable in each jurisdiction in which it operates and aligns its use of AI with them.');
@@ -928,7 +927,7 @@ function build0(){
   if(rows.length){cs=SI('doc');H3('Version history');T([['Version','Date','What changed']].concat(rows))}}
  cs=SI('contact');H('Contact');
  P('Questions or concerns regarding this policy, enquiries regarding data protection, due diligence requests and requests for data processing agreements may be directed to '+need('email','contact email')+'.');
- P(co+', '+need('address','company address')+'. '+need('website','website'));
+ P(co+', '+need('address','company address')+'.'+(LOCKWEB?' '+A(LOCKWEB):''));
  cs=0;
  cs=SI('legal');B.push({t:'h2',x:'Appendix: Legal regulations',s:cs});
  P('The company’s use of AI aligns with the following laws and regulations:');
@@ -1140,7 +1139,8 @@ function lvlBlock(){const m=lvlMiss();if(!m.length) return false;toast('Fill in 
 function fieldHtml(f,nested){
  if(f.in&&!nested) return '';
  if(f.show&&!f.show(S)) return '';
- const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&!(f.id==='website'&&LOCKWEB)&&f.id!=='version'&&!/other$/.test(f.id);
+ if(f.id==='company'&&LOCKCO) return '<div class="f lockinfo" id="f-company"><span class="l">Company</span><p class="lk">'+esc(LOCKCO)+'</p>'+(LOCKWEB?'<span class="l">Website</span><p class="lk">'+esc(LOCKWEB)+'</p>':'')+'<span class="h">Set by your login. Contact Ignite AI Consulting to change it.</span></div>';
+ const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
  const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
  let x='<div class="f'+(qo?' qoff':'')+'" id="f-'+f.id+'">';
  const lab=(f.type==='one'||f.type==='many')?'<span class="l" id="lb-'+f.id+'">'+esc(f.label)+'</span>':'<label class="l" for="in-'+f.id+'">'+esc(f.label)+'</label>';
