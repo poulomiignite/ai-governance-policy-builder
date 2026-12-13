@@ -69,14 +69,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chips button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14.5px;line-height:1.25;text-align:left}
 .chips button:hover{border-color:var(--ink)}
 .chips.cards{flex-direction:column;gap:8px}
-.chips.cards button:not(.qrm){border-radius:10px;padding:11px 14px 11px 44px;position:relative;width:100%;background:#fff}
-.chips.cards button:not(.qrm)::before{content:'';position:absolute;left:14px;top:13px;width:18px;height:18px;border:1.5px solid #7a7a7a;border-radius:4px;background:#fff}
-.chips.cards button[aria-pressed=true]:not(.qrm){background:var(--chip);color:var(--ink);border-color:var(--sel)}
-.chips.cards button[aria-pressed=true]:not(.qrm)::before{background:var(--sel);border-color:var(--sel)}
-.chips.cards button[aria-pressed=true]:not(.qrm)::after{content:'';position:absolute;left:20px;top:16px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chips.cards>button:not(.qrm){border-radius:10px;padding:11px 14px 11px 44px;position:relative;width:100%;background:#fff}
+.chips.cards>button:not(.qrm)::before{content:'';position:absolute;left:14px;top:13px;width:18px;height:18px;border:1.5px solid #7a7a7a;border-radius:4px;background:#fff}
+.chips.cards>button[aria-pressed=true]:not(.qrm){background:var(--chip);color:var(--ink);border-color:var(--sel)}
+.chips.cards>button[aria-pressed=true]:not(.qrm)::before{background:var(--sel);border-color:var(--sel)}
+.chips.cards>button[aria-pressed=true]:not(.qrm)::after{content:'';position:absolute;left:20px;top:16px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .chips.cards .ct{display:block;font-weight:700;font-size:15px}
 .chips.cards .cd{display:block;font-weight:400;font-size:13.5px;color:var(--mute);margin-top:2px}
-.chips.cards .qrm{align-self:flex-start}
+.chips.cards .qrm{align-self:flex-start}.chips.cards>button.fixed{cursor:default;opacity:1}.chips.cards .ct em{font-weight:400;font-style:normal;color:var(--mute);font-size:13px}.csub{margin:-4px 0 6px 18px;padding:4px 0 4px 16px;border-left:2px solid var(--sel)}.csub.open{padding-top:10px}.csub .f{margin-bottom:14px}.csub .subt{margin:0;font-weight:600;text-decoration:none;color:var(--sel)}
 .chips button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:600}
 .chips button:focus-visible,.steps button:focus-visible,.nav button:focus-visible,.dl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
@@ -451,14 +451,14 @@ const CTRY={
  XX:{label:'Other'}
 };
 const ROLES=[['CEO','Chief Executive Officer'],['COO','Chief Operating Officer'],['CTO','Chief Technology Officer'],['CAIO','Chief AI Officer'],['OPS','Head of Operations'],['QUAL','Head of Quality'],['DPO','Data Protection Officer'],['MD','Managing Director']];
-const AIR=[['FDM','Final decision maker and policy owner','Often the CEO. Takes the final decision on AI matters and owns this policy.'],['CAIO','Chief AI Officer','Usually an experienced business person who also understands AI. Approves organisation-level AI settings.'],['AIPM','AI project manager','Leads and coordinates all AI projects across the organisation.'],['CHAMP','AI champions team','One person from each department who owns that department’s AI workflows. Writes briefs for AI workflows, reviews requests for new tools and workflows, monitors workflow performance and escalates incidents.'],['COMP','Compliance and data officer','Reviews and approves the use of data in AI, especially in regulated and IP-centred industries.'],['COMM','AI Governance Committee','Reviews and monitors the use of AI across the organisation.']];
+const AIR=[['FDM','Final decision maker and policy owner','Often the CEO. Takes the final decision on AI matters and owns this policy.'],['CAIO','Chief AI Officer','Usually an experienced business person who also understands AI. Approves organisation-level AI settings.'],['AIPM','AI project manager','Leads and coordinates all AI projects across the organisation.'],['CHAMP','AI champions team','One person from each department who owns that department’s AI workflows. Writes briefs for AI workflows, reviews requests for new tools and workflows, monitors workflow performance and escalates incidents.'],['COMP','Compliance and data officer','Reviews and approves the use of data in AI, especially in regulated and IP-centred industries.'],['COMM','AI Governance Committee','Reviews and monitors the use of AI across the organisation.'],['LEGAL','Legal reviewer','Reviews this policy and the legal requirements that apply to the use of AI. Can be internal, such as in-house counsel, or an external law firm.']];
 const RL=Object.assign(Object.fromEntries(ROLES),{COMM:'AI Governance Committee',CHAMP:'AI champions team',AIPM:'AI project manager',DPO:'data protection officer',COMP:'compliance and data officer',FDM:'final decision maker',ARCH:'AI architect'});
 /* the roles a company has for AI; older saved work had separate yes/no questions, so derive it from those */
 const roster=s=>['FDM'].concat(roster0(s).filter(k=>k!=='FDM'));
-const roster0=s=>{if(Array.isArray(s.airoles)) return s.airoles.map(k=>k==='DPO'?'COMP':k);const r=[];if(s.caio==='yes')r.push('CAIO');if(s.comm==='yes')r.push('COMM');if(s.champ==='yes'||(s.revs||[]).includes('champs'))r.push('CHAMP');if(String(s.aipm||'').trim())r.push('AIPM');if(String(s.dpo||'').trim()||String(s.compname||'').trim())r.push('COMP');return r};
+const roster0=s=>{if(Array.isArray(s.airoles)) return s.airoles.map(k=>k==='DPO'?'COMP':k);const r=[];if(s.caio==='yes')r.push('CAIO');if(s.comm==='yes')r.push('COMM');if(s.champ==='yes'||(s.revs||[]).includes('champs'))r.push('CHAMP');if(String(s.aipm||'').trim())r.push('AIPM');if(String(s.dpo||'').trim()||String(s.compname||'').trim())r.push('COMP');if(['int','ext','yes'].includes(s.haslegal)||(s.haslegal==null&&String(s.lawyer||'').trim()))r.push('LEGAL');return r};
 const has=(s,k)=>roster(s).includes(k);
 /* every 'who' question offers only the roles the company has (all six until it has picked any) */
-const RO=(s,extra)=>{const r=roster(s);return AIR.filter(x=>r.length<2||r.includes(x[0])).map(x=>[x[0],(x[0]==='COMM'||x[0]==='CHAMP'?'The ':'')+x[1]]).concat(extra||[])};
+const RO=(s,extra)=>{const r=roster(s);return AIR.filter(x=>x[0]!=='LEGAL'&&(r.filter(k=>k!=='LEGAL').length<2||r.includes(x[0]))).map(x=>[x[0],(x[0]==='COMM'||x[0]==='CHAMP'?'The ':'')+x[1]]).concat(extra||[])};
 const cmName=s=>'AI Governance Committee';
 const CM=s=>s.comm==='yes'?[['COMM','The '+cmName(s)]]:[];
 const pick=(...k)=>k.map(x=>[x,RL[x]]);
@@ -476,19 +476,19 @@ const STEPS=[
   {id:'group',type:'one',label:'One company or a group?',help:'A group adds a Group and countries section and extends the scope to every company.',opts:[['one','One company'],['group','A group with several companies or offices']]},
  ]},
  {key:'people',name:'People',title:'People and roles',lead:'Who takes the final decision and owns the policy, which other roles your company has for AI, and who decides on new AI tools.',fields:[
-  {id:'fdmname',type:'text',label:'Final decision maker and policy owner (name and designation)',help:'Often the CEO. Takes the final decision on AI matters and always owns this policy.',ph:'Mark de Boer, CEO'},
-  {id:'airoles',type:'many',cards:1,label:'Which governing levels do you have?',help:'The final decision maker and policy owner is always included. Tick every other level you have. Only these appear in the policy, and every later question about who decides or receives reports offers only these.',opts:AIR.filter(x=>x[0]!=='FDM')},
-  {id:'caioname',type:'text',label:'Chief AI Officer (name)',ph:'Jane Smith',show:s=>has(s,'CAIO')},
-  {id:'commmem',type:'rows',label:'AI Governance Committee members (optional)',help:'Add each member with their role. Leave empty, or remove this question, if the members change often.',add:'Add another member',show:s=>has(s,'COMM'),cols:[['name','Name','Jane Smith'],['role','Role','Chief Operating Officer']]},
-  {id:'champsame',type:'one',label:'Is the AI champions team the same as the AI Governance Committee?',show:s=>has(s,'COMM')&&has(s,'CHAMP'),opts:[['yes','Yes'],['no','No']]},
-  {id:'champmem',type:'rows',label:'AI champions team members (optional)',help:'Without names, the policy says "one representative from each department".',add:'Add another member',show:s=>has(s,'CHAMP')&&!(has(s,'COMM')&&s.champsame==='yes'),cols:[['name','Name','Sam Patel'],['role','Role','Finance Manager']]},
-  {id:'aipm',type:'text',label:'AI project manager (name)',ph:'Jane Smith',show:s=>has(s,'AIPM')},
-  {id:'compname',type:'text',label:'Compliance and data officer (name)',ph:'Tom Jansen',show:s=>has(s,'COMP')},
+  {id:'airoles',type:'many',cards:1,label:'Which governing levels do you have?',help:'The final decision maker and policy owner is always included. Tick every other level you have, then fill in its details. Only these appear in the policy, and every later question about who decides or receives reports offers only these.',opts:AIR},
+  {id:'fdmname',in:'FDM',type:'text',label:'Name and designation',ph:'Mark de Boer, CEO'},
+  {id:'caioname',in:'CAIO',type:'text',label:'Chief AI Officer (name)',ph:'Jane Smith',show:s=>has(s,'CAIO')},
+  {id:'commmem',in:'COMM',type:'rows',label:'AI Governance Committee members (optional)',help:'Add each member with their role. Leave empty, or remove this question, if the members change often.',add:'Add another member',show:s=>has(s,'COMM'),cols:[['name','Name','Jane Smith'],['role','Role','Chief Operating Officer']]},
+  {id:'champsame',in:'CHAMP',type:'one',label:'Is the AI champions team the same as the AI Governance Committee?',show:s=>has(s,'COMM')&&has(s,'CHAMP'),opts:[['yes','Yes'],['no','No']]},
+  {id:'champmem',in:'CHAMP',type:'rows',label:'AI champions team members (optional)',help:'Without names, the policy says "one representative from each department".',add:'Add another member',show:s=>has(s,'CHAMP')&&!(has(s,'COMM')&&s.champsame==='yes'),cols:[['name','Name','Sam Patel'],['role','Role','Finance Manager']]},
+  {id:'aipm',in:'AIPM',type:'text',label:'AI project manager (name)',ph:'Jane Smith',show:s=>has(s,'AIPM')},
+  {id:'compname',in:'COMP',type:'text',label:'Compliance and data officer (name)',ph:'Tom Jansen',show:s=>has(s,'COMP')},
   {id:'approver',type:'one',label:'Who decides on new AI tools?',help:'The AI tool decision maker.',opts:s=>RO(s)},
-  {id:'haslegal',type:'one',label:'Do you have a legal reviewer?',help:'A lawyer or data protection adviser who reviews this policy.',opts:[['int','Yes, internal'],['ext','Yes, external'],['no','No']]},
-  {id:'lawyer',type:'text',label:'Legal reviewer (designation)',ph:'Legal Counsel',show:s=>['int','yes'].includes(s.haslegal)||(s.haslegal==null&&!!String(s.lawyer||'').trim())},
-  {id:'lawfirm',type:'text',label:'Legal reviewer (company name)',ph:'Bennett & Moore LLP',show:s=>s.haslegal==='ext'},
-  {id:'lawemail',type:'email',label:'Email address',ph:'s.bennett@bennettmoore.com',show:s=>s.haslegal==='ext'},
+  {id:'haslegal',in:'LEGAL',type:'one',label:'Internal or external?',opts:[['int','Internal'],['ext','External']]},
+  {id:'lawyer',in:'LEGAL',type:'text',label:'Designation',ph:'Legal Counsel',show:s=>['int','yes'].includes(s.haslegal)||(s.haslegal==null&&!!String(s.lawyer||'').trim())},
+  {id:'lawfirm',in:'LEGAL',type:'text',label:'Company name',ph:'Bennett & Moore LLP',show:s=>s.haslegal==='ext'},
+  {id:'lawemail',in:'LEGAL',type:'email',label:'Email address',ph:'s.bennett@bennettmoore.com',show:s=>s.haslegal==='ext'},
   {id:'aupdone',type:'one',label:'Do you already have an AI Acceptable Use Policy for staff?',help:'This policy refers staff to it for the day-to-day rules.',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.aupdone==='no'||s.aupdone==='unsure'?'Create one. This policy tells clients and auditors what you control. The Acceptable Use Policy tells staff what to do: which tools to use, which data to keep out and how to check AI output. Without it, the promises in this policy are hard to keep or prove. Added to your governance checklist.':''}
  ]},
  {key:'custom',name:'Custom AI',title:'Your custom AI systems',lead:'Automations, agents and assistants you build on top of AI tools.',fields:[
@@ -586,7 +586,7 @@ const FIELDS={};STEPS.forEach((st,i)=>st.fields.forEach(f=>{f.step=i;if(!FIELDS[
 const today=new Date().toISOString().slice(0,10);
 const DEF={restricted:['passwords','keys','bank','nationalid','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],version:'1.0',effdate:today,review:'once a year',training:'at onboarding and once a year'};
 const hasAny=()=>Object.keys(S).some(k=>k!=='_ex'&&k!=='ck'&&k!=='_ok'&&!(k in DEF&&JSON.stringify(S[k])===JSON.stringify(DEF[k]))&&S[k]!==''&&S[k]!=null&&!(Array.isArray(S[k])&&!S[k].length));
-const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'CHAMP',iassess:'COMP',airoles:['FDM','AIPM','CHAMP','COMP','COMM'],fdmname:'James Whitfield, Managing Partner',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',champsame:'no',champmem:[{name:'Ben Carter',role:'Tax Manager'},{name:'Tom Reid',role:'Audit Senior'}],commmem:[{name:'James Whitfield',role:'Chief Operating Officer'},{name:'Priya Shah',role:'AI project manager'},{name:'Daniel Hughes',role:'Data Protection Officer'},{name:'Olivia Grant',role:'Compliance Officer'}],owner:'COMM',approver:'COMM',revs:['CHAMP','ARCH'],aipm:'Priya Shah',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'all client work',what:'Client information is treated as confidential, and AI output is reviewed by a qualified accountant before it is relied upon.'},{rule:'ISQM (UK) 1',where:'audit and assurance work',what:'The AI tools used by the firm fall within the scope of its system of quality management.'},{rule:'Money Laundering Regulations 2017',where:'client onboarding',what:'Customer due diligence is performed by qualified staff. AI is used in a supporting capacity only.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',haslegal:'ext',lawfirm:'Bennett & Moore LLP',lawemail:'legal@bennettmoore.example',ldate:today,lrecord:'no',xadd:'no',xsecs:[],lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision concerning an individual is taken solely by automated means, and individuals may request human review.'},{reg:'EU AI Act',where:'work for clients in the EU',what:'The company aligns with its AI literacy and transparency obligations.'}]};
+const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['UK'],size:'m',group:'one',ai:['Claude','Microsoft Copilot'],accounts:'team',builtin:['Microsoft 365','Other'],builtinother:'Xero',docstore:'SharePoint and OneDrive',connect:'yes',build:'yes',cplat:['Zapier'],cflows:['finance and invoicing','client service and support','leadership reporting and dashboards','the company brain (structured company data and knowledge)'],cdata:['int','conf'],cowner:'EACH',cauto:'low',ctest:'yes',cregister:'yes',ito:'CHAMP',iassess:'COMP',airoles:['FDM','AIPM','CHAMP','COMP','COMM','LEGAL'],fdmname:'James Whitfield, Managing Partner',ihow:['email','chat'],ilog:'yes',ireview:'every quarter',sensitive:['customer','employee','financial'],restricted:['passwords','keys','bank','nationalid','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],retention:'workspace',retdays:'90 days',location:'other',locationother:'the UK',spec:['Grammarly'],record:'yes',mtools:['Microsoft Teams'],council:'no',recdel:'30 days',champsame:'no',champmem:[{name:'Ben Carter',role:'Tax Manager'},{name:'Tom Reid',role:'Audit Senior'}],commmem:[{name:'James Whitfield',role:'Chief Operating Officer'},{name:'Priya Shah',role:'AI project manager'},{name:'Daniel Hughes',role:'Data Protection Officer'},{name:'Olivia Grant',role:'Compliance Officer'}],owner:'COMM',approver:'COMM',revs:['CHAMP','ARCH'],aipm:'Priya Shah',compname:'Olivia Grant',aupdone:'yes',dpo:'Daniel Hughes',dpoemail:'privacy@harcourtlane.example',training:'at onboarding and once a year',tdone:['basics','data','tools'],tplan:['checking','security'],tpeople:'11 to 50',trecord:'yes',ireviewer:'Olivia Grant, Compliance Officer',ireg:'the ICAEW and the Financial Reporting Council (FRC)',istd:['ISO/IEC 27001','Cyber Essentials'],irows:[{rule:'ICAEW Code of Ethics',where:'all client work',what:'Client information is treated as confidential, and AI output is reviewed by a qualified accountant before it is relied upon.'},{rule:'ISQM (UK) 1',where:'audit and assurance work',what:'The AI tools used by the firm fall within the scope of its system of quality management.'},{rule:'Money Laundering Regulations 2017',where:'client onboarding',what:'Customer due diligence is performed by qualified staff. AI is used in a supporting capacity only.'}],version:'1.0',effdate:today,review:'once a year',email:'ai@harcourtlane.example',address:'18 Bramwell Row, London, United Kingdom',website:'www.harcourtlane.example',haslegal:'ext',lawfirm:'Bennett & Moore LLP',lawemail:'legal@bennettmoore.example',ldate:today,lrecord:'no',xadd:'no',xsecs:[],lregs:[{reg:'Data (Use and Access) Act 2025',where:'United Kingdom',what:'No significant decision concerning an individual is taken solely by automated means, and individuals may request human review.'},{reg:'EU AI Act',where:'work for clients in the EU',what:'The company aligns with its AI literacy and transparency obligations.'}]};
 
 /* ---------------- state ---------------- */
 let S={},step=0,view='q',VW=null;
@@ -745,7 +745,7 @@ function build0(){
  if(has(S,'COMP')) rl.push('**Compliance and data officer** ('+(!val('compname')&&val('dpo')?A(val('dpo')):nm('compname','compliance and data officer name'))+'): Reviews and approves the use of data in AI, in particular in regulated work and work involving intellectual property.');
  if(has(S,'COMM')){rl.push('**AI Governance Committee**'+(same?' and AI champions team':'')+': Reviews and monitors the use of AI within the company. It reviews this policy and AI incidents '+need('review','review rhythm')+' and decides on matters escalated to it. It does not take part in day-to-day AI operations.'+(same?' It also acts as the AI champions team, which owns the AI workflows of each department, reviews requests for new AI tools and AI workflows, and monitors the performance of AI workflows.':'')+(mem.length?' Its members are:':''));subUL(mem)}
  if(S.build==='yes') rl.push('**AI architect** (Poulomi Basu of Ignite AI Consulting, external consultant): Designs and builds the company’s AI system, its architecture and its guardrails.');
- if(['int','ext','yes'].includes(S.haslegal)||(S.haslegal==null&&val('lawyer'))) rl.push('**Legal reviewer** ('+(S.haslegal==='int'?nm('lawyer','legal reviewer designation')+', internal':S.haslegal==='ext'?nm('lawfirm','legal reviewer company')+', '+nm('lawemail','legal reviewer email'):nm('lawyer','legal reviewer'))+'): Reviews this policy and the legal requirements that apply to the company’s use of AI.');
+ if(has(S,'LEGAL')) rl.push('**Legal reviewer** ('+(S.haslegal==='int'?nm('lawyer','legal reviewer designation')+', internal':S.haslegal==='ext'||!S.haslegal?nm('lawfirm','legal reviewer company')+', '+nm('lawemail','legal reviewer email'):nm('lawyer','legal reviewer'))+'): Reviews this policy and the legal requirements that apply to the company’s use of AI.');
  rl.push('**AI tool decision maker**: '+cap(role('approver','AI tool decision maker'))+' decides on new AI tools and maintains the list of approved tools.');
  rl.push('**Employees**: Use AI in accordance with '+aup+' and report incidents.');
  flush();
@@ -1123,7 +1123,10 @@ function renderPaper(R){
 }
 
 /* ---------------- render: questions ---------------- */
-function fieldHtml(f){
+/* governing levels: each ticked card opens like a dropdown with its own questions; OPENC = cards shown open */
+const OPENC=new Set();
+function fieldHtml(f,nested){
+ if(f.in&&!nested) return '';
  if(f.show&&!f.show(S)) return '';
  const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
  const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
@@ -1132,7 +1135,9 @@ function fieldHtml(f){
  x+=lab+(f.help?'<span class="h">'+esc(f.help)+'</span>':'');
  if(f.type==='one'||f.type==='many'){
   const cur=S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):undefined);
-  x+='<div class="chips'+(f.cards?' cards':'')+'" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l,d])=>{const on=!qo&&(f.type==='many'?(cur||[]).includes(v):cur===v);return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+(f.cards?'<span class="ct">'+esc(l)+'</span>'+(d?'<span class="cd">'+esc(d)+'</span>':''):esc(l))+'</button>'}).join('')+(canQ?QB:'')+'</div>';
+  if(f.id==='airoles'){x+='<div class="chips cards" role="group" aria-labelledby="lb-'+f.id+'">'+AIR.map(([v,l,d])=>{const on=!qo&&has(S,v),fx=v==='FDM';const subs=STEPS[f.step].fields.filter(g=>g.in===v).map(g=>fieldHtml(g,1)).join('');const open=OPENC.has(v);
+   return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+(on||fx)+'"'+(fx?' disabled class="fixed"':'')+'><span class="ct">'+esc(l)+(fx?' <em>(always included)</em>':'')+'</span><span class="cd">'+esc(d)+'</span></button>'+((on||fx)&&subs?'<div class="csub'+(open?' open':'')+'">'+(open?subs:'')+'<button type="button" class="link subt" data-coll="'+v+'" aria-expanded="'+open+'">'+(open?'▾ Close':'▸ Fill in the details')+'</button></div>':'')}).join('')+'</div>'}
+  else x+='<div class="chips'+(f.cards?' cards':'')+'" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l,d])=>{const on=!qo&&(f.type==='many'?(cur||[]).includes(v):cur===v);return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+(f.cards?'<span class="ct">'+esc(l)+'</span>'+(d?'<span class="cd">'+esc(d)+'</span>':''):esc(l))+'</button>'}).join('')+(canQ?QB:'')+'</div>';
   if(qo) x+='<p class="qnote">This question is left out of the policy. Pick an answer to put it back.</p>';
   const a=f.act&&f.act(S);if(a) x+='<p class="act"><b>Action</b>'+esc(a)+'</p>';
  } else if(f.type==='rows'){
@@ -1246,7 +1251,7 @@ function renderQ(R){
   x+=verHtml();
   x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlPlain">Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
   x+=ckHtml(R);
- } else x+=st.fields.map(fieldHtml).join('');
+ } else x+=st.fields.map(f=>fieldHtml(f)).join('');
  const answered=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
  const total=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))).length;
  x+='<div class="nav"><button id="bk"'+(step===0?' hidden':'')+'>Back</button><span class="cnt">'+(total?answered+' of '+total+' answered':'')+'</span>'+(step<STEPS.length-1?'<button class="nx" id="nx">'+(step===STEPS.length-2?'Review':'Next')+'</button>':'<span></span>')+'</div>';
@@ -1288,15 +1293,17 @@ function flashNew(pv){
  if(window.innerWidth>=900&&!editing){const r=el.getBoundingClientRect(),top=($('top').offsetHeight||70)+20;if(r.top<top||r.bottom>window.innerHeight-20) window.scrollTo({top:Math.max(0,r.top+window.scrollY-top-120),behavior:'smooth'})}
 }
 function scrollPaper(){const el=$('paper').querySelector('[data-s="'+step+'"].cur')||$('paper').querySelector('[data-s="'+step+'"]');if(el&&window.innerWidth>=900){const top=el.getBoundingClientRect().top+window.scrollY-(($('top').offsetHeight||70)+40);window.scrollTo({top:Math.max(0,top),behavior:'smooth'})}}
-function go(i,fid){step=Math.max(0,Math.min(STEPS.length-1,i));render();$('qpanel').scrollTop=0;scrollPaper();if(fid){const el=$('f-'+fid);if(el){el.scrollIntoView({block:'center'});const t=el.querySelector('input,textarea,button');t&&t.focus({preventScroll:true})}}else if(window.innerWidth<900) window.scrollTo({top:0})}
+function go(i,fid){if(fid&&FIELDS[fid]&&FIELDS[fid].in) OPENC.add(FIELDS[fid].in);step=Math.max(0,Math.min(STEPS.length-1,i));render();$('qpanel').scrollTop=0;scrollPaper();if(fid){const el=$('f-'+fid);if(el){el.scrollIntoView({block:'center'});const t=el.querySelector('input,textarea,button');t&&t.focus({preventScroll:true})}}else if(window.innerWidth<900) window.scrollTo({top:0})}
 
 /* ---------------- events ---------------- */
 $('qpanel').addEventListener('click',e=>{
  const sp=e.target.closest('span.ct[data-ckd]');if(sp){const cb=sp.parentNode.querySelector('.cb');if(cb){cb.click();return}}
  const b=e.target.closest('button');if(!b) return;
+ if(b.dataset.coll){const k=b.dataset.coll;OPENC.has(k)?OPENC.delete(k):OPENC.add(k);const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;return}
  if(b.dataset.f&&qOff(b.dataset.f)){S.qoff=S.qoff.filter(x=>x!==b.dataset.f);if(!S.qoff.length) delete S.qoff;if(b.dataset.v!=null) S[b.dataset.f]=FIELDS[b.dataset.f].type==='many'?[]:undefined}
  if(b.dataset.f){const f=FIELDS[b.dataset.f],v=b.dataset.v;okField(f.id);FLASH=1;
-  if(f.type==='many'){const a=(S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):[])).slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);S[f.id]=a}
+  if(f.id==='airoles'&&!Array.isArray(S.airoles)) S.airoles=roster0(S);
+  if(f.type==='many'){const a=(S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):[])).slice();const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);S[f.id]=a;if(f.id==='airoles'){a.includes(v)?OPENC.add(v):OPENC.delete(v)}}
   else S[f.id]=S[f.id]===v?'':v;
   const needsFull=STEPS[step].fields.some(g=>g.show)||f.act||f.id==='industry';
   if(needsFull){const y=$('qpanel').scrollTop;render();$('qpanel').scrollTop=y;const nb=$('qpanel').querySelector('[data-f="'+f.id+'"][data-v="'+CSS.escape(v)+'"]');nb&&nb.focus({preventScroll:true})}
