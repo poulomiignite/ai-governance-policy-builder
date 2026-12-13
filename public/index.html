@@ -667,7 +667,7 @@ function build0(){
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague',CAIO:'the Chief AI Officer',COMM:'the AI Governance Committee',CHAMP:'the AI champions team',AIPM:'the AI project manager',DPO:'the data protection officer',COMP:'the compliance officer',ARCH:'the AI architect'};
  const rvs=(S.revs||[]).filter(k=>RV[k]).map(k=>RV[k]);
- const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'who checks AI output'});return '⟦who checks AI output⟧'};
+ const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'roles that review AI output'});return '⟦roles that review AI output⟧'};
  const P=(x,s)=>B.push({t:'p',x,s:s??cs});
  const H=(x,s)=>{n++;B.push({t:'h2',x:n+'. '+x,s:s??cs})};
  const H3=x=>B.push({t:'h3',x,s:cs});
@@ -758,7 +758,7 @@ function build0(){
  P('The company uses AI in a controlled and risk-assessed manner. The following principles and controls apply to every use of AI:');
  UL([S.build==='yes'?'**Level of approval**: All AI workflows developed as part of the AI system require the approval of '+role('approver','AI tool decision maker')+'.':'**Level of approval**: No AI application is deployed without the approval required for its risk level.',
   '**Accountability**: The company remains accountable for all work produced with AI, and responsibility never rests with an AI tool.',
-  '**Human oversight**: AI drafts, summarises and suggests; a person decides. AI output is verified by '+revT()+' before it is relied upon or released.',
+  '**Human oversight**: AI drafts, summarises and suggests; a person decides. AI output is reviewed by a person before it is relied upon or released.',
   '**Fairness and non-discrimination**: Profiling, ranking or scoring of individuals is not approved, and AI is not used to make decisions on recruitment, remuneration, promotion, performance or termination.',
   '**Respect for individuals**: The company does not use AI to infer a person’s emotions or character, or to manipulate or deceive anyone.',
   '**Privacy and data security**: Company information is processed only in approved AI tools, and special category data, passwords, access keys and bank details are never entered into any AI tool.',
@@ -788,8 +788,8 @@ function build0(){
  H3('Incident management');
  const IH={email:'a designated email address',form:'an incident form',chat:'a Teams or Slack channel',ticket:'an IT helpdesk ticket',manager:'their manager'};
  const ih=(S.ihow||[]).map(k=>IH[k]).filter(Boolean);
- P('AI incidents, including errors, data exposure, misuse and breaches of this policy, are reported to '+role('ito','who receives incident reports')+(ih.length?' through '+A(list(ih)):(x=>x?' through '+x:'')(sl('ihow','how staff report')))+'.');
- P('Each incident is contained, assessed by '+role('iassess','who assesses incidents')+' and resolved. Affected clients are informed without undue delay, and personal data breaches are notified to the competent data protection authority where required under the GDPR.');
+ P('AI incidents, including errors, data exposure, misuse and breaches of this policy, are reported to '+role('ito','role that receives incident reports')+(ih.length?' through '+A(list(ih)):(x=>x?' through '+x:'')(sl('ihow','how staff report')))+'.');
+ P('Each incident is contained, assessed by '+role('iassess','role that assesses incidents')+' and resolved. Affected clients are informed without undue delay, and personal data breaches are notified to the competent data protection authority where required under the GDPR.');
  {const a=sl('ilog','whether you keep a log of AI incidents'),b=sl('ireview','how often incidents are reviewed');
   const lg=S.ilog==='yes'?A('All incidents are recorded in an incident log'):S.ilog==='no'?A('No incident log is kept yet'):S.ilog?A('The company is confirming whether it keeps an incident log'):a;
   const rv=S.ireview?' and reviewed '+A(S.ireview):b?' and reviewed '+b:'';
