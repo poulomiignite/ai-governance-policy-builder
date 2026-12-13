@@ -110,7 +110,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper h2[data-fine].cur{border-left:4px solid var(--ink);padding-left:10px;margin-left:-14px}
 .paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
 .paper [data-fine] table{font-size:11px}
-.paper ul,.paper ol{padding-left:22px;margin:8px 0}.lockinfo .lk{margin:2px 0 10px;font-size:16px;font-weight:600;color:#1B1B2F}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
+.paper ul,.paper ol{padding-left:22px;margin:8px 0}.actitems{list-style:none;padding:0;margin:8px 0 16px}.actitems li{background:#FFF6C7;border:1px solid #F0D75A;border-radius:10px;padding:10px 14px;margin:0 0 8px}.actitems .aq{margin:0 0 4px;font-size:14px}.actitems .aa{margin:0;font-size:14px}.lockinfo .lk{margin:2px 0 10px;font-size:16px;font-weight:600;color:#1B1B2F}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
 .paper li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}
 .paper table{overflow-wrap:normal;border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
@@ -553,8 +553,7 @@ const STEPS=[
   {id:'recdel',type:'one',label:'How soon are recordings deleted after the transcript exists?',show:s=>s.record==='yes',opts:[['7 days','7 days'],['14 days','14 days'],['30 days','30 days'],['90 days','90 days']]}
  ]},
  {key:'indus',name:'Industry',title:'Industry review',lead:'For your compliance officer. They add the industry regulations that apply. Their answers go into the Industry regulations section of the policy and the governance checklist.',fields:[
-  {id:'industry',type:'one',label:'Which industry is the company in?',help:'Same answer as in the Company step.',opts:Object.entries(IND).map(([k,v])=>[k,v.label])},
-  {id:'industryother',type:'text',label:'Your industry',ph:'Logistics, construction or retail',show:s=>s.industry==='other'},
+  {id:'indinfo',type:'hide',label:'Industry'},
   {id:'ireviewer',type:'text',label:'Reviewed by',ph:'Name and role'},
   {id:'istd',type:'many',label:'Which certifications or standards do you hold?',opts:[['ISO/IEC 27001','ISO/IEC 27001 (information security)'],['ISO/IEC 42001','ISO/IEC 42001 (AI management)'],['ISO 9001','ISO 9001 (quality)'],['SOC 2','SOC 2'],['ISO 13485','ISO 13485 (medical devices)'],['GxP (GLP, GCP or GMP)','GxP (GLP, GCP or GMP)'],['NEN 7510','NEN 7510 (healthcare information security)'],['PCI DSS','PCI DSS (payment cards)'],['Cyber Essentials','Cyber Essentials'],['Other','Other']]},
   {id:'istdother',type:'text',label:'Which other certifications?',ph:'ISAE 3402',show:s=>(s.istd||[]).includes('Other')},
@@ -1137,6 +1136,7 @@ function lvlMiss(){const m=[],r=roster(S),e=id=>!String(S[id]||'').trim()&&!qOff
 function lvlBlock(){const m=lvlMiss();if(!m.length) return false;toast('Fill in the governing levels first: '+m.map(x=>x.label).join(', ')+'.');return true}
 function fieldHtml(f,nested){
  if(f.in&&!nested) return '';
+ if(f.id==='indinfo'){const iv=S.industry==='other'?clean(S.industryother||'')||'Other':(IND[S.industry]||{}).label;return '<div class="f lockinfo" id="f-indinfo"><span class="l">Industry</span><p class="lk">'+(iv?esc(iv):'Not chosen yet')+' <button class="link" data-go="'+SI('company')+'" data-fid="industry">Change</button></p></div>'}
  if(f.show&&!f.show(S)) return '';
  if(f.id==='company'&&LOCKCO) return '<div class="f lockinfo" id="f-company"><span class="l">Company</span><p class="lk">'+esc(LOCKCO)+'</p>'+(LOCKWEB?'<span class="l">Website</span><p class="lk">'+esc(LOCKWEB)+'</p>':'')+'<span class="h">Set by your login. Contact Ignite AI Consulting to change it.</span></div>';
  const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
@@ -1260,6 +1260,8 @@ function renderQ(R){
  if(st.key==='review'){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.needs.length) x+='<ul class="openlist">'+R.needs.map(o=>'<li'+(o.done?' class="done"':'')+'>'+(o.done?'<span class="od">'+esc(o.label)+'</span>':'<mark>'+esc(o.label)+'</mark>')+'<button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">'+(o.done?'Change':'Answer')+'</button></li>').join('')+'</ul>';
+  {const its=[];STEPS.forEach((st2,si)=>st2.fields.forEach(f=>{if(!f.act||(f.show&&!f.show(S))||qOff(f.id)) return;const a=f.act(S);if(!a) return;const op=(typeof f.opts==='function'?f.opts(S):f.opts||[]).find(o=>o[0]===S[f.id]);its.push('<li><p class="aq">You answered <b>'+esc(op?op[1]:String(S[f.id]))+'</b> to “'+esc(f.label)+'” <button class="link" data-go="'+si+'" data-fid="'+f.id+'">Change</button></p><p class="aa"><b>Your action item:</b> '+esc(a)+'</p></li>')}));
+   if(its.length) x+='<h2 class="rh">Your action items</h2><ul class="actitems">'+its.join('')+'</ul>';}
   x+=verHtml();
   x+='<h2 class="rh">Download</h2>'+(()=>{const m=lvlMiss();return m.length?'<div class="lblock"><b>Before you can download, fill in the governing levels you ticked in People:</b><ul>'+m.map(o=>'<li>'+esc(o.label)+' <button class="link" data-go="'+SI('people')+'" data-fid="'+o.id+'">Fill in</button></li>').join('')+'</ul></div>':''})()+'<div class="big"><button class="dl" id="dlPlain"'+(lvlMiss().length?' aria-disabled="true"':'')+'>Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
   x+=ckHtml(R);
