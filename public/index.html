@@ -69,14 +69,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chips button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14.5px;line-height:1.25;text-align:left}
 .chips button:hover{border-color:var(--ink)}
 .chips.cards{flex-direction:column;gap:8px}
-.chips.cards>button:not(.qrm){border-radius:10px;padding:11px 14px 11px 44px;position:relative;width:100%;background:#fff}
-.chips.cards>button:not(.qrm)::before{content:'';position:absolute;left:14px;top:13px;width:18px;height:18px;border:1.5px solid #7a7a7a;border-radius:4px;background:#fff}
-.chips.cards>button[aria-pressed=true]:not(.qrm){background:var(--chip);color:var(--ink);border-color:var(--sel)}
-.chips.cards>button[aria-pressed=true]:not(.qrm)::before{background:var(--sel);border-color:var(--sel)}
-.chips.cards>button[aria-pressed=true]:not(.qrm)::after{content:'';position:absolute;left:20px;top:16px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.chips.cards .lb:not(.qrm){border-radius:10px;padding:11px 14px 11px 44px;position:relative;width:100%;background:#fff}
+.chips.cards .lb:not(.qrm)::before{content:'';position:absolute;left:14px;top:13px;width:18px;height:18px;border:1.5px solid #7a7a7a;border-radius:4px;background:#fff}
+.chips.cards .lb[aria-pressed=true]:not(.qrm){background:var(--chip);color:var(--ink);border-color:var(--sel)}
+.chips.cards .lb[aria-pressed=true]:not(.qrm)::before{background:var(--sel);border-color:var(--sel)}
+.chips.cards .lb[aria-pressed=true]:not(.qrm)::after{content:'';position:absolute;left:20px;top:16px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .chips.cards .ct{display:block;font-weight:700;font-size:15px}
 .chips.cards .cd{display:block;font-weight:400;font-size:13.5px;color:var(--mute);margin-top:2px}
-.chips.cards .qrm{align-self:flex-start}.chips.cards>button.fixed{cursor:default;opacity:1}.chips.cards .ct em{font-weight:400;font-style:normal;color:var(--mute);font-size:13px}.csub{margin:-4px 0 6px 18px;padding:4px 0 4px 16px;border-left:2px solid var(--sel)}.csub.open{padding-top:10px}.csub .f{margin-bottom:14px}.csub .subt{margin:0;font-weight:600;text-decoration:none;color:var(--sel)}
+.chips.cards .qrm{align-self:flex-start}.chips.cards .lb.fixed{cursor:default;opacity:1}.chips.cards .ct em{font-weight:400;font-style:normal;color:var(--mute);font-size:13px}.lvl{border:1px solid var(--line);border-radius:10px;background:#fff}.lvl.on{background:var(--chip);border-color:var(--sel)}.chips.cards .lvl .lb{border:0;background:transparent;margin:0}.csub{padding:0 14px 12px 44px}.lvl.open .csub{padding-top:4px}.lblock{border:1px solid #F3B4AE;background:#FEF3F2;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14px}.lblock ul{margin:6px 0 0;padding-left:18px}.lblock li{margin:4px 0}.dl[aria-disabled=true]{opacity:.45;cursor:not-allowed}.lmiss{margin:0 0 6px;color:#B42318;font-size:13px;font-weight:600}.csub .f input,.csub .f .chips button{background:#fff}.csub .f{margin-bottom:14px}.csub .subt{margin:0;font-weight:600;text-decoration:none;color:var(--sel)}
 .chips button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel);font-weight:600}
 .chips button:focus-visible,.steps button:focus-visible,.nav button:focus-visible,.dl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
@@ -1125,6 +1125,15 @@ function renderPaper(R){
 /* ---------------- render: questions ---------------- */
 /* governing levels: each ticked card opens like a dropdown with its own questions; OPENC = cards shown open */
 const OPENC=new Set();
+/* details that must be filled in for every ticked governing level before the policy can be downloaded */
+function lvlMiss(){const m=[],r=roster(S),e=id=>!String(S[id]||'').trim()&&!qOff(id),add=(k,id,label)=>m.push({k,id,label});
+ if(e('fdmname')) add('FDM','fdmname','final decision maker name and designation');
+ if(r.includes('CAIO')&&e('caioname')) add('CAIO','caioname','Chief AI Officer name');
+ if(r.includes('AIPM')&&e('aipm')) add('AIPM','aipm','AI project manager name');
+ if(r.includes('COMP')&&e('compname')&&!String(S.dpo||'').trim()) add('COMP','compname','compliance and data officer name');
+ if(r.includes('LEGAL')){if(!['int','ext','yes'].includes(S.haslegal)&&!String(S.lawyer||'').trim()) add('LEGAL','haslegal','legal reviewer: internal or external');else if(S.haslegal==='int'&&e('lawyer')) add('LEGAL','lawyer','legal reviewer designation');else if(S.haslegal==='ext'){if(e('lawfirm')) add('LEGAL','lawfirm','legal reviewer company name');if(e('lawemail')) add('LEGAL','lawemail','legal reviewer email')}}
+ return m}
+function lvlBlock(){const m=lvlMiss();if(!m.length) return false;toast('Fill in the governing levels first: '+m.map(x=>x.label).join(', ')+'.');return true}
 function fieldHtml(f,nested){
  if(f.in&&!nested) return '';
  if(f.show&&!f.show(S)) return '';
@@ -1136,7 +1145,8 @@ function fieldHtml(f,nested){
  if(f.type==='one'||f.type==='many'){
   const cur=S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):undefined);
   if(f.id==='airoles'){x+='<div class="chips cards" role="group" aria-labelledby="lb-'+f.id+'">'+AIR.map(([v,l,d])=>{const on=!qo&&has(S,v),fx=v==='FDM';const subs=STEPS[f.step].fields.filter(g=>g.in===v).map(g=>fieldHtml(g,1)).join('');const open=OPENC.has(v);
-   return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+(on||fx)+'"'+(fx?' disabled class="fixed"':'')+'><span class="ct">'+esc(l)+(fx?' <em>(always included)</em>':'')+'</span><span class="cd">'+esc(d)+'</span></button>'+((on||fx)&&subs?'<div class="csub'+(open?' open':'')+'">'+(open?subs:'')+'<button type="button" class="link subt" data-coll="'+v+'" aria-expanded="'+open+'">'+(open?'▾ Close':'▸ Fill in the details')+'</button></div>':'')}).join('')+'</div>'}
+   const miss=(on||fx)?lvlMiss().filter(m=>m.k===v):[];
+   return '<div class="lvl'+((on||fx)?' on':'')+(open?' open':'')+'"><button type="button" class="lb'+(fx?' fixed':'')+'" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+(on||fx)+'"'+(fx?' disabled':'')+'><span class="ct">'+esc(l)+(fx?' <em>(always included)</em>':'')+'</span><span class="cd">'+esc(d)+'</span></button>'+((on||fx)&&subs?'<div class="csub">'+(open?subs:'')+(miss.length&&!open?'<p class="lmiss">Required before you can download: '+esc(miss.map(m=>m.label).join(', '))+'</p>':'')+'<button type="button" class="link subt" data-coll="'+v+'" aria-expanded="'+open+'">'+(open?'▾ Close':'▸ Fill in the details')+'</button></div>':'')+'</div>'}).join('')+'</div>'}
   else x+='<div class="chips'+(f.cards?' cards':'')+'" role="group" aria-labelledby="lb-'+f.id+'">'+(typeof f.opts==='function'?f.opts(S):f.opts).map(([v,l,d])=>{const on=!qo&&(f.type==='many'?(cur||[]).includes(v):cur===v);return '<button type="button" data-f="'+f.id+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+(f.cards?'<span class="ct">'+esc(l)+'</span>'+(d?'<span class="cd">'+esc(d)+'</span>':''):esc(l))+'</button>'}).join('')+(canQ?QB:'')+'</div>';
   if(qo) x+='<p class="qnote">This question is left out of the policy. Pick an answer to put it back.</p>';
   const a=f.act&&f.act(S);if(a) x+='<p class="act"><b>Action</b>'+esc(a)+'</p>';
@@ -1249,7 +1259,7 @@ function renderQ(R){
   x+='<p class="lead">'+(R.open.length?R.open.length+' items are still open. You can download now and finish them in Word, or complete them here first.':'Every answer is in. Download your policy and send it to your lawyer or data protection adviser for a final check.')+'</p>';
   if(R.needs.length) x+='<ul class="openlist">'+R.needs.map(o=>'<li'+(o.done?' class="done"':'')+'>'+(o.done?'<span class="od">'+esc(o.label)+'</span>':'<mark>'+esc(o.label)+'</mark>')+'<button class="link" data-go="'+(FIELDS[o.id]?FIELDS[o.id].step:0)+'" data-fid="'+o.id+'">'+(o.done?'Change':'Answer')+'</button></li>').join('')+'</ul>';
   x+=verHtml();
-  x+='<h2 class="rh">Download</h2><div class="big"><button class="dl" id="dlPlain">Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
+  x+='<h2 class="rh">Download</h2>'+(()=>{const m=lvlMiss();return m.length?'<div class="lblock"><b>Before you can download, fill in the governing levels you ticked in People:</b><ul>'+m.map(o=>'<li>'+esc(o.label)+' <button class="link" data-go="'+SI('people')+'" data-fid="'+o.id+'">Fill in</button></li>').join('')+'</ul></div>':''})()+'<div class="big"><button class="dl" id="dlPlain"'+(lvlMiss().length?' aria-disabled="true"':'')+'>Download policy (.docx)</button><span class="note">Your policy as a Word file, with a cover, a table of contents and page numbers, ready to publish.</span></div>';
   x+=ckHtml(R);
  } else x+=st.fields.map(f=>fieldHtml(f)).join('');
  const answered=st.fields.filter(f=>f.type!=='hide'&&f.type!=='vinfo'&&(!f.show||f.show(S))&&S[f.id]!=null&&S[f.id]!==''&&!(Array.isArray(S[f.id])&&!S[f.id].filter(v=>typeof v!=='object'||Object.values(v).some(x=>x&&String(x).trim())).length)).length;
@@ -1536,10 +1546,10 @@ function openFile(fl){
   try{S=Object.assign({},DEF,a);step=Math.max(0,Math.min(j.step|0,STEPS.length-1));render();window.scrollTo({top:0});if(hasA0) toastU('Opened '+fl.name+'. You can carry on where you left off.',()=>restoreSnap({S:oS,step:oStep}));else toast('Opened '+fl.name+'. You can carry on where you left off.')}
   catch(x){S=oS;step=oStep;render();toast(bad)}
  }).catch(()=>toast('Could not read that file.'))}
-function downloadDocx(){try{save((slug(S.company)||'company')+'-ai-policy.docx',toDocx(),'Word policy')}catch(e){toast('Could not build the Word file.')}}
-function downloadFw(){try{save((slug(S.company)||'company')+'-ai-policy-framework.docx',toDocx('fw'),'Blank framework')}catch(e){toast('Could not build the Word file.')}}
-function downloadPlain(){try{save((slug(S.company)||'company')+'-ai-policy-clean.docx',toDocx('plain'),'Clean policy')}catch(e){toast('Could not build the Word file.')}}
-function downloadChk(){try{save((slug(S.company)||'company')+'-ai-governance-checklist.docx',toDocx('chk'),'Word checklist')}catch(e){toast('Could not build the Word file.')}}
+function downloadDocx(){if(lvlBlock()) return;try{save((slug(S.company)||'company')+'-ai-policy.docx',toDocx(),'Word policy')}catch(e){toast('Could not build the Word file.')}}
+function downloadFw(){if(lvlBlock()) return;try{save((slug(S.company)||'company')+'-ai-policy-framework.docx',toDocx('fw'),'Blank framework')}catch(e){toast('Could not build the Word file.')}}
+function downloadPlain(){if(lvlBlock()) return;try{save((slug(S.company)||'company')+'-ai-policy-clean.docx',toDocx('plain'),'Clean policy')}catch(e){toast('Could not build the Word file.')}}
+function downloadChk(){if(lvlBlock()) return;try{save((slug(S.company)||'company')+'-ai-governance-checklist.docx',toDocx('chk'),'Word checklist')}catch(e){toast('Could not build the Word file.')}}
 
 const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
