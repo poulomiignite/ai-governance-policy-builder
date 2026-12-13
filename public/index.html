@@ -473,6 +473,7 @@ const COVERAGE_Q=false;
 const STEPS=[
  {key:'company',name:'Organisation',title:'About your organisation',lead:'These answers shape the wording, the laws that apply and which sections you need.',fields:[
   {id:'company',type:'text',label:'Organisation name',help:'The full legal name. The policy calls it “the organisation” after the first mention.',ph:'Northwind Advisory B.V.'},
+  {id:'short',type:'text',label:'Short name',help:'The name people use day to day, for example InnoSer. It names your system: “the InnoSer AI Operating System”. Leave empty to use the organisation name without B.V., Ltd and the like.',ph:'Northwind'},
   {id:'industry',type:'one',label:'Industry',help:'Shapes the examples and wording in the policy.',opts:Object.entries(IND).map(([k,v])=>[k,v.label])},
   {id:'industryother',type:'text',label:'Your industry',ph:'Logistics, construction or retail',show:s=>s.industry==='other'},
   {id:'countries',type:'many',label:'Countries you work in',help:'Names the countries in the scope of the policy.',opts:Object.entries(CTRY).map(([k,v])=>[k,v.label])},
@@ -507,7 +508,7 @@ const STEPS=[
   {id:'lawemail',in:'LEGAL',type:'email',label:'Email address',ph:'s.bennett@bennettmoore.com',show:s=>s.haslegal==='ext'},
   {id:'aupdone',type:'one',label:'Do you already have an AI Acceptable Use Policy for staff?',help:'This policy refers staff to it for the day-to-day rules.',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.aupdone==='no'||s.aupdone==='unsure'?'Create one. This policy tells clients and auditors what you control. The Acceptable Use Policy tells staff what to do: which tools to use, which data to keep out and how to check AI output. Without it, the promises in this policy are hard to keep or prove. Added to your governance checklist.':''}
  ]},
- {key:'custom',name:'Custom AI',title:'Your custom AI systems',lead:'Automations, agents and assistants you build on top of AI tools.',fields:[
+ {key:'custom',name:'Custom AI',title:'Your AI Operating System',lead:'Automations, agents and assistants you build on top of AI tools.',fields:[
   {id:'cplat',type:'many',label:'Which other tools or systems are used to build AI workflows or automation?',help:'Our custom systems are always built with GitHub and Claude Code.',helpb:1,show:(s=>true),opts:[['None','None'],['OpenAI API or custom GPTs','OpenAI API or custom GPTs'],['Microsoft Copilot Studio','Microsoft Copilot Studio'],['Azure OpenAI','Azure OpenAI'],['Google Gemini API','Google Gemini API'],['Zapier','Zapier'],['Make','Make'],['n8n','n8n'],['Power Automate','Power Automate'],['Other','Other']]},
   {id:'cplatother',type:'text',label:'Which other tools?',ph:'LangChain or Relevance AI',show:s=>((s=>true))(s)&&(s.cplat||[]).includes('Other')},
   {id:'cflows',type:'many',label:'Which teams or areas are covered so far?',help:'Systems are built in stages to cover all functions. Select what is live today.',show:(s=>COVERAGE_Q&&(true)),opts:[['business development and sales','Business development and sales'],['marketing and content','Marketing and content'],['HR and recruitment','HR and recruitment'],['finance and invoicing','Finance and invoicing'],['operations and project delivery','Operations and project delivery'],['client service and support','Client service and support'],['legal and compliance','Legal and compliance'],['IT and software development','IT and software development'],['research and knowledge management','Research and knowledge management'],['leadership reporting and dashboards','Leadership reporting and dashboards'],['email and admin','Email and admin'],['the company brain (structured organisation data and knowledge)','Company brain (structured organisation data and knowledge)'],['Other','Other']]},
@@ -523,7 +524,7 @@ const STEPS=[
   {id:'cregister',type:'one',label:'Do you keep an AI register of your custom systems?',show:(s=>false),opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.cregister==='no'||s.cregister==='unsure'?'Create one. List each system with its purpose, tools, data, owner, risk level and last review date. It shows clients and auditors what runs where, and helps you meet the EU AI Act. Added to your governance checklist.':''}
  ]},
  {key:'inc',name:'Incidents',title:'Incident reporting',lead:'How staff report AI problems, and how you record and follow up on them.',fields:[
-  {id:'itypes',type:'many',label:'What do staff report as an AI incident?',help:'The pre-selected items are the usual minimum.',opts:[['data','Data put into the wrong tool, or Restricted data put into any AI tool'],['output','A wrong or harmful AI output that reached a client or was relied on'],['record','A recording or transcript made without consent'],['misuse','Use that breaks this policy or its hard lines'],['unapproved','An unapproved AI tool, account or connection'],['security','Suspicious AI behaviour, such as hidden instructions or prompt injection'],['system','A custom AI system acting outside its limits'],['other','Other']]},
+  {id:'itypes',type:'many',label:'What do staff report as an AI incident?',help:'The pre-selected items are the usual minimum.',opts:[['data','Data put into the wrong tool, or Restricted data put into any AI tool'],['output','A wrong or harmful AI output that reached a client or was relied on'],['record','A recording or transcript made without consent'],['misuse','Use that breaks this policy or its hard lines'],['unapproved','An unapproved AI tool, account or connection'],['security','Suspicious AI behaviour, such as hidden instructions or prompt injection'],['system','The AI Operating System acting outside its limits'],['other','Other']]},
   {id:'itypesother',type:'text',label:'What else?',ph:'A client complaint about AI use',show:s=>(s.itypes||[]).includes('other')},
   {id:'ito',type:'one',label:'Who do staff notify incidents to?',opts:s=>RO(s).concat([['OTHER','Other']])},
   {id:'itoother',type:'text',label:'Who else? (role or team)',ph:'IT service desk',show:s=>s.ito==='OTHER'},
@@ -535,7 +536,7 @@ const STEPS=[
   {id:'ireview',type:'one',label:'How often are incidents reviewed?',opts:[['every month','Every month'],['every quarter','Every quarter'],['at each policy review','At each policy review']]}
  ]},
  {key:'tools',name:'AI tools',title:'Your AI tools',lead:'The tools your staff are allowed to use. Only approved tools go in the policy.',fields:[
-  {id:'ai',type:'many',fixed:['Claude'],label:'Core AI tools (LLMs) you have approved',help:'General AI assistants that staff use for most work. Claude is always included, because your AI system is built with Claude Code. Add any others, such as Microsoft Copilot.',opts:[['Claude','Claude'],['ChatGPT','ChatGPT'],['Microsoft Copilot','Microsoft Copilot'],['Google Gemini','Google Gemini'],['Mistral Le Chat','Mistral Le Chat'],['Other','Other']]},
+  {id:'ai',type:'many',fixed:['Claude'],label:'Core AI tools (LLMs) you have approved',help:'General AI assistants that staff use for most work. Claude is always included, because your AI Operating System is built with Claude Code. Add any others, such as Microsoft Copilot.',opts:[['Claude','Claude'],['ChatGPT','ChatGPT'],['Microsoft Copilot','Microsoft Copilot'],['Google Gemini','Google Gemini'],['Mistral Le Chat','Mistral Le Chat'],['Other','Other']]},
   {id:'aiother',type:'text',label:'Which other core AI tools?',ph:'DeepSeek or Meta AI',show:s=>(s.ai||[]).includes('Other')},
   {id:'accounts',type:'one',label:'Which plan are your AI tools on?',help:'Shown in the approved tools table.',opts:[['team','Team or Business plan'],['ent','Enterprise plan'],['both','A mix of Team, Business and Enterprise plans']]},
   {id:'builtin',type:'many',label:'Work tools with AI built in',opts:[['Microsoft 365','Microsoft 365'],['Google Workspace','Google Workspace'],['Slack','Slack'],['Notion','Notion'],['Zoom','Zoom'],['Canva','Canva'],['HubSpot','HubSpot'],['Salesforce','Salesforce'],['Other','Other']]},
@@ -680,7 +681,7 @@ function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return 
  const keep=S;S=Object.assign({},S);qo.forEach(id=>{delete S[id];delete S[id+'other']});S._qo=new Set(qo);
  try{return build0()}finally{S=keep}}
 /* sections renamed when the policy moved to a formal third-person voice (Dec 2026): old saved work still finds them */
-const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
+const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI Operating System','The AI system':'The AI Operating System','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
 function build0(){pruneRoles();
  if(LOCKCO) S.company=LOCKCO;
  if(LOCKWEB) S.website=LOCKWEB;
@@ -708,8 +709,8 @@ function build0(){pruneRoles();
  const mtools=oth(S.mtools,S.mtoolsother);
  const big=S.size==='l'||S.size==='xl';
  const aup='the organisation’s '+(val('aup')||'AI Acceptable Use Policy');
- const coN=val('company')?A(clean(val('company')).replace(/[,\s]+(LLP|LLC|Ltd\.?|Limited|plc|Inc\.?|B\.?V\.?|N\.?V\.?|GmbH|AG|S\.?A\.?|SAS|SARL|Pty Ltd)$/i,'').trim()):'⟦organisation name⟧';
- const SYS='the '+coN+' AI system';
+ const coN=val('short')?A(clean(val('short'))):val('company')?A(clean(val('company')).replace(/[,\s]+(LLP|LLC|Ltd\.?|Limited|plc|Inc\.?|B\.?V\.?|N\.?V\.?|GmbH|AG|S\.?A\.?|SAS|SARL|Pty Ltd)$/i,'').trim()):'⟦organisation name⟧';
+ const SYS='the '+coN+' AI Operating System';
  const lcs=x=>x;
  const KV=rows=>UL(rows.slice(1).map(r=>'**'+r[0]+'**: '+r[1]));
  const lsc=a=>{a=(a||[]).filter(Boolean);return a.some(x=>/,| and /.test(clean(x).replace(/[⟮⟯]/g,'')))?a.map(clean).join('; '):list(a)};
@@ -739,8 +740,8 @@ function build0(){pruneRoles();
  cs=0;H('Definitions');
  P('This policy uses the following terms:');
  UL(['**Artificial intelligence (AI)**: Technology that performs tasks ordinarily associated with human reasoning, such as large language models, chatbots, AI agents, machine learning and image or speech recognition. Within this policy, AI includes any tool or application that draws on learned patterns to produce content, recommendations, predictions or decisions from data.',
-  S.build==='yes'&&'**AI system**: The integrated AI environment that the organisation develops and operates, referred to as '+SYS+'. It comprises the organisation’s AI workflows, agents, automations and the AI company brain.',
-  S.build==='yes'&&'**AI workflow**: An automated sequence of steps performed by the AI system for a defined purpose, such as the processing of invoices or the preparation of reports.',
+  S.build==='yes'&&'**AI Operating System**: The integrated AI environment that the organisation develops and operates, referred to as '+SYS+'. It comprises the organisation’s AI workflows, agents, automations and the AI company brain.',
+  S.build==='yes'&&'**AI workflow**: An automated sequence of steps performed by the AI Operating System for a defined purpose, such as the processing of invoices or the preparation of reports.',
   '**Approved AI tool**: AI software supplied by a third-party provider, including AI features built into existing business software, that is listed in §§Approved AI tools§§ and used under a paid business account held in the organisation’s name.',
   '**AI output**: Any content, analysis, recommendation or other result generated by AI.',
   '**Personal data**: Any information relating to an identified or identifiable natural person, such as a home address, a private phone number or an identification number.',
@@ -760,7 +761,7 @@ function build0(){pruneRoles();
  if(has(S,'CHAMP')&&!same){rl.push('**AI champions team**: '+(chm.length?'':'Consists of one representative from each department. ')+'Each member owns the AI workflows of their department. The team writes briefs for new AI workflows, reviews requests for new AI tools and AI workflows, monitors the performance of AI workflows and escalates incidents'+(has(S,'COMM')?' to the AI Governance Committee':'')+'.'+(chm.length?' Its members are:':''));subUL(chm)}
  if(has(S,'COMP')) rl.push('**Compliance and data officer** ('+(!val('compname')&&val('dpo')?A(val('dpo')):PND('compname','compdes','compliance and data officer'))+'): Reviews and approves the use of data in AI, in particular in regulated work and work involving intellectual property.');
  if(has(S,'COMM')){rl.push('**AI Governance Committee**'+(same?' and AI champions team':'')+': Reviews and monitors the use of AI within the organisation. It reviews this policy and AI incidents '+need('review','review rhythm')+' and decides on matters escalated to it. It does not take part in day-to-day AI operations.'+(same?' It also acts as the AI champions team, which owns the AI workflows of each department, reviews requests for new AI tools and AI workflows, and monitors the performance of AI workflows.':'')+(mem.length?' Its members are:':''));subUL(mem)}
- if(S.build==='yes') rl.push('**AI architect** (Poulomi Basu of Ignite AI Consulting, external consultant): Designs and builds the organisation’s AI system, its architecture and its guardrails, and proposes a risk level for each new AI tool, feature and AI workflow.');
+ if(S.build==='yes') rl.push('**AI architect** (Poulomi Basu of Ignite AI Consulting, external consultant): Designs and builds the organisation’s AI Operating System, its architecture and its guardrails, and proposes a risk level for each new AI tool, feature and AI workflow.');
  if(has(S,'LEGAL')) rl.push('**Legal reviewer** ('+(S.haslegal==='int'?nm('lawname','legal reviewer name')+', '+nm('lawyer','legal reviewer designation')+', internal':S.haslegal==='ext'||!S.haslegal?nm('lawfirm','legal reviewer organisation')+', '+nm('lawemail','legal reviewer email'):nm('lawyer','legal reviewer'))+'): Reviews this policy and the legal requirements that apply to the organisation’s use of AI.');
  rl.push('**AI tool decision maker**: '+cap(role('approver','AI tool decision maker'))+' decides on new AI tools and maintains the list of approved tools.');
  rl.push('**Risk assessment and AI register**: '+cap(role('riskowner','risk assessor'))+' carries out the final risk assessment of each AI tool, feature and AI workflow, confirms its risk level and maintains the AI register.');
@@ -775,7 +776,7 @@ function build0(){pruneRoles();
   '**Prohibited**: Profiling, ranking or scoring of individuals, emotion recognition, social scoring, biometric categorisation and any unlawful use. Never approved; any such use is withdrawn without delay.']);
  cs=0;H('Controlled use of AI');
  P('The organisation uses AI in a controlled and risk-assessed manner. The following principles and controls apply to every use of AI:');
- UL([S.build==='yes'?'**Level of approval**: All AI workflows developed as part of the AI system require the approval of '+role('approver','AI tool decision maker')+'.':'**Level of approval**: No AI application is deployed without the approval required for its risk level.',
+ UL([S.build==='yes'?'**Level of approval**: All AI workflows developed as part of the AI Operating System require the approval of '+role('approver','AI tool decision maker')+'.':'**Level of approval**: No AI application is deployed without the approval required for its risk level.',
   '**Accountability**: The organisation remains accountable for all work produced with AI, and responsibility never rests with an AI tool.',
   '**Human oversight**: AI drafts, summarises and suggests; a person decides. AI output is reviewed by a person before it is relied upon or released.',
   '**Fairness and non-discrimination**: AI is not used to make decisions on recruitment, remuneration, promotion, performance or termination.',
@@ -791,7 +792,7 @@ function build0(){pruneRoles();
 
  const incB=()=>{cs=SI('inc');const yb=S.build==='yes';
  if(!yb){H('AI systems and workflows');P('The organisation introduces AI tools and workflows through a controlled process, from pre-deployment review to deployment, ongoing maintenance and the handling of incidents.')}
- else P('Each AI workflow of the AI system passes through the following stages:');
+ else P('Each AI workflow of the AI Operating System passes through the following stages:');
  H3('Pre-deployment');
  UL(['**Registration and risk level**: Each new AI tool or workflow is recorded in the AI register with its purpose, tools, data, owner and confirmed risk level before development begins, in accordance with §§Risk level framework§§.',
   '**Testing**: '+(yb?(isEx()?'':S.ctest==='yes'?A('Confirmed for every live system.')+' ':S.ctest==='no'?A('Not yet confirmed for every live system.')+' ':'')+'Each AI workflow is developed by the AI architect and tested with real data by at least one other person, including for inaccurate output and hidden instructions (prompt injection).':'Each new AI tool or workflow is tested for inaccurate output and for hidden instructions (prompt injection) before it is used for organisation or client work.'),
@@ -800,7 +801,7 @@ function build0(){pruneRoles();
  UL(['**Release**: No AI tool, workflow or change is deployed before testing and approval have been completed.',
   '**Documentation**: At deployment, the purpose and scope, the data used, the results of testing and the arrangements that apply if the application fails are documented, in proportion to its risk level.']);
  H3('Post-deployment monitoring and maintenance');
- UL(['**System monitoring**: All changes to the AI system are recorded and version-controlled in GitHub, so that every update can be traced and reversed.',
+ UL(['**System monitoring**: All changes to the AI Operating System are recorded and version-controlled in GitHub, so that every update can be traced and reversed.',
   '**Periodic review**: Each AI tool and workflow is reviewed '+(S.toolreview==='OTHER'?need('toolreviewother','how often AI tools and workflows are reviewed'):need('toolreview','how often AI tools and workflows are reviewed'))+' to confirm that it remains appropriate and fit for purpose, and its risk level is adjusted where necessary.',
   '**Material changes**: Changes that affect risk, such as a new use, new data or a new AI model, are tested and approved again before they are deployed.']);
  H3('Incident management');
@@ -819,14 +820,14 @@ function build0(){pruneRoles();
  if(S.build==='yes'||S.build==='templates'){
   cs=SI('custom');
   const yes=S.build==='yes';
-  H(yes?'The AI system':'Shared prompts and assistants');
+  H(yes?'The AI Operating System':'Shared prompts and assistants');
   if(yes) P('Alongside standard AI tools, the organisation operates its own integrated AI environment. This section describes how '+SYS+' is designed, governed and safeguarded, and the controls that apply throughout its lifecycle.');
   const cp=['GitHub'].concat(tools.slice(0,1)).concat(oth(S.cplat,S.cplatother).filter(x=>x!=='None')),cf=oth(S.cflows,S.cflowsother);
   const CD={pub:'public information',int:'internal documents',conf:'client confidential information',pers:'personal data of clients or staff',fin:'financial data'};
   const cd=(S.cdata||[]).map(k=>CD[k]).filter(Boolean);
   P(yes?A('The organisation develops its own AI workflows, agents and automations')+' using '+(cp.length>1?list(cp.concat(['the organisation’s central databases'])):need('ai','approved AI tools')+' and the organisation’s central databases')+', which together constitute '+SYS+'.':A('The organisation creates shared prompts, templates and custom assistants on top of approved AI tools.'));
   const ow=S.cowner==='EACH'?'Each AI workflow is assigned a named owner who is accountable for it.':'Owner: '+cap(role('cowner','workflow owner').replace(/^the /,''))+', who is responsible for every workflow.';
-  KV([['Element','Arrangement'],['Scope',yes?'The AI system is developed in phases to cover all functions and departments. It comprises AI workflows, agents, automations and the AI company brain, a central knowledge base that structures the organisation’s data and knowledge so that all components of the system operate from a single source of information.'+(COVERAGE_Q?' AI workflows currently in operation: '+(cf.length?lsc(cf):need('cflows','what the workflows cover'))+'.':''):(COVERAGE_Q?(cf.length?cap(list(cf)):need('cflows','what the workflows cover')):'Shared prompts, templates and assistants are introduced in stages across the organisation’s functions.')]].concat(COVERAGE_Q?[['Data processed',cd.length?cap(list(cd))+'.':need('cdata','which data custom AI touches')]]:[]).concat([['Ownership',ow]]).concat(false&&S.cregister?[['AI register',A(S.cregister==='no'?'The organisation does not yet keep an AI register.':'The organisation is confirming whether it keeps an AI register.')]]:[]));
+  KV([['Element','Arrangement'],['Scope',yes?'The AI Operating System is developed in phases to cover all functions and departments. It comprises AI workflows, agents, automations and the AI company brain, a central knowledge base that structures the organisation’s data and knowledge so that all components of the system operate from a single source of information.'+(COVERAGE_Q?' AI workflows currently in operation: '+(cf.length?lsc(cf):need('cflows','what the workflows cover'))+'.':''):(COVERAGE_Q?(cf.length?cap(list(cf)):need('cflows','what the workflows cover')):'Shared prompts, templates and assistants are introduced in stages across the organisation’s functions.')]].concat(COVERAGE_Q?[['Data processed',cd.length?cap(list(cd))+'.':need('cdata','which data custom AI touches')]]:[]).concat([['Ownership',ow]]).concat(false&&S.cregister?[['AI register',A(S.cregister==='no'?'The organisation does not yet keep an AI register.':'The organisation is confirming whether it keeps an AI register.')]]:[]));
   if(yes){
    H3('System guardrails');
    P('All components of '+SYS+' operate within the following guardrails:');
@@ -872,7 +873,7 @@ function build0(){pruneRoles();
  UL(['AI-assisted work is reviewed by a person against the source material before it is relied upon, provided to a client or published.','Any member of staff may reject, amend or escalate AI output that appears inaccurate, incomplete or biased.','The person using AI remains accountable for the output as if it were their own work.']);
  cs=SI('train');H3('AI training');
  P('Employees receive AI training '+need('training','training rhythm')+', in support of the AI literacy obligation under Article 4 of the EU AI Act. The training covers the following topics:');
- UL(['AI basics: what AI can and cannot do','Data protection and confidentiality when using AI','Checking AI output for errors and bias','Use of the approved AI tools and the organisation’s AI system','AI security risks, such as hidden instructions (prompt injection)','The EU AI Act and AI literacy']);
+ UL(['AI basics: what AI can and cannot do','Data protection and confidentiality when using AI','Checking AI output for errors and bias','Use of the approved AI tools and the organisation’s AI Operating System','AI security risks, such as hidden instructions (prompt injection)','The EU AI Act and AI literacy']);
  cs=SI('people');
 
 
