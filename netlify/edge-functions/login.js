@@ -218,8 +218,13 @@ export default async (request, context) => {
     try { return await logDownload(request, signedIn); } catch (_) { return json({ error: "storage" }, 503); }
   }
   if ((url.pathname === "/downloads" || url.pathname === "/downloads/clear") && signedIn) {
-    const admins = (Netlify.env.get("BUILDER_ADMINS") || "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (!admins.includes(signedIn)) return new Response("Not found", { status: 404, headers: noStore });
+    const admins = (Netlify.env.get("BUILDER_ADMINS") || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (!admins.includes(signedIn.toLowerCase())) {
+      // Say why, so an admin can tell a wrong login from a missing setting. Admin names are never listed.
+      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const why = admins.length ? "This login is not one of the admin logins for this site." : "No admin logins are set up for this version of the site yet.";
+      return new Response(`<!doctype html><meta charset="utf-8"><title>Not available</title><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;line-height:1.5"><h1 style="font-size:22px">This page is not available</h1><p>You are signed in as <b>${esc(signedIn)}</b>. ${why}</p><p><a href="/logout">Sign out</a> and sign in with an admin login, or go <a href="/">back to the builder</a>.</p></body>`, { status: 404, headers: { "content-type": "text/html; charset=utf-8", ...noStore } });
+    }
     if (url.pathname === "/downloads/clear" && request.method === "POST") {
       const origin = request.headers.get("origin");
       if (origin && origin !== url.origin) return new Response("Forbidden", { status: 403, headers: noStore });
