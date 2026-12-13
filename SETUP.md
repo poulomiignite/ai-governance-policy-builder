@@ -33,6 +33,9 @@ Netlify's drag-and-drop upload (Netlify Drop) publishes only the page and skips 
 ## Day to day
 
 - **Add a client:** add `client:password:Name:Company` to `BUILDER_LOGINS`, then redeploy.
+  Use the client's exact legal name as Company: the builder fills it in and the client cannot change it.
+- **End date:** add the last day of access at the end, for example `client:password:Name:Company:2028-12-13` (24 months). After that day the login stops working.
+- **Download counts:** set `BUILDER_ADMINS` to your own username (comma-separated for more), redeploy, then sign in and open `/downloads`.
 - **Remove a client:** delete their entry, then redeploy. Their access stops at once.
 - **If no logins are set:** nobody gets in. This is deliberate, so the site is never open by accident.
 - **Staying signed in:** a client stays signed in for 7 days on that browser. To sign out, click **Log out** at the top right of the builder (or go to `/logout`).

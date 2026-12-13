@@ -110,7 +110,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper h2[data-fine].cur{border-left:none;padding-left:0;margin-left:0}
 .paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
 .paper [data-fine] table{font-size:11px}
-.paper ul,.paper ol{padding-left:22px;margin:8px 0}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
+.paper ul,.paper ol{padding-left:22px;margin:8px 0}.f input.locked{background:#F1F1F4;color:#55556A;cursor:not-allowed}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
 .paper li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}
 .paper table{overflow-wrap:normal;border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
@@ -466,7 +466,8 @@ const pick=(...k)=>k.map(x=>[x,RL[x]]);
 /* ---------------- questions ---------------- */
 const STEPS=[
  {key:'company',name:'Company',title:'About your company',lead:'These answers shape the wording, the laws that apply and which sections you need.',fields:[
-  {id:'company',type:'text',label:'Company name',ph:'Northwind Advisory B.V.'},
+  {id:'company',type:'text',label:'Company name',help:'The full legal name. The policy calls it “the company” after the first mention.',ph:'Northwind Advisory B.V.'},
+  {id:'website',type:'text',label:'Website',ph:'www.company.com'},
   {id:'industry',type:'one',label:'Industry',help:'Shapes the examples and wording in the policy.',opts:Object.entries(IND).map(([k,v])=>[k,v.label])},
   {id:'industryother',type:'text',label:'Your industry',ph:'Logistics, construction or retail',show:s=>s.industry==='other'},
   {id:'countries',type:'many',label:'Countries you work in',help:'Names the countries in the scope of the policy.',opts:Object.entries(CTRY).map(([k,v])=>[k,v.label])},
@@ -475,7 +476,7 @@ const STEPS=[
   {id:'group',type:'one',label:'One company or a group?',help:'A group adds a Group and countries section and extends the scope to every company.',opts:[['one','One company'],['group','A group with several companies or offices']]},
  ]},
  {key:'people',name:'People',title:'People and roles',lead:'Who takes the final decision and owns the policy, which other roles your company has for AI, and who decides on new AI tools.',fields:[
-  {id:'fdmname',type:'text',label:'Final decision maker and policy owner (name and role)',help:'Often the CEO. Takes the final decision on AI matters and always owns this policy.',ph:'Mark de Boer, CEO'},
+  {id:'fdmname',type:'text',label:'Final decision maker and policy owner (name and designation)',help:'Often the CEO. Takes the final decision on AI matters and always owns this policy.',ph:'Mark de Boer, CEO'},
   {id:'airoles',type:'many',cards:1,label:'Which other roles does your company have?',help:'Tick every role you have. Only these appear in the policy, and every later question about who decides or receives reports offers only these.',opts:AIR.filter(x=>x[0]!=='FDM')},
   {id:'caioname',type:'text',label:'Chief AI Officer (name)',ph:'Jane Smith',show:s=>has(s,'CAIO')},
   {id:'commmem',type:'rows',label:'AI Governance Committee members (optional)',help:'Add each member with their role. Leave empty, or remove this question, if the members change often.',add:'Add another member',show:s=>has(s,'COMM'),cols:[['name','Name','Jane Smith'],['role','Role','Chief Operating Officer']]},
@@ -561,8 +562,7 @@ const STEPS=[
   {id:'effdate',type:'date',label:'Effective date'},
   {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
   {id:'email',type:'email',label:'Contact email for questions',ph:'ai@company.com'},
-  {id:'address',type:'text',label:'Company address',ph:'Street, city, country'},
-  {id:'website',type:'text',label:'Website',ph:'www.company.com'}
+  {id:'address',type:'text',label:'Company address',ph:'Street, city, country'}
  ]},
  {key:'legal',name:'Legal',title:'Legal review',lead:'For your lawyer or data protection adviser. Their answers go into the policy and the governance checklist. Skip this step until the review happens.',fields:[
   {id:'lcouncil',type:'one',label:'Is works council consultation or consent required?',show:s=>s.record==='yes'&&s.council!=='no',opts:[['consent','Consent required'],['consult','Consultation only'],['none','Not required']]},
@@ -588,6 +588,8 @@ const EXAMPLE={company:'Harcourt & Lane LLP',industry:'accountancy',countries:['
 let S={},step=0,view='q',VW=null;
 // On the hosted site each signed-in user gets their own saved answers, so people sharing a browser don't see each other's work.
 const BU=window.__BUILDER_USER__&&window.__BUILDER_USER__.user?String(window.__BUILDER_USER__.user):'';
+/* a client login is tied to one company: its name comes from the login and cannot be changed (not by Start over, Open file or Edit text) */
+const LOCKCO=window.__BUILDER_USER__&&window.__BUILDER_USER__.company?String(window.__BUILDER_USER__.company).trim():'';
 const KEY=BU?'aipb2:u:'+BU:'aipb2';
 try{if(BU&&!localStorage.getItem(KEY)&&localStorage.getItem('aipb2')){localStorage.setItem(KEY,localStorage.getItem('aipb2'));localStorage.removeItem('aipb2')}}catch(e){}
 let LOC0=null;
@@ -662,6 +664,7 @@ function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return 
 /* sections renamed when the policy moved to a formal third-person voice (Dec 2026): old saved work still finds them */
 const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
 function build0(){
+ if(LOCKCO) S.company=LOCKCO;
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague',CAIO:'the Chief AI Officer',COMM:'the AI Governance Committee',CHAMP:'the AI champions team',AIPM:'the AI project manager',DPO:'the data protection officer',COMP:'the compliance officer',ARCH:'the AI architect'};
 
@@ -694,7 +697,7 @@ function build0(){
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
 
  cs=0;B.push({t:'h1',x:co+': AI Governance Policy',s:0});
- B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',val('fdmname')?A(val('fdmname')):need('fdmname','final decision maker and policy owner')],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
+ B.push({t:'meta',s:SI('doc'),rows:[['Company',co],['Website',need('website','website')],['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Final decision maker and policy owner',val('fdmname')?A(val('fdmname')):need('fdmname','final decision maker and policy owner')],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
 
  cs=0;H('Purpose and scope');
  P('This AI Governance Policy sets out the principles and controls under which '+co+' (hereafter referred to as “the company”) selects, builds, deploys, and operates artificial intelligence (AI) systems. Its purpose is to ensure that every use of AI is consistent with the company’s values, its commercial objectives, its ethical standards and its legal and regulatory obligations. The policy establishes how AI-related risk is assessed, how data is protected, where accountability lies and how human oversight is maintained, so that the company and its clients obtain the benefits of AI in a responsible manner. The company identifies the laws and regulations applicable in each jurisdiction in which it operates and aligns its use of AI with them.');
@@ -1027,7 +1030,7 @@ const EDK=(t,x)=>t+'|'+x;
 const hasE=k=>S.edits&&Object.prototype.hasOwnProperty.call(S.edits,k);
 function applyEdits(B,op){
  const E=S.edits||{},used={};let before='',after='';
- const g=(k,x)=>{before+=x+'\n';if(hasE(k)){used[k]=1;after+=E[k]+'\n';return E[k]}after+=x+'\n';return null};
+ const g=(k,x)=>{before+=x+'\n';if(hasE(k)&&!(LOCKCO&&x.includes(LOCKCO)&&!String(E[k]).includes(LOCKCO))){used[k]=1;after+=E[k]+'\n';return E[k]}after+=x+'\n';return null};
  B.forEach(b=>{
   if(b.t==='h2'){const m=b.x.match(/^(\d+\.\s+)?([\s\S]*)$/);b.n=m[1]||'';b.k=EDK('h',m[2]);const v=g(b.k,m[2]);b.u=v!=null?v:m[2];if(v!=null){b.x=b.n+v;b.e=1}}
   else if(b.t==='h1'||b.t==='h3'||b.t==='p'){b.k=EDK(b.t==='p'?'p':'h',b.x);const v=g(b.k,b.x);if(v!=null){b.x=v;b.e=1}b.u=b.x}
@@ -1041,7 +1044,7 @@ function applyEdits(B,op){
 }
 let EUSED=0,editing=false,EKS=[];
 const eCount=()=>S.edits?Object.keys(S.edits).length:0;
-function setEdit(k,v){const E=Object.assign({},S.edits||{}),o=k.slice(k.indexOf('|')+1);if(v===o) delete E[k];else E[k]=v;if(Object.keys(E).length) S.edits=E;else delete S.edits}
+function setEdit(k,v){const E=Object.assign({},S.edits||{}),o=k.slice(k.indexOf('|')+1);if(LOCKCO&&o.includes(LOCKCO)&&!String(v).includes(LOCKCO)){toast('The company name is set by your login and stays in the text.');return}if(v===o) delete E[k];else E[k]=v;if(Object.keys(E).length) S.edits=E;else delete S.edits}
 /* example mode: wrap text that comes from the answers in ⟪ ⟫ so it shows in bold */
 function answerTerms(){
  const T=new Set(),skip=/^(yes|no|none|other|unsure|one|group)$/i;
@@ -1157,7 +1160,7 @@ function fieldHtml(f){
   x+='<textarea id="in-'+f.id+'" data-f="'+f.id+'">'+esc(S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'')+'</textarea>';
  } else {
   const v=S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'';
-  x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off">';
+  x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"'+(f.id==='company'&&LOCKCO?' readonly aria-readonly="true" class="locked"':'')+'>'+(f.id==='company'&&LOCKCO?'<span class="h">Set by your login. Contact Ignite AI Consulting to change it.</span>':'');
  }
  if(canQ&&f.type!=='one'&&f.type!=='many'){x+='<div class="chips qrmw">'+QB+'</div>';if(qo) x+='<p class="qnote">This question is left out of the policy. Type an answer to put it back.</p>'}
  return x+'</div>';
@@ -1502,6 +1505,7 @@ let DL=null;
 if(window.claude&&window.claude.use) window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
 const slug=s=>(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 function save(name,data,label){
+ if(BU&&/\.docx$/.test(name)){try{fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:label,name})}).catch(()=>{})}catch(e){}}
  if(!DL){try{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(label+' saved')}catch(e){toast('Could not save the file.')}return}
  DL.save({filename:name,data}).then(()=>toast(label+' saved')).catch(e=>toast(e&&e.code==='declined'?'Download cancelled':'Could not save the file ('+((e&&e.code)||'error')+')'));
 }
