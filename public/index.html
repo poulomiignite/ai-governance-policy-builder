@@ -494,7 +494,7 @@ const STEPS=[
   {id:'aupdone',type:'one',label:'Do you already have an AI Acceptable Use Policy for staff?',help:'This policy refers staff to it for the day-to-day rules.',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.aupdone==='no'||s.aupdone==='unsure'?'Create one. This policy tells clients and auditors what you control. The Acceptable Use Policy tells staff what to do: which tools to use, which data to keep out and how to check AI output. Without it, the promises in this policy are hard to keep or prove. Added to your governance checklist.':''}
  ]},
  {key:'custom',name:'Custom AI',title:'Your custom AI systems',lead:'Automations, agents and assistants you build on top of AI tools.',fields:[
-  {id:'cplat',type:'many',label:'Which other tools or systems are used to build AI workflows or automation?',help:'Our custom systems are always built with GitHub and Claude Code.',show:(s=>true),opts:[['None','None'],['OpenAI API or custom GPTs','OpenAI API or custom GPTs'],['Microsoft Copilot Studio','Microsoft Copilot Studio'],['Azure OpenAI','Azure OpenAI'],['Google Gemini API','Google Gemini API'],['Zapier','Zapier'],['Make','Make'],['n8n','n8n'],['Power Automate','Power Automate'],['Other','Other']]},
+  {id:'cplat',type:'many',label:'Which other tools or systems are used to build AI workflows or automation?',help:'Our custom systems are always built with GitHub and Claude Code.',helpb:1,show:(s=>true),opts:[['None','None'],['OpenAI API or custom GPTs','OpenAI API or custom GPTs'],['Microsoft Copilot Studio','Microsoft Copilot Studio'],['Azure OpenAI','Azure OpenAI'],['Google Gemini API','Google Gemini API'],['Zapier','Zapier'],['Make','Make'],['n8n','n8n'],['Power Automate','Power Automate'],['Other','Other']]},
   {id:'cplatother',type:'text',label:'Which other tools?',ph:'LangChain or Relevance AI',show:s=>((s=>true))(s)&&(s.cplat||[]).includes('Other')},
   {id:'cflows',type:'many',label:'Which teams or areas are covered so far?',help:'Systems are built in stages to cover all functions. Select what is live today.',show:(s=>COVERAGE_Q&&(true)),opts:[['business development and sales','Business development and sales'],['marketing and content','Marketing and content'],['HR and recruitment','HR and recruitment'],['finance and invoicing','Finance and invoicing'],['operations and project delivery','Operations and project delivery'],['client service and support','Client service and support'],['legal and compliance','Legal and compliance'],['IT and software development','IT and software development'],['research and knowledge management','Research and knowledge management'],['leadership reporting and dashboards','Leadership reporting and dashboards'],['email and admin','Email and admin'],['the company brain (structured company data and knowledge)','Company brain (structured company data and knowledge)'],['Other','Other']]},
   {id:'cflowsother',type:'text',label:'Which other workflows?',ph:'Proposal writing',show:s=>COVERAGE_Q&&((s=>true))(s)&&(s.cflows||[]).includes('Other')},
@@ -509,8 +509,10 @@ const STEPS=[
   {id:'itypesother',type:'text',label:'What else?',ph:'A client complaint about AI use',show:s=>(s.itypes||[]).includes('other')},
   {id:'ito',type:'one',label:'Who do staff notify incidents to?',opts:s=>RO(s).concat([['OTHER','Other']])},
   {id:'itoother',type:'text',label:'Who else? (role or team)',ph:'IT service desk',show:s=>s.ito==='OTHER'},
-  {id:'iassess',type:'one',label:'Who assesses incidents?',opts:s=>RO(s)},
-  {id:'ihow',type:'many',label:'How do staff report?',opts:[['email','A set email address'],['form','An incident form'],['chat','A Teams or Slack channel'],['ticket','An IT helpdesk ticket'],['manager','Directly to their manager']]},
+  {id:'iassess',type:'one',label:'Who assesses incidents?',opts:s=>RO(s).concat([['OTHER','Other']])},
+  {id:'iassessother',type:'text',label:'Who else? (role or team)',ph:'IT security officer',show:s=>s.iassess==='OTHER'},
+  {id:'ihow',type:'many',label:'How do staff report?',opts:[['email','A set email address'],['form','An incident form'],['chat','A Teams or Slack channel'],['ticket','An IT helpdesk ticket'],['manager','Directly to their manager'],['Other','Other']]},
+  {id:'ihowother',type:'text',label:'How else?',ph:'A phone hotline',show:s=>(s.ihow||[]).includes('Other')},
   {id:'ilog',type:'one',label:'Do you keep a log of AI incident reports?',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.ilog==='no'||s.ilog==='unsure'?'Create one. Record the date, what happened, the tool, the data involved, who reported it, the actions taken and when it was closed. The log proves you meet the GDPR 72-hour breach rule, shows patterns before they grow, and is the first thing auditors ask for. Added to your governance checklist.':''},
   {id:'ireview',type:'one',label:'How often are incidents reviewed?',opts:[['every month','Every month'],['every quarter','Every quarter'],['at each policy review','At each policy review']]}
  ]},
@@ -793,7 +795,7 @@ function build0(){
   '**Material changes**: Changes that affect risk, such as a new use, new data or a new AI model, are tested and approved again before they are deployed.']);
  H3('Incident management');
  const IH={email:'a designated email address',form:'an incident form',chat:'a Teams or Slack channel',ticket:'an IT helpdesk ticket',manager:'their manager'};
- const ih=(S.ihow||[]).map(k=>IH[k]).filter(Boolean);
+ const ih=(S.ihow||[]).map(k=>IH[k]).filter(Boolean).concat((S.ihow||[]).includes('Other')&&clean(S.ihowother||'')?[clean(S.ihowother)]:[]);
  P('AI incidents, including errors, data exposure, misuse and breaches of this policy, are reported to '+role('ito','role that receives incident reports')+(ih.length?' through '+A(list(ih)):(x=>x?' through '+x:'')(sl('ihow','how staff report')))+'.');
  P('Each incident is contained, assessed by '+role('iassess','role that assesses incidents')+' and resolved. Affected clients are informed without undue delay, and personal data breaches are notified to the competent data protection authority where required under the GDPR.');
  {const a=sl('ilog','whether you keep a log of AI incidents'),b=sl('ireview','how often incidents are reviewed');
@@ -1143,7 +1145,7 @@ function fieldHtml(f,nested){
  const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
  let x='<div class="f'+(qo?' qoff':'')+'" id="f-'+f.id+'">';
  const lab=(f.type==='one'||f.type==='many')?'<span class="l" id="lb-'+f.id+'">'+esc(f.label)+'</span>':'<label class="l" for="in-'+f.id+'">'+esc(f.label)+'</label>';
- x+=lab+(f.help?'<span class="h">'+esc(f.help)+'</span>':'');
+ x+=lab+(f.help?'<span class="h">'+(f.helpb?'<strong>'+esc(f.help)+'</strong>':esc(f.help))+'</span>':'');
  if(f.type==='one'||f.type==='many'){
   const cur=S[f.id]!=null?S[f.id]:(f.auto?f.auto(S):undefined);
   if(f.id==='airoles'){x+='<div class="chips cards" role="group" aria-labelledby="lb-'+f.id+'">'+AIR.map(([v,l,d])=>{const on=!qo&&has(S,v),fx=v==='FDM';const subs=STEPS[f.step].fields.filter(g=>g.in===v).map(g=>fieldHtml(g,1)).join('');const open=OPENC.has(v);
