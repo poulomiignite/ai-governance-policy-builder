@@ -783,7 +783,7 @@ function build0(){pruneRoles();
   '**Privacy and data security**: Organisation information is processed only in approved AI tools, and passwords, access keys and bank details are never entered into any AI tool.',
   '**Integrity of records**: All data remains in the organisation’s central databases. AI accesses and processes it there, within the permissions set for each AI workflow.',
   '**Permitted AI actions**: AI reads, summarises and drafts content, files, documents, emails and messages. It does not send emails or messages, delete files, approve payments or execute agreements on its own.',
-  '**Security**: Files from unknown sources are not uploaded to AI, and instructions embedded in documents or web pages are treated as data, as a safeguard against prompt injection.',
+  '**Security**: Files from unknown sources are not uploaded to AI, to reduce the risk of prompt injection.',
   '**Transparency**: The organisation informs clients where AI has materially contributed to work on which they rely, and provides evidence of its controls on request.',
   '**AI register**: Every AI tool and AI workflow is recorded in the AI register, with its data and risk level, before it is put into use.',
   '**Incident management**: AI incidents are reported, recorded and reviewed, and nobody is blamed for reporting one.',
@@ -830,7 +830,7 @@ function build0(){pruneRoles();
   if(yes){
    H3('System guardrails');
    P('All components of '+SYS+' operate within the following guardrails:');
-   UL(['Each AI workflow operates under a dedicated business account, with access restricted to the tools, data and actions required for its purpose. All other access is blocked.','Passwords and API keys are held in a secure vault and are not included in prompts or code.','Each AI workflow is governed by permission settings that specify the tools, files, data and actions it uses.','Guardrails are applied to protect against prompt injection: content from emails, documents and web pages is treated as data, not as instructions.','Each AI workflow can be suspended with immediate effect if it is found to have harmful consequences.']);
+   UL(['Each AI workflow operates under a dedicated business account, with access restricted to the tools, data and actions required for its purpose. All other access is blocked.','Passwords and API keys are held in a secure vault and are not included in prompts or code.','Each AI workflow is governed by permission settings that specify the tools, files, data and actions it uses.','Guardrails, such as restricted permissions and human review of AI actions, are applied to limit the impact of prompt injection.','Each AI workflow can be suspended with immediate effect if it is found to have harmful consequences.']);
    P('These controls are tested prior to deployment and verified at each review.');
    incB();cs=SI('custom');
   } else P('Shared prompts, templates and assistants are reviewed by a second person before they are made available, and are subject to the data rules in this policy.');
