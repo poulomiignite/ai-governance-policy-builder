@@ -507,7 +507,7 @@ const STEPS=[
  {key:'inc',name:'Incidents',title:'Incident reporting',lead:'How staff report AI problems, and how you record and follow up on them.',fields:[
   {id:'itypes',type:'many',label:'What do staff report as an AI incident?',help:'The pre-selected items are the usual minimum.',opts:[['data','Data put into the wrong tool, or Restricted data put into any AI tool'],['output','A wrong or harmful AI output that reached a client or was relied on'],['record','A recording or transcript made without consent'],['misuse','Use that breaks this policy or its hard lines'],['unapproved','An unapproved AI tool, account or connection'],['security','Suspicious AI behaviour, such as hidden instructions or prompt injection'],['system','A custom AI system acting outside its limits'],['other','Other']]},
   {id:'itypesother',type:'text',label:'What else?',ph:'A client complaint about AI use',show:s=>(s.itypes||[]).includes('other')},
-  {id:'ito',type:'one',label:'Who do staff report to?',opts:s=>RO(s)},
+  {id:'ito',type:'one',label:'Who do staff notify incidents to?',opts:s=>RO(s)},
   {id:'iassess',type:'one',label:'Who assesses incidents?',opts:s=>RO(s)},
   {id:'itoother',type:'text',label:'Report to (role)',ph:'The IT service desk',show:s=>s.ito==='OTHER'},
   {id:'ihow',type:'many',label:'How do staff report?',opts:[['email','A set email address'],['form','An incident form'],['chat','A Teams or Slack channel'],['ticket','An IT helpdesk ticket'],['manager','Directly to their manager']]},
