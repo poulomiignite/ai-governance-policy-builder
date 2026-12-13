@@ -640,7 +640,8 @@ async function pull(){
   if(j&&j.a&&typeof j.a==='object'&&!Array.isArray(j.a)){
    const srv=JSON.stringify({a:j.a,s:j.s|0}),localNewer=!!LOC0&&(+LOC0.t||0)>(+j.t||0)&&LOC0.sv!==LOC0.t;
    if(srv===mine){svT=lastT=+j.t||lastT;writeLocal();ready=true;setSync('ok');return}
-   if(untouched&&!localNewer){S=Object.assign({},j.a);for(const k in DEF) if(S[k]==null) S[k]=DEF[k];step=Math.max(0,Math.min(j.s|0,STEPS.length-1));
+   /* the account copy wins unless this browser holds changes made after it that were never saved to the account */
+   if(!localNewer){S=Object.assign({},j.a);for(const k in DEF) if(S[k]==null) S[k]=DEF[k];step=Math.max(0,Math.min(j.s|0,STEPS.length-1));
     lastRec=JSON.stringify({a:S,s:step});lastT=svT=+j.t||Date.now();writeLocal();ready=true;render();setSync('ok');
     if(hasAny()) toast('Your saved work is loaded from your account.');return}
   }

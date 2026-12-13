@@ -16,7 +16,8 @@
 // Signing out: the Log out button in the header, or visit /logout
 //
 // Downloads: every Word download is logged per login (Netlify Blobs store "builder-downloads").
-// Logins named in BUILDER_ADMINS (comma-separated usernames) can open /downloads to see the counts.
+// Logins named in BUILDER_ADMINS (comma-separated usernames) can open /downloads to see the counts,
+// and clear a login's saved work there (its builder then starts from scratch; the login itself is untouched).
 //
 // Saved work: each login's answers and text changes are kept in Netlify Blobs (store "builder-progress"),
 // one entry per username, through /api/progress. Only the signed-in user can read or write their own entry.
@@ -138,19 +139,23 @@ async function logDownload(request, user) {
 }
 
 // The download counts per login, for the logins named in BUILDER_ADMINS.
-async function downloadsPage(logins) {
+async function downloadsPage(logins, cleared) {
   const store = getStore({ name: "builder-downloads", consistency: "strong" });
+  const prog = getStore({ name: "builder-progress", consistency: "strong" });
   const rows = [];
   for (const l of logins) {
     const list = (await store.get("user/" + encodeURIComponent(l.user), { type: "json" })) || [];
     const last = list.length ? list[list.length - 1].t.slice(0, 16).replace("T", " ") : "";
     const pol = list.filter((x) => /policy/i.test(x.file)).length;
-    rows.push(`<tr><td>${esc(l.user)}</td><td>${esc(l.company || "")}</td><td>${list.length}</td><td>${pol}</td><td>${list.length - pol}</td><td>${esc(last)}</td><td>${esc(l.until || "no end date")}${expired(l) ? " (expired)" : ""}</td></tr>`);
+        const saved = await prog.get("user/" + encodeURIComponent(l.user), { type: "json" }).catch(() => null);
+    const sv = saved && saved.a && Object.keys(saved.a).length ? esc(String(saved.saved || "").slice(0, 16).replace("T", " ")) : "empty";
+    const clr = `<form method="post" action="/downloads/clear" onsubmit="return confirm('Clear all saved answers and versions for ${esc(l.user)}? This cannot be undone.')"><input type="hidden" name="user" value="${esc(l.user)}"><button>Clear saved work</button></form>`;
+    rows.push(`<tr><td>${esc(l.user)}</td><td>${esc(l.company || "")}</td><td>${list.length}</td><td>${pol}</td><td>${list.length - pol}</td><td>${esc(last)}</td><td>${esc(l.until || "no end date")}${expired(l) ? " (expired)" : ""}</td><td>${sv}</td><td>${clr}</td></tr>`);
   }
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Downloads per login</title>
 <style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:40px;color:#1A1A2E}h1{font-size:24px}table{border-collapse:collapse;font-size:14px}th,td{border:1px solid #ddd;padding:8px 12px;text-align:left}th{background:#F4F0FB}p{color:#555}</style></head>
-<body><h1>Word downloads per login</h1><p>Times are in UTC. "Policy" counts every policy file; "Other" is the checklist.</p>
-<table><thead><tr><th>Login</th><th>Company</th><th>Word downloads</th><th>Policy</th><th>Other</th><th>Last download</th><th>Access until</th></tr></thead><tbody>${rows.join("")}</tbody></table></body></html>`;
+<body><h1>Word downloads per login</h1>${cleared ? `<p style="color:#0a7a3a"><b>Saved work cleared for ${esc(cleared)}.</b> Their builder starts from scratch; the login, organisation name and website stay.</p>` : ""}<p>Times are in UTC. "Policy" counts every policy file; "Other" is the checklist.</p>
+<table><thead><tr><th>Login</th><th>Company</th><th>Word downloads</th><th>Policy</th><th>Other</th><th>Last download</th><th>Access until</th><th>Saved work (last save)</th><th></th></tr></thead><tbody>${rows.join("")}</tbody></table></body></html>`;
   return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", ...noStore } });
 }
 
@@ -212,10 +217,21 @@ export default async (request, context) => {
     if (!signedIn) return json({ error: "signed-out" }, 401);
     try { return await logDownload(request, signedIn); } catch (_) { return json({ error: "storage" }, 503); }
   }
-  if (url.pathname === "/downloads" && signedIn) {
+  if ((url.pathname === "/downloads" || url.pathname === "/downloads/clear") && signedIn) {
     const admins = (Netlify.env.get("BUILDER_ADMINS") || "").split(",").map((s) => s.trim()).filter(Boolean);
     if (!admins.includes(signedIn)) return new Response("Not found", { status: 404, headers: noStore });
-    try { return await downloadsPage(logins); } catch (_) { return new Response("Could not read the download log.", { status: 503, headers: noStore }); }
+    if (url.pathname === "/downloads/clear" && request.method === "POST") {
+      const origin = request.headers.get("origin");
+      if (origin && origin !== url.origin) return new Response("Forbidden", { status: 403, headers: noStore });
+      let who = "";
+      try { who = String((await request.formData()).get("user") || "").trim(); } catch (_) {}
+      if (!logins.some((l) => l.user === who)) return new Response("Unknown login", { status: 400, headers: noStore });
+      // Write an empty, newer entry rather than deleting it, so an older copy kept in a browser does not win and come back.
+      const prog = getStore({ name: "builder-progress", consistency: "strong" });
+      await prog.set("user/" + encodeURIComponent(who), JSON.stringify({ v: 1, t: Date.now(), s: 0, a: {}, saved: new Date().toISOString(), cleared: true }));
+      return new Response(null, { status: 303, headers: { Location: "/downloads?cleared=" + encodeURIComponent(who), ...noStore } });
+    }
+    try { return await downloadsPage(logins, url.searchParams.get("cleared") || ""); } catch (_) { return new Response("Could not read the download log.", { status: 503, headers: noStore }); }
   }
   if (signedIn) {
     if (url.pathname === "/login") return new Response(null, { status: 303, headers: { Location: "/" } });
