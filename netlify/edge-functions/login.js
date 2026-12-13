@@ -226,8 +226,15 @@ export default async (request, context) => {
       return new Response(`<!doctype html><meta charset="utf-8"><title>Not available</title><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;line-height:1.5"><h1 style="font-size:22px">This page is not available</h1><p>You are signed in as <b>${esc(signedIn)}</b>. ${why}</p><p><a href="/logout">Sign out</a> and sign in with an admin login, or go <a href="/">back to the builder</a>.</p></body>`, { status: 404, headers: { "content-type": "text/html; charset=utf-8", ...noStore } });
     }
     if (url.pathname === "/downloads/clear" && request.method === "POST") {
+      // Block posts from other sites. Netlify can hand the function a different internal URL, so compare
+      // host names (and trust the browser's own same-origin flag) instead of the full origin.
       const origin = request.headers.get("origin");
-      if (origin && origin !== url.origin) return new Response("Forbidden", { status: 403, headers: noStore });
+      let oHost = "";
+      try { oHost = origin && origin !== "null" ? new URL(origin).host : ""; } catch (_) {}
+      const hosts = [url.host, request.headers.get("host"), request.headers.get("x-forwarded-host")].filter(Boolean);
+      const site = request.headers.get("sec-fetch-site");
+      const sameSite = site === "same-origin" || (!!oHost && hosts.includes(oHost)) || (!origin && !site);
+      if (!sameSite) return new Response("Forbidden", { status: 403, headers: noStore });
       let who = "";
       try { who = String((await request.formData()).get("user") || "").trim(); } catch (_) {}
       if (!logins.some((l) => l.user === who)) return new Response("Unknown login", { status: 400, headers: noStore });
