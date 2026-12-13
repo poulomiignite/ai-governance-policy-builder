@@ -821,7 +821,7 @@ function build0(){pruneRoles();
   if(yes){
    H3('System guardrails');
    P('All components of '+SYS+' operate within the following guardrails:');
-   UL(['Each AI workflow operates under a dedicated business account, with access restricted to the tools, data and actions required for its purpose. All other access is blocked.','Passwords and API keys are held in a secure vault and are not included in prompts or code.','Each AI workflow is governed by permission settings that specify the tools, files, data and actions it uses. Each AI workflow can be suspended with immediate effect if it is found to have harmful consequences.']);
+   UL(['Each AI workflow operates under a dedicated business account, with access restricted to the tools, data and actions required for its purpose. All other access is blocked.','Passwords and API keys are held in a secure vault and are not included in prompts or code.','Each AI workflow is governed by permission settings that specify the tools, files, data and actions it uses.','Each AI workflow can be suspended with immediate effect if it is found to have harmful consequences.']);
    P('These controls are tested prior to deployment and verified at each review.');
    incB();cs=SI('custom');
   } else P('Shared prompts, templates and assistants are reviewed by a second person before they are made available, and are subject to the data rules in this policy.');
