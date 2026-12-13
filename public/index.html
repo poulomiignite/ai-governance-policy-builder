@@ -110,7 +110,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .paper h2[data-fine].cur{border-left:none;padding-left:0;margin-left:0}
 .paper p[data-fine],.paper ul[data-fine]{margin:4px 0}
 .paper [data-fine] table{font-size:11px}
-.paper ul,.paper ol{padding-left:22px;margin:8px 0}
+.paper ul,.paper ol{padding-left:22px;margin:8px 0}.paper ul.sub{list-style:circle;padding-left:44px;margin:-6px 0 8px}
 .paper li{margin:4px 0}
 .tw{overflow-x:auto;margin:12px 0}
 .paper table{overflow-wrap:normal;border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
@@ -451,13 +451,14 @@ const CTRY={
  XX:{label:'Other'}
 };
 const ROLES=[['CEO','Chief Executive Officer'],['COO','Chief Operating Officer'],['CTO','Chief Technology Officer'],['CAIO','Chief AI Officer'],['OPS','Head of Operations'],['QUAL','Head of Quality'],['DPO','Data Protection Officer'],['MD','Managing Director']];
-const AIR=[['FDM','Final decision maker','Often the CEO. Takes the final decision on AI matters.'],['CAIO','Chief AI Officer','Usually an experienced business person who also understands AI. Approves organisation-level AI settings.'],['AIPM','AI project manager','Leads and coordinates all AI projects across the organisation.'],['CHAMP','AI champions team','One person from each department who owns that department’s AI workflows. Writes briefs for AI workflows, reviews requests for new tools and workflows, monitors workflow performance and escalates incidents.'],['COMP','Compliance and data officer','Reviews and approves the use of data in AI, especially in regulated and IP-centred industries.'],['COMM','AI Governance Committee','Reviews and monitors the use of AI across the organisation.']];
+const AIR=[['FDM','Final decision maker and policy owner','Often the CEO. Takes the final decision on AI matters and owns this policy.'],['CAIO','Chief AI Officer','Usually an experienced business person who also understands AI. Approves organisation-level AI settings.'],['AIPM','AI project manager','Leads and coordinates all AI projects across the organisation.'],['CHAMP','AI champions team','One person from each department who owns that department’s AI workflows. Writes briefs for AI workflows, reviews requests for new tools and workflows, monitors workflow performance and escalates incidents.'],['COMP','Compliance and data officer','Reviews and approves the use of data in AI, especially in regulated and IP-centred industries.'],['COMM','AI Governance Committee','Reviews and monitors the use of AI across the organisation.']];
 const RL=Object.assign(Object.fromEntries(ROLES),{COMM:'AI Governance Committee',CHAMP:'AI champions team',AIPM:'AI project manager',DPO:'data protection officer',COMP:'compliance and data officer',FDM:'final decision maker',ARCH:'AI architect'});
 /* the roles a company has for AI; older saved work had separate yes/no questions, so derive it from those */
-const roster=s=>{if(Array.isArray(s.airoles)) return s.airoles.map(k=>k==='DPO'?'COMP':k);const r=[];if(s.caio==='yes')r.push('CAIO');if(s.comm==='yes')r.push('COMM');if(s.champ==='yes'||(s.revs||[]).includes('champs'))r.push('CHAMP');if(String(s.aipm||'').trim())r.push('AIPM');if(String(s.dpo||'').trim()||String(s.compname||'').trim())r.push('COMP');return r};
+const roster=s=>['FDM'].concat(roster0(s).filter(k=>k!=='FDM'));
+const roster0=s=>{if(Array.isArray(s.airoles)) return s.airoles.map(k=>k==='DPO'?'COMP':k);const r=[];if(s.caio==='yes')r.push('CAIO');if(s.comm==='yes')r.push('COMM');if(s.champ==='yes'||(s.revs||[]).includes('champs'))r.push('CHAMP');if(String(s.aipm||'').trim())r.push('AIPM');if(String(s.dpo||'').trim()||String(s.compname||'').trim())r.push('COMP');return r};
 const has=(s,k)=>roster(s).includes(k);
 /* every 'who' question offers only the roles the company has (all six until it has picked any) */
-const RO=(s,extra)=>{const r=roster(s);return AIR.filter(x=>!r.length||r.includes(x[0])).map(x=>[x[0],(x[0]==='COMM'||x[0]==='CHAMP'?'The ':'')+x[1]]).concat(extra||[])};
+const RO=(s,extra)=>{const r=roster(s);return AIR.filter(x=>r.length<2||r.includes(x[0])).map(x=>[x[0],(x[0]==='COMM'||x[0]==='CHAMP'?'The ':'')+x[1]]).concat(extra||[])};
 const cmName=s=>'AI Governance Committee';
 const CM=s=>s.comm==='yes'?[['COMM','The '+cmName(s)]]:[];
 const pick=(...k)=>k.map(x=>[x,RL[x]]);
@@ -473,20 +474,17 @@ const STEPS=[
   {id:'size',type:'one',label:'Number of people',opts:[['s','1 to 10'],['m','11 to 50'],['l','51 to 250'],['xl','More than 250']]},
   {id:'group',type:'one',label:'One company or a group?',help:'A group adds a Group and countries section and extends the scope to every company.',opts:[['one','One company'],['group','A group with several companies or offices']]},
  ]},
- {key:'people',name:'People',title:'People and roles',lead:'Which roles your company has for AI, then who owns the policy, decides on tools and checks AI output.',fields:[
-  {id:'airoles',type:'many',cards:1,label:'Which of these roles does your company have?',help:'Tick every role you have. Only these appear in the policy, and every later question about who owns, decides, reviews or receives reports offers only these.',opts:AIR},
-  {id:'fdmname',type:'text',label:'Final decision maker (name and role)',ph:'Mark de Boer, CEO',show:s=>has(s,'FDM')},
+ {key:'people',name:'People',title:'People and roles',lead:'Who takes the final decision and owns the policy, which other roles your company has for AI, and who decides on new AI tools.',fields:[
+  {id:'fdmname',type:'text',label:'Final decision maker and policy owner (name and role)',help:'Often the CEO. Takes the final decision on AI matters and always owns this policy.',ph:'Mark de Boer, CEO'},
+  {id:'airoles',type:'many',cards:1,label:'Which other roles does your company have?',help:'Tick every role you have. Only these appear in the policy, and every later question about who decides or receives reports offers only these.',opts:AIR.filter(x=>x[0]!=='FDM')},
   {id:'caioname',type:'text',label:'Chief AI Officer (name)',ph:'Jane Smith',show:s=>has(s,'CAIO')},
   {id:'commmem',type:'rows',label:'AI Governance Committee members (optional)',help:'Add each member with their role. Leave empty, or remove this question, if the members change often.',add:'Add another member',show:s=>has(s,'COMM'),cols:[['name','Name','Jane Smith'],['role','Role','Chief Operating Officer']]},
   {id:'champsame',type:'one',label:'Is the AI champions team the same as the AI Governance Committee?',show:s=>has(s,'COMM')&&has(s,'CHAMP'),opts:[['yes','Yes'],['no','No']]},
   {id:'champmem',type:'rows',label:'AI champions team members (optional)',help:'Without names, the policy says "one representative from each department".',add:'Add another member',show:s=>has(s,'CHAMP')&&!(has(s,'COMM')&&s.champsame==='yes'),cols:[['name','Name','Sam Patel'],['role','Role','Finance Manager']]},
   {id:'aipm',type:'text',label:'AI project manager (name)',ph:'Jane Smith',show:s=>has(s,'AIPM')},
   {id:'compname',type:'text',label:'Compliance and data officer (name)',ph:'Tom Jansen',show:s=>has(s,'COMP')},
-  {id:'owner',type:'one',label:'Who owns the policy?',opts:s=>RO(s)},
   {id:'approver',type:'one',label:'Who decides on new AI tools?',help:'The AI tool decision maker.',opts:s=>RO(s)},
-  {id:'revs',type:'many',label:'Who reviews AI output before it reaches a client?',help:'Select all that apply.',opts:s=>RO(s,[['ARCH','The AI architect']])},
-  {id:'aupdone',type:'one',label:'Do you already have an AI Acceptable Use Policy for staff?',help:'This policy refers staff to it for the day-to-day rules.',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.aupdone==='no'||s.aupdone==='unsure'?'Create one. This policy tells clients and auditors what you control. The Acceptable Use Policy tells staff what to do: which tools to use, which data to keep out and how to check AI output. Without it, the promises in this policy are hard to keep or prove. Added to your governance checklist.':''},
-  {id:'dpoemail',type:'email',label:'Data protection email',ph:'privacy@company.com'}
+  {id:'aupdone',type:'one',label:'Do you already have an AI Acceptable Use Policy for staff?',help:'This policy refers staff to it for the day-to-day rules.',opts:[['yes','Yes'],['no','No'],['unsure','Not sure']],act:s=>s.aupdone==='no'||s.aupdone==='unsure'?'Create one. This policy tells clients and auditors what you control. The Acceptable Use Policy tells staff what to do: which tools to use, which data to keep out and how to check AI output. Without it, the promises in this policy are hard to keep or prove. Added to your governance checklist.':''}
  ]},
  {key:'custom',name:'Custom AI',title:'Your custom AI systems',lead:'Automations, agents and assistants you build on top of AI tools.',fields:[
   {id:'build',type:'one',label:'Do you build your own AI systems?',opts:[['no','No'],['templates','Only shared prompts, templates or custom assistants'],['yes','Yes, automations, agents or integrations']]},
@@ -666,8 +664,7 @@ const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations'
 function build0(){
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague',CAIO:'the Chief AI Officer',COMM:'the AI Governance Committee',CHAMP:'the AI champions team',AIPM:'the AI project manager',DPO:'the data protection officer',COMP:'the compliance officer',ARCH:'the AI architect'};
- const rvs=(S.revs||[]).filter(k=>RV[k]).map(k=>RV[k]);
- const revT=()=>{if(rvs.length) return A(rvs.length>1?rvs.slice(0,-1).join(', ')+' or '+rvs[rvs.length-1]:rvs[0]);if(val('reviewer')) return val('reviewer');OPEN.push({id:'revs',label:'roles that review AI output'});return '⟦roles that review AI output⟧'};
+
  const P=(x,s)=>B.push({t:'p',x,s:s??cs});
  const H=(x,s)=>{n++;B.push({t:'h2',x:n+'. '+x,s:s??cs})};
  const H3=x=>B.push({t:'h3',x,s:cs});
@@ -697,7 +694,7 @@ function build0(){
  if(!ctry.length) OPEN.push({id:'countries',label:'countries you work in'});
 
  cs=0;B.push({t:'h1',x:co+': AI Governance Policy',s:0});
- B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',cap(role('owner','policy owner').replace(/^the /,''))],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
+ B.push({t:'meta',s:SI('doc'),rows:[['Version',need('version','version')],['Effective date',S.effdate?(unconf('effdate')?(FWB?'⟦'+fmtDate(S.effdate)+'⟧':'⟬'+fmtDate(S.effdate)):A(fmtDate(S.effdate))):need('effdate','effective date')],['Policy owner',val('fdmname')?A(val('fdmname')):need('fdmname','final decision maker and policy owner')],['Review',cap(need('review','review rhythm'))],['Audience','Clients, partners, vendors and auditors'],['Covers','All use of AI by or on behalf of the company'+(multi?', in every company and country of the group':'')]]});
 
  cs=0;H('Purpose and scope');
  P('This AI Governance Policy sets out the principles and controls under which '+co+' (hereafter referred to as “the company”) selects, builds, deploys, and operates artificial intelligence (AI) systems. Its purpose is to ensure that every use of AI is consistent with the company’s values, its commercial objectives, its ethical standards and its legal and regulatory obligations. The policy establishes how AI-related risk is assessed, how data is protected, where accountability lies and how human oversight is maintained, so that the company and its clients obtain the benefits of AI in a responsible manner. The company identifies the laws and regulations applicable in each jurisdiction in which it operates and aligns its use of AI with them.');
@@ -732,21 +729,18 @@ function build0(){
  const mems=k=>(Array.isArray(S[k])?S[k]:[]).filter(r=>r&&(clean(r.name||'')||clean(r.role||''))).map(r=>[clean(r.name||''),clean(r.role||'')].filter(Boolean).join(', '));
  const mem=mems('commmem'),chm=mems('champmem'),same=has(S,'COMM')&&has(S,'CHAMP')&&S.champsame==='yes';
  const nm=(id,label)=>val(id)?A(val(id)):need(id,label);
- const rl=[];
- if(has(S,'FDM')) rl.push(['Final decision maker',nm('fdmname','final decision maker'),'Takes the final decision on matters concerning the company’s use of AI.']);
- if(has(S,'CAIO')) rl.push(['Chief AI Officer',nm('caioname','Chief AI Officer name'),'Leads the company’s AI strategy and approves organisation-level AI settings.']);
- if(has(S,'AIPM')) rl.push(['AI project manager',nm('aipm','AI project manager name'),'Leads and coordinates all AI projects across the company and maintains the AI register.']);
- if(has(S,'CHAMP')&&!same) rl.push(['AI champions team',chm.length?'members: '+A(chm.join('; ')):'one representative from each department','Each member owns the AI workflows of their department. The team writes briefs for new AI workflows, reviews requests for new AI tools and AI workflows, monitors the performance of AI workflows and escalates incidents'+(has(S,'COMM')?' to the AI Governance Committee':'')+'.']);
- if(has(S,'COMP')) rl.push(['Compliance and data officer',!val('compname')&&val('dpo')?A(val('dpo')):nm('compname','compliance and data officer name'),'Reviews and approves the use of data in AI, in particular in regulated work and work involving intellectual property.']);
- if(has(S,'COMM')) rl.push(['AI Governance Committee',mem.length?'members: '+A(mem.join('; ')):'','Reviews and monitors the use of AI within the company. It reviews this policy and AI incidents '+need('review','review rhythm')+' and decides on matters escalated to it. It does not take part in day-to-day AI operations.'+(same?' Its members also form the AI champions team, which owns the AI workflows of each department, reviews requests for new AI tools and AI workflows, and monitors the performance of AI workflows.':'')]);
- if(S.build==='yes') rl.push(['AI architect','Poulomi Basu of Ignite AI Consulting, external consultant','Designs and builds the company’s AI system, its architecture and its guardrails.']);
- rl.push(['Employees','','Use AI in accordance with '+aup+' and report incidents.']);
- H3('Roles');
- P('The company has the following roles in the governance of AI:');
- UL(rl.map(r=>'**'+r[0]+'**'+(r[1]?' ('+r[1]+')':'')+': '+r[2]));
- H3('Responsibilities');
- UL(['**Policy owner**: '+cap(role('owner','policy owner'))+' owns this policy and reviews it '+need('review','review rhythm')+'.',
-  '**AI tool decision maker**: '+cap(role('approver','AI tool decision maker'))+' decides on new AI tools and maintains the list of approved tools.']);
+ P('The company has the following roles and responsibilities in the governance of AI:');
+ let rl=[];const flush=()=>{if(rl.length) UL(rl);rl=[]};const subUL=m=>{flush();if(m.length) B.push({t:'ul',items:m.map(x=>A(x)),s:cs,lvl:1})};
+ rl.push('**Final decision maker and policy owner** ('+nm('fdmname','final decision maker and policy owner')+'): Takes the final decision on matters concerning the company’s use of AI, owns this policy and reviews it '+need('review','review rhythm')+'.');
+ if(has(S,'CAIO')) rl.push('**Chief AI Officer** ('+nm('caioname','Chief AI Officer name')+'): Leads the company’s AI strategy and approves organisation-level AI settings.');
+ if(has(S,'AIPM')) rl.push('**AI project manager** ('+nm('aipm','AI project manager name')+'): Leads and coordinates all AI projects across the company and maintains the AI register.');
+ if(has(S,'CHAMP')&&!same){rl.push('**AI champions team**: '+(chm.length?'':'Consists of one representative from each department. ')+'Each member owns the AI workflows of their department. The team writes briefs for new AI workflows, reviews requests for new AI tools and AI workflows, monitors the performance of AI workflows and escalates incidents'+(has(S,'COMM')?' to the AI Governance Committee':'')+'.'+(chm.length?' Its members are:':''));subUL(chm)}
+ if(has(S,'COMP')) rl.push('**Compliance and data officer** ('+(!val('compname')&&val('dpo')?A(val('dpo')):nm('compname','compliance and data officer name'))+'): Reviews and approves the use of data in AI, in particular in regulated work and work involving intellectual property.');
+ if(has(S,'COMM')){rl.push('**AI Governance Committee**'+(same?' and AI champions team':'')+': Reviews and monitors the use of AI within the company. It reviews this policy and AI incidents '+need('review','review rhythm')+' and decides on matters escalated to it. It does not take part in day-to-day AI operations.'+(same?' It also acts as the AI champions team, which owns the AI workflows of each department, reviews requests for new AI tools and AI workflows, and monitors the performance of AI workflows.':'')+(mem.length?' Its members are:':''));subUL(mem)}
+ if(S.build==='yes') rl.push('**AI architect** (Poulomi Basu of Ignite AI Consulting, external consultant): Designs and builds the company’s AI system, its architecture and its guardrails.');
+ rl.push('**AI tool decision maker**: '+cap(role('approver','AI tool decision maker'))+' decides on new AI tools and maintains the list of approved tools.');
+ rl.push('**Employees**: Use AI in accordance with '+aup+' and report incidents.');
+ flush();
 
  cs=0;H('Risk level framework');
  P('Every use of AI carries some degree of risk, from incorrect output to bias. The company uses AI only for low-risk and moderate-risk applications, and does not use AI for high-risk or prohibited applications. Before deployment, each AI tool, feature or AI workflow is assigned one of the following risk levels, which is kept under review while it is in use:');
@@ -852,7 +846,7 @@ function build0(){
  P('Human judgement remains central to the company’s use of AI, above all where output affects clients, individuals or important business decisions. This section describes how AI output is reviewed and how employees are trained to use AI responsibly.');
  H3('Human review');
  P('All AI-assisted work is subject to human review, as follows:');
- UL([cap(revT())+' reviews AI-assisted work against the source material before it is relied upon, provided to a client or published.','Any member of staff may reject, amend or escalate AI output that appears inaccurate, incomplete or biased.','The person using AI remains accountable for the output as if it were their own work.']);
+ UL(['AI-assisted work is reviewed by a person against the source material before it is relied upon, provided to a client or published.','Any member of staff may reject, amend or escalate AI output that appears inaccurate, incomplete or biased.','The person using AI remains accountable for the output as if it were their own work.']);
  cs=SI('train');H3('AI training');
  const TL={basics:'AI basics',prompting:'prompting',data:'data protection and confidentiality',checking:'verification of AI output for errors and bias',tools:'use of the approved tools',systems:'using our company AI systems and workflows',security:'AI security risks',law:'the EU AI Act and AI literacy',meetings:'meeting recording rules',role:'role-specific use cases'};
  const tl=(a,o)=>(S[a]||[]).filter(k=>TL[k]).map(k=>TL[k]).concat((S[a]||[]).includes('other')&&S[o]&&clean(S[o])?[clean(S[o])]:[]);
@@ -919,13 +913,13 @@ function build0(){
  P('The company keeps this policy under regular review so that it continues to reflect developments in technology, changes in regulation and new risks. The policy is reviewed '+need('review','review rhythm')+', and whenever the company’s AI tools or the applicable legal requirements change. Changes to this policy are approved by the policy owner and communicated to all relevant staff.');
  P('The following persons are responsible for this policy and the company’s AI governance, and sign it off after each review:');
  cs=SI('people');
- T([['Role','Name','Signature and date']].concat(has(S,'FDM')?[['Final decision maker',need('fdmname','final decision maker'),'']]:[],has(S,'CAIO')?[['Chief AI Officer',need('caioname','Chief AI Officer name'),'']]:[],has(S,'COMM')?[['AI Governance Committee','','']]:[],has(S,'CHAMP')&&!(has(S,'COMM')&&S.champsame==='yes')?[['AI champions team','','']]:[],has(S,'AIPM')?[['AI project manager',need('aipm','AI project manager name'),'']]:[],has(S,'COMP')?[['Compliance and data officer',need('compname','compliance and data officer name'),'']]:[],[['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Legal reviewer',need('lawyer','legal reviewer'),'']]));
+ T([['Role','Name','Signature and date']].concat(has(S,'FDM')?[['Final decision maker and policy owner',need('fdmname','final decision maker and policy owner'),'']]:[],has(S,'CAIO')?[['Chief AI Officer',need('caioname','Chief AI Officer name'),'']]:[],has(S,'COMM')?[['AI Governance Committee','','']]:[],has(S,'CHAMP')&&!(has(S,'COMM')&&S.champsame==='yes')?[['AI champions team','','']]:[],has(S,'AIPM')?[['AI project manager',need('aipm','AI project manager name'),'']]:[],has(S,'COMP')?[['Compliance and data officer',need('compname','compliance and data officer name'),'']]:[],[['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Legal reviewer',need('lawyer','legal reviewer'),'']]));
  /* version history: only versions that were saved (a final copy); work not yet saved as a version has no entry */
  {const cv=clean(S.version||''),rows=vList().filter(v=>!cv||vcmp(v.v,cv)<=0).sort((a,b)=>vcmp(a.v,b.v)).map(v=>[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']);
   if(FWB) rows.push(['⟦1.0⟧','⟦effective date⟧','First version']);
   if(rows.length){cs=SI('doc');H3('Version history');T([['Version','Date','What changed']].concat(rows))}}
  cs=SI('doc');H('Contact');
- P('Questions or concerns regarding this policy, due diligence requests and requests for data processing agreements may be directed to '+need('email','contact email')+'. Enquiries regarding data protection may be directed to '+need('dpoemail','data protection email')+'.');
+ P('Questions or concerns regarding this policy, enquiries regarding data protection, due diligence requests and requests for data processing agreements may be directed to '+need('email','contact email')+'.');
  P(co+', '+need('address','company address')+'. '+need('website','website'));
  cs=0;
  cs=SI('legal');B.push({t:'h2',x:'Appendix: Legal regulations',s:cs});
@@ -1061,14 +1055,14 @@ function answerTerms(){
   if(f.type!=='one'&&f.type!=='many') return add(v);
   const opts=typeof f.opts==='function'?f.opts(S):(f.opts||[]);
   [].concat(v).forEach(k=>{const o=opts.find(x=>x[0]===k);if(o&&!isEx()&&o[1]!==o[0]) add(o[1]);if(o&&o[0]===o[1]) add(k);else if(o&&o[0].toLowerCase()===o[1].toLowerCase()) add(k)})}));
- ['owner','approver','cowner','ito'].forEach(k=>{if(RL[S[k]]) add(RL[S[k]])});
+ ['approver','cowner','ito'].forEach(k=>{if(RL[S[k]]) add(RL[S[k]])});
  ['fdmname','caioname','aipm','dpo','compname'].forEach(k=>{if(val(k)) add(val(k))});['commmem','champmem'].forEach(k=>(Array.isArray(S[k])?S[k]:[]).forEach(r=>{if(r){add(clean(r.name||''));add(clean(r.role||''))}}));if(val('caioname')) add(val('caioname'));
  (S.countries||[]).forEach(c=>{if(CTRY[c]&&c!=='EU'&&c!=='XX') add(CTRY[c].label)});
  return [...T].sort((a,b)=>b.length-a.length);
 }
 function markAnswers(B){
  const t=answerTerms();if(!t.length) return;
- const re=new RegExp('(⟦.+?⟧|⟪.+?⟫)|(?<![\\w@.])('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w@]| Code\\b)','gi');
+ const re=new RegExp('(⟦.+?⟧|⟪.+?⟫|\\*\\*.+?\\*\\*)|(?<![\\w@.])('+t.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w@]| Code\\b)','gi');
  const m=x=>typeof x==='string'?x.replace(re,(a,ph,w)=>ph||'⟪'+w+'⟫'):x;
  B.forEach(b=>{if(b.t==='h1') return;if(b.x) b.x=m(b.x);if(b.items) b.items=b.items.map(m);if(b.rows) b.rows=b.rows.map(r=>r.map(m))});
 }
@@ -1112,7 +1106,7 @@ function renderPaper(R){
   if(b.t==='h2') return E?'<h2'+d+c+'>'+(b.n?'<span class="hn">'+esc(b.n)+'</span>':'')+'<span'+ea(b.k,b.e)+'>'+inl(b.x.slice(b.n.length))+'</span></h2>':'<h2'+d+c+'>'+inl(b.x)+'</h2>';
   if(b.t==='h3') return '<h3'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</h3>';
   if(b.t==='p') return '<p'+d+ea(b.k,b.e)+'>'+inl(b.x)+'</p>';
-  if(b.t==='ul'||b.t==='ol') return '<'+b.t+d+'>'+b.items.map((i,j)=>li(b,i,j)).join('')+'</'+b.t+'>';
+  if(b.t==='ul'||b.t==='ol') return '<'+b.t+d+(b.lvl?' class="sub"':'')+'>'+b.items.map((i,j)=>li(b,i,j)).join('')+'</'+b.t+'>';
   if(b.t==='check') return '<ul'+d+' style="list-style:\'\\2610  \'">'+b.items.map((i,j)=>li(b,i,j)).join('')+'</ul>';
   if(b.t==='meta') return '<h3 class="ddhd">Document details</h3><div class="tw"'+d+'><table><tbody>'+b.rows.map((r,ri)=>tr(b,ri)+cell('th',r[0],b.ks[ri][0],b.es[ri][0])+cell('td',r[1],b.ks[ri][1],b.es[ri][1])+'</tr>').join('')+'</tbody></table></div><hr class="pgbrk">';
   if(b.t==='tbl') return '<div class="tw"'+d+'><table><thead><tr>'+b.rows[0].map((x,ci)=>cell('th',x,b.ks[0][ci],b.es[0][ci])).join('')+'</tr></thead><tbody>'+b.rows.slice(1).map((r,ri)=>tr(b,ri+1)+r.map((x,ci)=>cell('td',x,b.ks[ri+1][ci],b.es[ri+1][ci])).join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -1619,7 +1613,7 @@ function toDocx2(kind){
   if(b.t==='h2') body+=para('Heading1',runs(b.x),b.pd?PY:'');
   else if(b.t==='h3') body+=para('Heading2',runs(b.x));
   else if(b.t==='p') body+=para('',runs(b.x),b.pd?PY:'');
-  else if(b.t==='ul'||b.t==='check') b.items.forEach((i,k)=>{body+=para('ListPara',runs((b.t==='check'?'☐  ':'•  ')+i),(b.pds&&b.pds[k]?PY:'')+'<w:ind w:left="567" w:hanging="283"/>')});
+  else if(b.t==='ul'||b.t==='check') b.items.forEach((i,k)=>{body+=para('ListPara',runs((b.t==='check'?'☐  ':b.lvl?'◦  ':'•  ')+i),(b.pds&&b.pds[k]?PY:'')+(b.lvl?'<w:ind w:left="1134" w:hanging="283"/>':'<w:ind w:left="567" w:hanging="283"/>'))});
   else if(b.t==='ol') b.items.forEach((i,k)=>{body+=para('ListPara',runs((k+1)+'.  '+i),(b.pds&&b.pds[k]?PY:'')+'<w:ind w:left="567" w:hanging="340"/>')});
   else if(b.t==='tbl') body+=tbl(b.rows,true,'',b.pdr);
  });
