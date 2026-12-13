@@ -910,10 +910,7 @@ function build0(){
   cs=SI('doc')}
 
  cs=SI('doc');H('AI governance oversight');
- P('The company keeps this policy under regular review so that it continues to reflect developments in technology, changes in regulation and new risks. The policy is reviewed '+need('review','review rhythm')+', and whenever the company’s AI tools or the applicable legal requirements change. Changes to this policy are approved by the policy owner and communicated to all relevant staff.');
- P('The following persons are responsible for this policy and the company’s AI governance, and sign it off after each review:');
- cs=SI('people');
- T([['Role','Name','Signature and date']].concat(has(S,'FDM')?[['Final decision maker and policy owner',need('fdmname','final decision maker and policy owner'),'']]:[],has(S,'CAIO')?[['Chief AI Officer',need('caioname','Chief AI Officer name'),'']]:[],has(S,'COMM')?[['AI Governance Committee','','']]:[],has(S,'CHAMP')&&!(has(S,'COMM')&&S.champsame==='yes')?[['AI champions team','','']]:[],has(S,'AIPM')?[['AI project manager',need('aipm','AI project manager name'),'']]:[],has(S,'COMP')?[['Compliance and data officer',need('compname','compliance and data officer name'),'']]:[],[['AI architect','Poulomi Basu, Ignite AI Consulting',''],['Legal reviewer',need('lawyer','legal reviewer'),'']]));
+ P('The company keeps this policy under regular review so that it continues to reflect developments in technology, changes in regulation and new risks. The policy is reviewed '+need('review','review rhythm')+', and whenever the company’s AI tools or the applicable legal requirements change. Changes to this policy are approved by the final decision maker and policy owner and communicated to all relevant staff.');
  /* version history: only versions that were saved (a final copy); work not yet saved as a version has no entry */
  {const cv=clean(S.version||''),rows=vList().filter(v=>!cv||vcmp(v.v,cv)<=0).sort((a,b)=>vcmp(a.v,b.v)).map(v=>[A(clean(v.v)),A(fmtDate((v.a&&v.a.effdate)||v.d)),v.note?A(clean(v.note)):'']);
   if(FWB) rows.push(['⟦1.0⟧','⟦effective date⟧','First version']);
