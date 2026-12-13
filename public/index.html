@@ -476,6 +476,9 @@ const STEPS=[
   {id:'countriesother',type:'text',label:'Which other countries?',ph:'Poland, Sweden or Japan',show:s=>(s.countries||[]).some(c=>c==='EU'||c==='XX')},
   {id:'size',type:'one',label:'Number of people',opts:[['s','1 to 10'],['m','11 to 50'],['l','51 to 250'],['xl','More than 250']]},
   {id:'group',type:'one',label:'One company or a group?',help:'A group adds a Group and countries section and extends the scope to every company.',opts:[['one','One company'],['group','A group with several companies or offices']]},
+  {id:'vinfo',type:'vinfo',label:'Version'},
+  {id:'effdate',type:'date',label:'Effective date'},
+  {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
  ]},
  {key:'people',name:'People',title:'People and roles',lead:'Who takes the final decision and owns the policy, which other roles your company has for AI, and who decides on new AI tools.',fields:[
   {id:'airoles',type:'many',cards:1,label:'Which governing levels do you have?',help:'The final decision maker and policy owner is always included. Tick every other level you have, then fill in its details. Only these appear in the policy, and every later question about who decides or receives reports offers only these.',opts:AIR},
@@ -561,11 +564,6 @@ const STEPS=[
   {id:'ireviewer',type:'one',label:'Who reviewed this section?',help:'Shown at the end of the Industry regulations section.',opts:s=>RO(s).concat([['OTHER','Other']]),auto:s=>has(s,'COMP')?'COMP':undefined},
   {id:'ireviewerother',type:'text',label:'Who else? (role)',ph:'External compliance adviser',show:s=>s.ireviewer==='OTHER'},
  ]},
- {key:'doc',name:'Oversight',title:'AI governance oversight',lead:'The version, effective date and how often the policy is reviewed. Fills Document details at the top and the AI governance oversight section.',fields:[
-  {id:'vinfo',type:'vinfo',label:'Version'},
-  {id:'effdate',type:'date',label:'Effective date'},
-  {id:'review',type:'one',label:'How often do you review the policy?',opts:[['once a year','Once a year'],['twice a year','Twice a year'],['every quarter','Every quarter']]},
- ]},
  {key:'contact',name:'Contact',title:'Contact',lead:'Fills the Contact section.',fields:[
   {id:'email',type:'email',label:'Contact email for questions',ph:'ai@company.com'},
   {id:'address',type:'text',label:'Company address',ph:'Street, city, country'}
@@ -583,7 +581,7 @@ const STEPS=[
  ]},
  {key:'review',name:'Download',title:'Check and download',lead:'',fields:[]}
 ];
-const SI=k=>STEPS.findIndex(x=>x.key===k);
+const SI=k=>STEPS.findIndex(x=>x.key===(k==='doc'?'company':k)); // the Oversight tab was folded into Company (Dec 2026)
 const FIELDS={};STEPS.forEach((st,i)=>st.fields.forEach(f=>{f.step=i;if(!FIELDS[f.id])FIELDS[f.id]=f}));
 const today=new Date().toISOString().slice(0,10);
 const DEF={build:'yes',restricted:['passwords','keys','bank','nationalid','ind'],itypes:['data','output','record','misuse','unapproved','security','system'],version:'1.0',effdate:today,review:'once a year',training:'at onboarding and once a year'};
