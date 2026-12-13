@@ -594,6 +594,8 @@ let S={},step=0,view='q',VW=null;
 const BU=window.__BUILDER_USER__&&window.__BUILDER_USER__.user?String(window.__BUILDER_USER__.user):'';
 /* a client login is tied to one company: its name comes from the login and cannot be changed (not by Start over, Open file or Edit text) */
 const LOCKCO=window.__BUILDER_USER__&&window.__BUILDER_USER__.company?String(window.__BUILDER_USER__.company).trim():'';
+const LOCKWEB=window.__BUILDER_USER__&&window.__BUILDER_USER__.website?String(window.__BUILDER_USER__.website).trim():'';
+const LOCKS=[LOCKCO,LOCKWEB].filter(Boolean),lockGone=(o,v)=>LOCKS.some(L=>String(o).includes(L)&&!String(v).includes(L));
 const KEY=BU?'aipb2:u:'+BU:'aipb2';
 try{if(BU&&!localStorage.getItem(KEY)&&localStorage.getItem('aipb2')){localStorage.setItem(KEY,localStorage.getItem('aipb2'));localStorage.removeItem('aipb2')}}catch(e){}
 let LOC0=null;
@@ -669,6 +671,7 @@ function build(){const qo=Array.isArray(S.qoff)?S.qoff:[];if(!qo.length) return 
 const SECREN={'Guiding principles':'Controlled use of AI','Industry regulations':'Industry regulations and standards','How we protect data':'Data protection and security','Data handling and confidentiality':'Data protection and security','How we use AI':'Risk level framework','Use of AI':'Risk level framework','Risk levels and use of AI':'Risk level framework','Monitoring and incident management':'AI systems and workflows','Our custom AI systems':'The AI system','Vendors and AI procurement':'Approved AI tools','Roles and accountability':'Roles and responsibilities','Human oversight':'Human oversight and training','Review':'AI governance oversight','Review and audits':'AI governance oversight'};
 function build0(){
  if(LOCKCO) S.company=LOCKCO;
+ if(LOCKWEB) S.website=LOCKWEB;
  OPEN=[];NEEDS=[];const B=[];let n=0,cs=0;
  const RV={lead:'the company’s AI lead',champs:'the AI champion of the team',arch:'the AI architect',peer:'a second colleague',CAIO:'the Chief AI Officer',COMM:'the AI Governance Committee',CHAMP:'the AI champions team',AIPM:'the AI project manager',DPO:'the data protection officer',COMP:'the compliance officer',ARCH:'the AI architect'};
 
@@ -1034,7 +1037,7 @@ const EDK=(t,x)=>t+'|'+x;
 const hasE=k=>S.edits&&Object.prototype.hasOwnProperty.call(S.edits,k);
 function applyEdits(B,op){
  const E=S.edits||{},used={};let before='',after='';
- const g=(k,x)=>{before+=x+'\n';if(hasE(k)&&!(LOCKCO&&x.includes(LOCKCO)&&!String(E[k]).includes(LOCKCO))){used[k]=1;after+=E[k]+'\n';return E[k]}after+=x+'\n';return null};
+ const g=(k,x)=>{before+=x+'\n';if(hasE(k)&&!lockGone(x,E[k])){used[k]=1;after+=E[k]+'\n';return E[k]}after+=x+'\n';return null};
  B.forEach(b=>{
   if(b.t==='h2'){const m=b.x.match(/^(\d+\.\s+)?([\s\S]*)$/);b.n=m[1]||'';b.k=EDK('h',m[2]);const v=g(b.k,m[2]);b.u=v!=null?v:m[2];if(v!=null){b.x=b.n+v;b.e=1}}
   else if(b.t==='h1'||b.t==='h3'||b.t==='p'){b.k=EDK(b.t==='p'?'p':'h',b.x);const v=g(b.k,b.x);if(v!=null){b.x=v;b.e=1}b.u=b.x}
@@ -1048,7 +1051,7 @@ function applyEdits(B,op){
 }
 let EUSED=0,editing=false,EKS=[];
 const eCount=()=>S.edits?Object.keys(S.edits).length:0;
-function setEdit(k,v){const E=Object.assign({},S.edits||{}),o=k.slice(k.indexOf('|')+1);if(LOCKCO&&o.includes(LOCKCO)&&!String(v).includes(LOCKCO)){toast('The company name is set by your login and stays in the text.');return}if(v===o) delete E[k];else E[k]=v;if(Object.keys(E).length) S.edits=E;else delete S.edits}
+function setEdit(k,v){const E=Object.assign({},S.edits||{}),o=k.slice(k.indexOf('|')+1);if(lockGone(o,v)){toast('The company name and website are set by your login and stay in the text.');return}if(v===o) delete E[k];else E[k]=v;if(Object.keys(E).length) S.edits=E;else delete S.edits}
 /* example mode: wrap text that comes from the answers in ⟪ ⟫ so it shows in bold */
 function answerTerms(){
  const T=new Set(),skip=/^(yes|no|none|other|unsure|one|group)$/i;
@@ -1137,7 +1140,7 @@ function lvlBlock(){const m=lvlMiss();if(!m.length) return false;toast('Fill in 
 function fieldHtml(f,nested){
  if(f.in&&!nested) return '';
  if(f.show&&!f.show(S)) return '';
- const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&f.id!=='version'&&!/other$/.test(f.id);
+ const canQ=!['hide','vinfo','secs'].includes(f.type)&&f.id!=='company'&&!(f.id==='website'&&LOCKWEB)&&f.id!=='version'&&!/other$/.test(f.id);
  const qo=canQ&&qOff(f.id),QB='<button type="button" class="qrm" data-qoff="'+f.id+'" aria-pressed="'+qo+'">Remove this question</button>';
  let x='<div class="f'+(qo?' qoff':'')+'" id="f-'+f.id+'">';
  const lab=(f.type==='one'||f.type==='many')?'<span class="l" id="lb-'+f.id+'">'+esc(f.label)+'</span>':'<label class="l" for="in-'+f.id+'">'+esc(f.label)+'</label>';
@@ -1179,7 +1182,7 @@ function fieldHtml(f,nested){
   x+='<textarea id="in-'+f.id+'" data-f="'+f.id+'">'+esc(S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'')+'</textarea>';
  } else {
   const v=S[f.id]!=null?S[f.id]:(f.auto&&f.auto(S))||'';
-  x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"'+(f.id==='company'&&LOCKCO?' readonly aria-readonly="true" class="locked"':'')+'>'+(f.id==='company'&&LOCKCO?'<span class="h">Set by your login. Contact Ignite AI Consulting to change it.</span>':'');
+  x+='<input type="'+(f.type==='date'?'date':f.type==='email'?'email':'text')+'" id="in-'+f.id+'" data-f="'+f.id+'" value="'+esc(v)+'" placeholder="'+esc(f.ph||'')+'" autocomplete="off"'+((f.id==='company'&&LOCKCO)||(f.id==='website'&&LOCKWEB)?' readonly aria-readonly="true" class="locked"':'')+'>'+((f.id==='company'&&LOCKCO)||(f.id==='website'&&LOCKWEB)?'<span class="h">Set by your login. Contact Ignite AI Consulting to change it.</span>':'');
  }
  if(canQ&&f.type!=='one'&&f.type!=='many'){x+='<div class="chips qrmw">'+QB+'</div>';if(qo) x+='<p class="qnote">This question is left out of the policy. Type an answer to put it back.</p>'}
  return x+'</div>';

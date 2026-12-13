@@ -4,8 +4,9 @@
 //
 // Logins live in the Netlify environment variable BUILDER_LOGINS, written as
 //   username:password:Full Name:Company,username2:password2:Full Name:Company
-// or with an end date (the login stops working after that day):
-//   username:password:Full Name:Company:2028-12-31
+// or with a website and/or an end date (the login stops working after that day):
+//   username:password:Full Name:Company:www.company.com:2028-12-31
+// The website is optional; https:// may be included. Like the company, it is filled in and locked in the builder.
 // The name and company are optional and show in the builder header as "who is signed in".
 // The company is the client's exact legal name: the builder fills it in and it cannot be changed there.
 // The older form username:password still works (the header then shows the username).
@@ -39,13 +40,20 @@ const getLogins = () =>
       return m ? { s: s.slice(0, -m[0].length), until: m[1] } : { s, until: "" };
     })
     .map(({ s, until }) => {
+      // an optional website after the company: ...:Company:www.company.com (https:// may be included)
+      const w = s.match(/:((?:https?:\/\/)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^:\s]*)?)$/i);
+      const website = w && s.slice(0, -w[0].length).split(":").length >= 4 ? w[1].replace(/^https?:\/\//i, "").replace(/\/+$/, "") : "";
+      if (website) s = s.slice(0, -w[0].length);
+      return { s, until, website };
+    })
+    .map(({ s, until, website }) => {
       const p = s.split(":");
       if (p.length >= 4) {
         // username:password:Name:Company (the password may itself contain ":")
-        return { user: p[0].trim(), pass: p.slice(1, -2).join(":").trim(), name: p[p.length - 2].trim(), company: p[p.length - 1].trim(), until };
+        return { user: p[0].trim(), pass: p.slice(1, -2).join(":").trim(), name: p[p.length - 2].trim(), company: p[p.length - 1].trim(), website, until };
       }
       const i = s.indexOf(":");
-      return { user: s.slice(0, i).trim(), pass: s.slice(i + 1).trim(), name: "", company: "", until };
+      return { user: s.slice(0, i).trim(), pass: s.slice(i + 1).trim(), name: "", company: "", website: "", until };
     });
 
 async function key(logins) {
@@ -219,7 +227,7 @@ export default async (request, context) => {
     }
     // Tell the builder page who is signed in, so the header can show their name, company and Log out.
     const l = logins.find((x) => x.user === signedIn) || {};
-    const who = JSON.stringify({ user: signedIn, name: l.name || "", company: l.company || "" }).replace(/</g, "\\u003c");
+    const who = JSON.stringify({ user: signedIn, name: l.name || "", company: l.company || "", website: l.website || "" }).replace(/</g, "\\u003c");
     const tag = `<script>window.__BUILDER_USER__=${who};</script>`;
     const page = await res.text();
     const at = page.indexOf("<script");
