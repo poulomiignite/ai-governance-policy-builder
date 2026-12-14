@@ -187,7 +187,7 @@ async function commentsApi(request, actor) {
     const text = clip(b.text, 3000), at = b.at || {};
     if (!text) return json({ error: "empty" }, 400);
     if (list.length >= 1000) return json({ error: "too-many" }, 413);
-    list.push({ id: newTok().slice(0, 16), at: { k: clip(at.k, 700), h: clip(at.h, 400), q: clip(at.q, 200) }, ...who, t: now, text, replies: [], done: false });
+    list.push({ id: newTok().slice(0, 16), at: { k: clip(at.k, 700), h: clip(at.h, 400), q: clip(at.q, 200), s: clip(at.s, 400), o: Math.max(0, Math.min(1e6, Number(at.o) || 0)) }, ...who, t: now, text, replies: [], done: false });
   } else if (b.op === "reply") {
     const c = find(), text = clip(b.text, 3000);
     if (!c) return json({ error: "gone" }, 404);

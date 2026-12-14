@@ -379,6 +379,26 @@ body.viewing .paper .secx,body.viewing .paper .secrm button{display:none}
 /* ---------------- comments and changes, each with the name of who made them ---------------- */
 .paperwrap{position:relative}
 .paper [data-ck].hasc{background:light-dark(#FFF4FD,#3a2238);box-shadow:-10px 0 0 light-dark(#FFF4FD,#3a2238);border-radius:2px}
+.cpop{position:absolute;z-index:6;display:flex;flex-wrap:wrap;gap:4px;background:#1A1A2E;border-radius:10px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.cpop[hidden]{display:none}
+.cpop>button{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:600;color:#fff;background:transparent;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}
+.cpop>button:hover,.cpop>button:focus-visible{background:#5100C2;outline:none}.cpop>button svg{width:15px;height:15px}
+.cpop.ed>button{display:none}
+.cped{background:var(--paper);color:var(--ink);border-radius:8px;padding:10px;width:min(420px,80vw)}
+.cped[hidden]{display:none}
+.cped label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.cped textarea{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.cped textarea:focus{outline:none;border-color:#DA3FF6;box-shadow:0 0 0 3px rgba(218,63,246,.2)}
+.cped .cact{display:flex;gap:8px;margin-top:8px}
+.cped .cact button{font:inherit;font-size:13px;font-weight:600;background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}
+.cped .cact button.pri{background:#5100C2;border-color:#5100C2;color:#fff}
+.paper .chl{background:light-dark(#FBD3F6,#6b2f66);border-bottom:2px solid #DA3FF6;cursor:pointer;border-radius:2px}
+.paper .chl.done{background:transparent;border-bottom:2px dotted light-dark(#cfa2d6,#7a4a80)}
+.paper .tdel{color:light-dark(#b42318,#ff9b8f);text-decoration:line-through;text-decoration-thickness:1.5px}
+.paper .tins{color:light-dark(#1d6b35,#8fd19b);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.edtag button{font:inherit;font-size:11.5px;font-weight:700;background:transparent;border:0;border-left:1px solid light-dark(#cdb4f3,#5a4384);margin-left:6px;padding:0 0 0 6px;color:inherit;cursor:pointer}
+.edtag button:hover{text-decoration:underline}
+body.editing .cpop,body.viewing .cpop{display:none!important}
 .cadd{position:absolute;z-index:5;display:none;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:600;color:#fff;background:#5100C2;border:0;border-radius:999px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .cadd:hover{background:#6411E0}.cadd svg{width:14px;height:14px}
 .cadd.on{display:inline-flex}
@@ -443,7 +463,7 @@ body.editing .edtag{display:none}
   <section class="qpanel" id="qpanel" aria-live="polite"></section>
   <div class="paperwrap">
     <div class="ptools"><span id="pstat"></span><span class="cbtns" id="cbtns" hidden><button type="button" id="cbC" aria-expanded="false">Comments<span class="n" id="cbN" hidden></span></button><button type="button" id="cbL" aria-expanded="false">Changes</button></span><span id="pnote">Live preview. Your answers stay in this browser.</span></div>
-    <div class="cpl" id="cpl" hidden></div><button type="button" class="cadd" id="cadd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comment</button>
+    <div class="cpl" id="cpl" hidden></div><div class="cpop" id="cpop" role="toolbar" aria-label="Selected text" hidden><button type="button" id="cpC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comment</button><button type="button" id="cpE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit</button><div class="cped" id="cped" hidden><label for="cpT">Replace with</label><textarea id="cpT" rows="3"></textarea><div class="cact"><button type="button" class="pri" id="cpS">Save change</button><button type="button" id="cpX">Cancel</button></div></div></div>
     <div class="xbar" id="ebar" hidden></div><div class="xbar" id="sbar" hidden></div>
     <article class="paper" id="paper" aria-label="Your AI policy"></article>
   </div>
@@ -1193,7 +1213,7 @@ function renderPaper(R){
  EKS=[];const E=editing;if(SP.on) spAns();
  // in edit mode every paragraph, heading, list item and table cell becomes editable
  const ea=(k,ed)=>E?' data-ei="'+(EKS.push(k)-1)+'" contenteditable="true" spellcheck="true"'+(ed?' class="ed"':''):'';
- const cell=(tag,x,k,ed)=>E?'<'+tag+'><div'+ea(k,ed)+'>'+inl(x)+'</div></'+tag+'>':'<'+tag+'>'+inl(x)+'</'+tag+'>';
+ const cell=(tag,x,k,ed)=>E?'<'+tag+'><div'+ea(k,ed)+'>'+inl(x)+'</div></'+tag+'>':'<'+tag+' data-ck="'+esc(k)+'">'+inl(x)+'</'+tag+'>';
  const pa=on=>on?' data-pd="1"':'',tr=(b,ri)=>'<tr'+pa(b.pdr&&b.pdr[ri])+'>';
  const li=(b,i,j)=>E?'<li'+pa(b.pds&&b.pds[j])+ea(b.ks[j],b.es[j])+'>'+inl(i)+'</li>':'<li'+pa(b.pds&&b.pds[j])+' data-ck="'+esc(b.ks[j])+'">'+inl(i)+'</li>';
  const h=R.B.map(b=>{
@@ -1783,26 +1803,28 @@ function cOpen(){return CMT.list.filter(c=>!c.done).length}
 function cDecorate(){
  if(!CMT||!$('paper')) return;const P=$('paper');
  P.querySelectorAll('.cth,.edtag').forEach(e=>e.remove());P.querySelectorAll('.hasc').forEach(e=>e.classList.remove('hasc'));
+ P.querySelectorAll('[data-trk]').forEach(e=>{e.innerHTML=e.dataset.trk;delete e.dataset.trk});
+ P.querySelectorAll('.chl').forEach(m=>{const p=m.parentNode;while(m.firstChild) p.insertBefore(m.firstChild,m);m.remove();p.normalize()});
  cBtns();
- if(!canC()){$('cadd').classList.remove('on');return}
+ if(!canC()){popHide();return}
+ tracked(P);
+ /* the words a comment is about stay highlighted */
+ CMT.list.forEach(c=>{if(c.done&&!CMT.showDone) return;const at=c.at||{};if(!at.s) return;const el=P.querySelector('[data-ck="'+CSS.escape(at.k||'')+'"]');if(el) hlWords(el,at.s,+at.o||0,c)});
  const byK=new Map(),put=(el,c)=>{if(!byK.has(el)) byK.set(el,[]);byK.get(el).push(c)};
  const find=k=>k?P.querySelector('[data-ck="'+CSS.escape(k)+'"]'):null;
  const first=P.querySelector('[data-ck]');
  CMT.list.forEach(c=>{if(c.done&&!CMT.showDone) return;const at=c.at||{};let el=find(at.k),moved=false;if(!el){el=find(at.h);moved=true}if(!el){el=first;moved=true}if(el) put(el,Object.assign({moved},c))});
  const mk=(el,list,compose)=>{const box=document.createElement('div');box.className='cth'+(list.length&&list.every(c=>c.done)?' done':'');box.contentEditable='false';
   box.innerHTML=list.map(cHtml).join('')+(compose?'<div class="cnew"><textarea id="cNewT" aria-label="Your comment" placeholder="Write your comment">'+esc(CMT.draft)+'</textarea><div class="cact"><button type="button" class="pri" data-cpost="1">Post comment</button><button type="button" data-ccancel="1">Cancel</button><span class="m" style="align-self:center;font-size:12.5px;color:var(--mute)">Posted as '+esc(meName())+'</span></div></div>':'');
-  if(el.tagName==='LI') el.appendChild(box);else el.after(box);el.classList.add('hasc')};
+  if(el.tagName==='LI') el.appendChild(box);else if(/^T[HD]$/.test(el.tagName)) (el.closest('.tw')||el).after(box);else el.after(box);if(!list.some(c=>c.at&&c.at.s)) el.classList.add('hasc')};
  byK.forEach((list,el)=>mk(el,list,CMT.compose&&find(CMT.compose.k)===el));
  if(CMT.compose){const el=find(CMT.compose.k);if(el&&!byK.has(el)) mk(el,[],true)}
- /* text changed by hand shows the name of who changed it */
- const who={};CMT.log.forEach(l=>{(l.edits||[]).forEach(k=>{who[k]=l})});
- Object.keys(who).forEach(k=>{if(!(S.edits&&k in S.edits)) return;const el=find(k);if(!el) return;const t=document.createElement('span');t.className='edtag';t.textContent='✎ '+who[k].by;t.title='Text changed by '+who[k].by+', '+fmtT(who[k].t);const tgt=el.tagName==='DIV'?null:el;if(tgt){const th=tgt.querySelector(':scope>.cth');th?tgt.insertBefore(t,th):tgt.appendChild(t)}});
  if(CMT.compose){const t=$('cNewT');if(t&&document.activeElement!==t&&CMT.focusNew){CMT.focusNew=false;t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
 }
 function cHtml(c){
  const rp=(c.replies||[]).map(r=>'<div class="crp"><p class="who2"><b>'+esc(r.by)+'</b><span>'+esc(fmtT(r.t))+'</span></p><p class="ct2">'+esc(r.text)+'</p></div>').join('');
  const open=CMT.reply[c.id]!=null;
- return '<div class="cm" id="cm-'+esc(c.id)+'"><p class="who2"><b>'+esc(c.by)+'</b><span>'+esc(fmtT(c.t))+'</span></p>'+(c.moved&&c.at&&c.at.q?'<p class="cq">On text that has changed since: “'+esc(c.at.q)+'…”</p>':'')+'<p class="ct2">'+esc(c.text)+'</p></div>'+rp
+ return '<div class="cm" id="cm-'+esc(c.id)+'"><p class="who2"><b>'+esc(c.by)+'</b><span>'+esc(fmtT(c.t))+'</span></p>'+(c.at&&c.at.s?'<p class="cq">'+(c.moved?'On text that has changed since: ':'')+'“'+esc(c.at.s)+'”</p>':c.moved&&c.at&&c.at.q?'<p class="cq">On text that has changed since: “'+esc(c.at.q)+'…”</p>':'')+'<p class="ct2">'+esc(c.text)+'</p></div>'+rp
   +(c.done?'<div class="cdone">Resolved by '+esc(c.doneBy||'')+', '+esc(fmtT(c.doneT))+'</div>':'')
   +(open?'<textarea data-rtxt="'+esc(c.id)+'" aria-label="Your reply" placeholder="Write a reply">'+esc(CMT.reply[c.id])+'</textarea>':'')
   +'<div class="cact">'+(open?'<button type="button" class="pri" data-rsend="'+esc(c.id)+'">Post reply</button><button type="button" data-rcancel="'+esc(c.id)+'">Cancel</button>':(c.done?'':'<button type="button" data-rep="'+esc(c.id)+'">Reply</button>'))
@@ -1814,12 +1836,66 @@ async function cPost(body){if(CMT.busy) return false;CMT.busy=true;
   if(!r.ok) throw r.status;const j=await r.json();CMT.list=j.comments||[];return true}
  catch(e){toast('Could not save the comment just now. Please try again.');return false}
  finally{CMT.busy=false}}
-/* the Comment button that follows the paragraph under the mouse (or the one tapped) */
-function cHover(el){const b=$('cadd');if(!canC()||!el){b.classList.remove('on');CMT.hoverEl=null;return}
- CMT.hoverEl=el;const w=b.parentElement.getBoundingClientRect(),r=el.getBoundingClientRect(),p=$('paper').getBoundingClientRect();
- b.classList.add('on');const bw=b.offsetWidth||100;
- b.style.top=(r.top-w.top-2)+'px';b.style.left=Math.max(0,Math.min(p.right-w.left-bw-8,p.right-w.left-bw-8))+'px'}
-$('paper').addEventListener('mouseover',e=>{if(e.target.closest('.cth')) return;const el=e.target.closest('[data-ck]');if(el&&$('paper').contains(el)) cHover(el)});
+/* select text in the policy: a small popup offers Comment or Edit, as in Word or Google Docs */
+let SEL=null;
+const ckOf=n=>{const el=(n&&n.nodeType===3?n.parentElement:n);const c=el&&el.closest?el.closest('[data-ck]'):null;return c&&$('paper').contains(c)&&!el.closest('.cth,.edtag,.secbtns,button')?c:null};
+/* plain text of a block as shown, leaving out comment boxes, tags and buttons */
+function txtNodes(el){const out=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.cth,.edtag,.secbtns,button,.hn,.tdel')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while((n=w.nextNode())) out.push(n);return out}
+function offIn(el,node,off){let t=0;for(const n of txtNodes(el)){if(n===node) return t+off;t+=n.nodeValue.length}return -1}
+function popHide(){const p=$('cpop');p.hidden=true;p.classList.remove('ed');$('cped').hidden=true;SEL=null}
+function popShow(){const s=window.getSelection();if(!canC()||!s||s.isCollapsed||!s.rangeCount){if(!$('cpop').contains(document.activeElement)) popHide();return}
+ const r=s.getRangeAt(0),el=ckOf(r.startContainer);if(!el){popHide();return}
+ const full=txtNodes(el).map(n=>n.nodeValue).join('');let a=offIn(el,r.startContainer,r.startOffset),b=ckOf(r.endContainer)===el?offIn(el,r.endContainer,r.endOffset):full.length;
+ if(a<0) a=0;if(b<0) b=full.length;let sel=full.slice(a,b);const lead=sel.length-sel.trimStart().length;sel=sel.trim();if(!sel){popHide();return}a+=lead;
+ SEL={el,k:el.dataset.ck,s:sel.slice(0,400),o:a,full};
+ const pop=$('cpop'),w=pop.parentElement.getBoundingClientRect(),rr=r.getBoundingClientRect();
+ // wording can be changed in paragraphs, list items and sub-headings; headings with buttons and table cells take comments only
+ $('cpE').hidden=!/^(P|LI|H3)$/.test(el.tagName)||!!el.closest('[data-fine]');
+ pop.hidden=false;pop.classList.remove('ed');$('cped').hidden=true;
+ const pw=pop.offsetWidth,ph=pop.offsetHeight;let top=rr.top-w.top-ph-8;/* on phones the system's own copy menu sits above the selection, so go below it */if(matchMedia('(pointer:coarse)').matches||rr.top-ph-8<(($('top').offsetHeight)||70)) top=rr.bottom-w.top+10;
+ pop.style.top=top+'px';pop.style.left=Math.max(0,Math.min(w.width-pw,rr.left-w.left+rr.width/2-pw/2))+'px'}
+let selT=0;
+document.addEventListener('selectionchange',()=>{if($('cpop').classList.contains('ed')) return;clearTimeout(selT);selT=setTimeout(popShow,220)});
+$('paper').addEventListener('mouseup',()=>{clearTimeout(selT);setTimeout(popShow,10)});
+$('cpop').addEventListener('mousedown',e=>{if(!e.target.closest('textarea')) e.preventDefault()});
+const secOf=el=>{let h='';for(const x of $('paper').querySelectorAll('[data-ck]')){if(x===el) break;if(x.tagName==='H2') h=x.dataset.ck}return el.tagName==='H2'?el.dataset.ck:h};
+$('cpC').onclick=()=>{if(!SEL) return;const el=SEL.el;
+ CMT.compose={k:SEL.k,h:secOf(el),q:clean(SEL.full).slice(0,120),s:SEL.s,o:SEL.o};CMT.draft='';CMT.focusNew=true;window.getSelection().removeAllRanges();popHide();cDecorate()};
+$('cpE').onclick=()=>{if(!SEL) return;const pop=$('cpop');pop.classList.add('ed');$('cped').hidden=false;const t=$('cpT');t.value=SEL.s;t.focus();t.select()};
+$('cpX').onclick=()=>{popHide();window.getSelection().removeAllRanges()};
+$('cpT').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('cpS').click()}else if(e.key==='Escape'){e.preventDefault();$('cpX').click()}});
+/* the change is made in the text right away (so the Word file has it) and shows as a tracked change with the name */
+$('cpS').onclick=()=>{if(!SEL) return;const{el,k,o,s:old}=SEL,nw=$('cpT').value.replace(/\s+/g,' ').trim();
+ if(nw===old){popHide();return}
+ const c=el.cloneNode(true);if(c.dataset.trk) c.innerHTML=c.dataset.trk;c.querySelectorAll('.cth,.edtag').forEach(x=>x.remove());c.querySelectorAll('[data-trk]').forEach(x=>{x.innerHTML=x.dataset.trk});
+ c.querySelectorAll('.chl').forEach(m=>{const p=m.parentNode;while(m.firstChild) p.insertBefore(m.firstChild,m);m.remove()});c.normalize();
+ const ns=txtNodes(c);let t=0,done=false,start=null,so=0,end=null,eo=0;
+ for(const n of ns){const L=n.nodeValue.length;if(!start&&o<=t+L){start=n;so=o-t}if(start&&o+old.length<=t+L){end=n;eo=o+old.length-t;break}t+=L}
+ if(start&&end){const r=document.createRange();r.setStart(start,so);r.setEnd(end,eo);r.deleteContents();if(nw) r.insertNode(document.createTextNode(nw));c.normalize();done=true}
+ if(!done){toast('Could not change that text. Try selecting it again.');popHide();return}
+ const v=ser(c).replace(/ /g,' ').replace(/\s+/g,' ').trim();const before=JSON.stringify(S.edits||{});setEdit(k,v);if(JSON.stringify(S.edits||{})===before){popHide();return}
+ window.getSelection().removeAllRanges();popHide();const y=window.scrollY;render(false);window.scrollTo(0,y);toast('Change saved. It shows as a tracked change with your name.')};
+/* highlight the words a comment is about (the occurrence nearest to where they were selected) */
+function hlWords(el,sel,off,c){const ns=txtNodes(el),full=ns.map(n=>n.nodeValue).join('');let best=-1,i=full.indexOf(sel);while(i>=0){if(best<0||Math.abs(i-off)<Math.abs(best-off)) best=i;i=full.indexOf(sel,i+1)}if(best<0) return;
+ let t=0;const a=best,b=best+sel.length;ns.forEach(n=>{const L=n.nodeValue.length,s0=Math.max(a,t),e0=Math.min(b,t+L);if(s0<e0){let m=n;if(s0>t) m=m.splitText(s0-t);if(e0<t+L) m.splitText(e0-s0);const w=document.createElement('span');w.className='chl'+(c.done?' done':'');w.dataset.cid=c.id;w.title=c.by+': '+c.text.slice(0,80);m.parentNode.insertBefore(w,m);w.appendChild(m)}t+=L})}
+/* word-level difference between the generated wording and the changed wording */
+function wdiff(a,b){const A=a.split(/(\s+)/).filter(x=>x!==''),B=b.split(/(\s+)/).filter(x=>x!=='');const n=A.length,m=B.length;if(n*m>250000) return [['-',a],['+',b]];
+ const L=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const out=[],push=(t,x)=>{const l=out[out.length-1];if(l&&l[0]===t) l[1]+=x;else out.push([t,x])};let i=0,j=0;
+ while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1]) push('-',A[i++]);else push('+',B[j++])}
+ while(i<n) push('-',A[i++]);while(j<m) push('+',B[j++]);return out}
+const plainT=x=>String(x).replace(/\*\*/g,'').replace(/[⟦⟧⟪⟫⟬⟮⟯]/g,'');
+/* changes made by selecting text (or with Edit text) show struck-out and new words, with who and when, until accepted */
+function tracked(P){const who={};CMT.log.forEach(l=>{(l.edits||[]).forEach(k=>{who[k]=l})});const acc=S._acc||{};
+ Object.keys(who).forEach(k=>{if(!(S.edits&&k in S.edits)) return;const el=P.querySelector('[data-ck="'+CSS.escape(k)+'"]');if(!el||/^(T[HD]|H2|DIV)$/.test(el.tagName)) return;
+  const l=who[k],on=acc[k]!==S.edits[k],tag='<span class="edtag" title="Changed by '+esc(l.by)+', '+esc(fmtT(l.t))+'">✎ '+esc(l.by)+' · '+esc(fmtT(l.t))+(on?'<button type="button" data-tacc="'+esc(k)+'">Accept</button>':'')+'<button type="button" data-tund="'+esc(k)+'">Undo</button></span>';
+  el.dataset.trk=el.innerHTML;
+  if(on){const d=wdiff(plainT(k.slice(k.indexOf('|')+1)),plainT(S.edits[k]));el.innerHTML=d.map(([t,x])=>t==='='?esc(x):t==='-'?(x.trim()?'<del class="tdel">'+esc(x)+'</del>':''):'<ins class="tins">'+esc(x)+'</ins>').join('')+tag}
+  else el.insertAdjacentHTML('beforeend',tag)})}
+$('paper').addEventListener('click',e=>{const b=e.target.closest('[data-tacc],[data-tund]');if(b){e.preventDefault();
+  if(b.dataset.tacc){const k=b.dataset.tacc;S._acc=Object.assign({},S._acc||{},{[k]:S.edits[k]});const y=window.scrollY;render(false);window.scrollTo(0,y);toast('Change accepted.');return}
+  const k=b.dataset.tund,sn=snapNow();setEdit(k,k.slice(k.indexOf('|')+1));if(S._acc){delete S._acc[k]}const y=window.scrollY;render(false);window.scrollTo(0,y);toastU('Change undone. The original wording is back.',()=>restoreSnap(sn));return}
+ const h=e.target.closest('.chl');if(h){const el=$('cm-'+h.dataset.cid);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.parentElement.animate([{boxShadow:'0 0 0 4px rgba(218,63,246,.5)'},{boxShadow:'0 0 0 0 rgba(218,63,246,0)'}],{duration:1400})}}});
 $('paper').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(b&&b.closest('.cth')){const id=b.dataset;
@@ -1830,15 +1906,8 @@ $('paper').addEventListener('click',e=>{
   if(id.rsend){const v=String(CMT.reply[id.rsend]||'').trim();if(!v) return;cPost({op:'reply',id:id.rsend,text:v}).then(ok=>{if(ok){delete CMT.reply[id.rsend];cDecorate()}});return}
   if(id.res){cPost({op:'resolve',id:id.res,done:id.done==='1'}).then(ok=>{if(ok){cDecorate();toast(id.done==='1'?'Comment resolved.':'Comment reopened.')}});return}
   if(id.cdel){cPost({op:'delete',id:id.cdel}).then(ok=>{if(ok){cDecorate();toast('Comment deleted.')}});return}
-  return}
- if(e.target.closest('.cth,button,a')) return;
- const el=e.target.closest('[data-ck]');if(el) cHover(el)});
+  return}});
 $('paper').addEventListener('input',e=>{const t=e.target;if(t.id==='cNewT') CMT.draft=t.value;else if(t.dataset&&t.dataset.rtxt!=null) CMT.reply[t.dataset.rtxt]=t.value});
-$('cadd').onclick=()=>{const el=CMT.hoverEl;if(!el) return;
- // the section heading above this text, so the comment still has a home if the text changes later
- let h='';const all=[...$('paper').querySelectorAll('h2[data-ck],[data-ck]')];for(const x of all){if(x===el) break;if(x.tagName==='H2') h=x.dataset.ck}if(el.tagName==='H2') h=el.dataset.ck;
- const q=clean(el.textContent||'').slice(0,120);
- CMT.compose={k:el.dataset.ck,h,q};CMT.draft='';CMT.focusNew=true;$('cadd').classList.remove('on');cDecorate()};
 /* Comments and Changes buttons above the policy, with a list of everything */
 function cBtns(){const show=SRV&&!isEx();$('cbtns').hidden=!show;
  const n=cOpen();$('cbN').hidden=!n;$('cbN').textContent=n;$('cbC').setAttribute('aria-expanded',String(CMT.panel==='c'));$('cbL').setAttribute('aria-expanded',String(CMT.panel==='l'));
@@ -1846,7 +1915,7 @@ function cBtns(){const show=SRV&&!isEx();$('cbtns').hidden=!show;
 function cPanel(){const pl=$('cpl');if(!CMT.panel||$('cbtns').hidden){pl.hidden=true;return}pl.hidden=false;
  if(CMT.panel==='c'){const L=CMT.list.filter(c=>CMT.showDone||!c.done);
   pl.innerHTML='<div class="top"><h4>Comments</h4><label><input type="checkbox" id="cShowDone"'+(CMT.showDone?' checked':'')+'> Show resolved ('+(CMT.list.length-cOpen())+')</label></div>'
-  +(L.length?'<ul>'+L.map(c=>'<li><div class="m"><b style="color:var(--ink)">'+esc(c.by)+'</b> · '+esc(fmtT(c.t))+((c.replies||[]).length?' · '+c.replies.length+(c.replies.length>1?' replies':' reply'):'')+(c.done?' · resolved':'')+'</div>'+(c.at&&c.at.q?'<div class="q">“'+esc(c.at.q)+'…”</div>':'')+'<div>'+esc(c.text)+'</div><button type="button" class="lk" data-cgo="'+esc(c.id)+'" style="margin-top:6px">Show in policy</button></li>').join('')+'</ul>':'<p class="empty">'+(CMT.list.length?'No open comments.':'No comments yet. Point at any paragraph in the policy and press Comment.')+'</p>')}
+  +(L.length?'<ul>'+L.map(c=>'<li><div class="m"><b style="color:var(--ink)">'+esc(c.by)+'</b> · '+esc(fmtT(c.t))+((c.replies||[]).length?' · '+c.replies.length+(c.replies.length>1?' replies':' reply'):'')+(c.done?' · resolved':'')+'</div>'+(c.at&&c.at.q?'<div class="q">“'+esc(c.at.q)+'…”</div>':'')+'<div>'+esc(c.text)+'</div><button type="button" class="lk" data-cgo="'+esc(c.id)+'" style="margin-top:6px">Show in policy</button></li>').join('')+'</ul>':'<p class="empty">'+(CMT.list.length?'No open comments.':'No comments yet. Select any words in the policy and press Comment.')+'</p>')}
  else{const L=CMT.log.slice().reverse();
   pl.innerHTML='<div class="top"><h4>Changes</h4><span class="m">Who changed what, newest first</span></div>'+(L.length?'<ul>'+L.map(l=>{const ks=(l.keys||[]).filter(k=>!/^_/.test(k)).map(k=>FIELDS[k]?FIELDS[k].label:null).filter(Boolean),ek=(l.edits||[]).length;
    return '<li><div class="m"><b style="color:var(--ink)">'+esc(l.by)+'</b> · '+esc(fmtT(l.t))+'</div><div>'+(ks.length?'Answers: '+esc([...new Set(ks)].slice(0,8).join('; '))+(ks.length>8?' and '+(ks.length-8)+' more':''):'')+(ks.length&&ek?'<br>':'')+(ek?'Changed the wording in '+ek+(ek>1?' places':' place'):'')+(!ks.length&&!ek?'Other settings':'')+'</div></li>'}).join('')+'</ul>':'<p class="empty">No changes yet.</p>')}}
