@@ -21,6 +21,11 @@
 //
 // Saved work: each login's answers and text changes are kept in Netlify Blobs (store "builder-progress"),
 // one entry per username, through /api/progress. Only the signed-in user can read or write their own entry.
+//
+// Several people may share one login. After sign-in the builder asks "Who are you?" (kept per browser) and sends
+// that name with every save and comment, so each comment and change shows who made it and when (store
+// "builder-review": comments and a change log per login). Saves carry the revision they were based on, so two
+// people editing at the same time never overwrite each other: the builder combines both sets of changes.
 
 import { getStore } from "@netlify/blobs";
 
@@ -162,28 +167,105 @@ async function downloadsPage(logins, cleared) {
 const json = (body, status = 200) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...noStore } });
 
-// Read or write the signed-in user's saved work. `user` comes from the signed cookie, never from the request body.
-async function progress(request, user) {
+/* ---------------- sharing for review ---------------- */
+const reviewStore = () => getStore({ name: "builder-review", consistency: "strong" });
+const newTok = () => b64u(crypto.getRandomValues(new Uint8Array(24)));
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
+const sameOrigin = (request) => { const o = request.headers.get("origin"); return !o || o === new URL(request.url).origin; };
+// Comments on one login's policy. Everyone using that login can add, reply, resolve and delete.
+async function commentsApi(request, actor) {
+  const st = reviewStore(), key = "c/" + encodeURIComponent(actor.owner);
+  const list = (await st.get(key, { type: "json" })) || [];
+  if (request.method === "GET") return json({ comments: list });
+  if (request.method !== "POST") return json({ error: "method" }, 405);
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  let b = {};
+  try { b = JSON.parse((await request.text()).slice(0, 12000)); } catch (_) { return json({ error: "bad-json" }, 400); }
+  const now = new Date().toISOString(), who = { by: actor.name, role: actor.mode };
+  const find = () => list.find((c) => c.id === b.id);
+  if (b.op === "add") {
+    const text = clip(b.text, 3000), at = b.at || {};
+    if (!text) return json({ error: "empty" }, 400);
+    if (list.length >= 1000) return json({ error: "too-many" }, 413);
+    list.push({ id: newTok().slice(0, 16), at: { k: clip(at.k, 700), h: clip(at.h, 400), q: clip(at.q, 200), s: clip(at.s, 400), o: Math.max(0, Math.min(1e6, Number(at.o) || 0)) }, ...who, t: now, text, replies: [], done: false });
+  } else if (b.op === "reply") {
+    const c = find(), text = clip(b.text, 3000);
+    if (!c) return json({ error: "gone" }, 404);
+    if (!text) return json({ error: "empty" }, 400);
+    if (c.replies.length >= 200) return json({ error: "too-many" }, 413);
+    c.replies.push({ ...who, t: now, text });
+  } else if (b.op === "resolve") {
+    const c = find();
+    if (!c) return json({ error: "gone" }, 404);
+    c.done = !!b.done; c.doneBy = c.done ? actor.name : ""; c.doneT = c.done ? now : "";
+  } else if (b.op === "delete") {
+    const i = list.findIndex((c) => c.id === b.id);
+    if (i >= 0) list.splice(i, 1);
+  } else return json({ error: "op" }, 400);
+  await st.setJSON(key, list);
+  return json({ comments: list });
+}
+// Which answers and which pieces of text a save changed, for the change log.
+function diffWork(oldA, newA) {
+  const keys = [], edits = [], J = (v) => JSON.stringify(v === undefined ? null : v);
+  const skip = new Set(["edits", "_ok", "_ex"]);
+  for (const k of new Set([...Object.keys(oldA || {}), ...Object.keys(newA || {})])) if (!skip.has(k) && J(oldA[k]) !== J(newA[k])) keys.push(k);
+  const oe = (oldA && oldA.edits) || {}, ne = (newA && newA.edits) || {};
+  for (const k of new Set([...Object.keys(oe), ...Object.keys(ne)])) if (J(oe[k]) !== J(ne[k])) edits.push(k);
+  return { keys: keys.slice(0, 60), edits: edits.slice(0, 60) };
+}
+// One line per person per sitting: saves by the same person within 15 minutes join the last line.
+async function logChange(owner, name, role, d) {
+  if (!d.keys.length && !d.edits.length) return;
+  const st = reviewStore(), key = "l/" + encodeURIComponent(owner);
+  const log = (await st.get(key, { type: "json" })) || [];
+  const now = new Date().toISOString(), last = log[log.length - 1];
+  if (last && last.by === name && last.role === role && Date.now() - Date.parse(last.t) < 15 * 60e3) {
+    last.t = now;
+    last.keys = [...new Set([...last.keys, ...d.keys])].slice(0, 120);
+    last.edits = [...new Set([...last.edits, ...d.edits])].slice(0, 120);
+  } else log.push({ t: now, by: name, role, keys: d.keys, edits: d.edits });
+  await st.setJSON(key, log.slice(-400));
+}
+
+// Read or write the signed-in login's saved work. The login comes from the signed cookie, never from the request body;
+// the name is who is at the keyboard, as typed in "Who are you?".
+async function progress(request, actor) {
   const store = getStore({ name: "builder-progress", consistency: "strong" });
-  const key = "user/" + encodeURIComponent(user);
+  const key = "user/" + encodeURIComponent(actor.owner);
   if (request.method === "GET") {
     const data = await store.get(key, { type: "text" });
     return data ? new Response(data, { headers: { "Content-Type": "application/json", ...noStore } }) : json(null, 204);
   }
   if (request.method === "PUT" || request.method === "POST") {
     // Only accept saves from the builder page itself.
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
     const text = await request.text();
     if (text.length > MAX_BYTES) return json({ error: "too-large" }, 413);
     let body;
     try { body = JSON.parse(text); } catch (_) { return json({ error: "bad-json" }, 400); }
     if (!body || typeof body.a !== "object" || body.a === null || Array.isArray(body.a)) return json({ error: "bad-data" }, 400);
-    const t = Number(body.t) || Date.now();
-    await store.set(key, JSON.stringify({ v: 1, t, s: Number(body.s) || 0, a: body.a, saved: new Date().toISOString() }));
-    return json({ ok: true, t });
+    const old = await store.get(key, { type: "json" }).catch(() => null);
+    const oldR = (old && Number(old.r)) || 0;
+    // Someone else saved since this copy was loaded: hand back the newer work so the builder can combine both.
+    if (body.base != null && Number(body.base) !== oldR) return json({ conflict: true, ...(old || {}), r: oldR }, 409);
+    const t = Number(body.t) || Date.now(), r = oldR + 1;
+    await store.set(key, JSON.stringify({ v: 1, t, r, s: Number(body.s) || 0, a: body.a, by: actor.name, saved: new Date().toISOString() }));
+    try { await logChange(actor.owner, actor.name, actor.mode, diffWork((old && old.a) || {}, body.a)); } catch (_) {}
+    return json({ ok: true, t, r });
   }
   return json({ error: "method" }, 405);
+}
+// Everything an open page needs every few seconds, in one call: the work (only when it changed), comments and the change log.
+async function sync(url, actor) {
+  const store = getStore({ name: "builder-progress", consistency: "strong" });
+  const cur = await store.get("user/" + encodeURIComponent(actor.owner), { type: "json" });
+  const r = (cur && Number(cur.r)) || 0, have = url.searchParams.get("have");
+  const st = reviewStore(), ek = encodeURIComponent(actor.owner);
+  const [comments, log] = await Promise.all([st.get("c/" + ek, { type: "json" }), st.get("l/" + ek, { type: "json" })]);
+  const out = { r, comments: comments || [], log: (log || []).slice(-150) };
+  if (have == null || Number(have) !== r) out.doc = cur || null;
+  return json(out);
 }
 
 export default async (request, context) => {
@@ -209,9 +291,15 @@ export default async (request, context) => {
   }
 
   const signedIn = await sessionUser(request, logins);
-  if (url.pathname === API) {
+  if (url.pathname === API || url.pathname === "/api/comments" || url.pathname === "/api/sync") {
     if (!signedIn) return json({ error: "signed-out" }, 401);
-    try { return await progress(request, signedIn); } catch (_) { return json({ error: "storage" }, 503); }
+    const l = logins.find((x) => x.user === signedIn) || {};
+    const actor = { owner: signedIn, mode: "member", name: clip(url.searchParams.get("rn"), 60) || l.name || signedIn };
+    try {
+      if (url.pathname === API) return await progress(request, actor);
+      if (url.pathname === "/api/comments") return await commentsApi(request, actor);
+      return await sync(url, actor);
+    } catch (_) { return json({ error: "storage" }, 503); }
   }
   if (url.pathname === "/api/log") {
     if (!signedIn) return json({ error: "signed-out" }, 401);
@@ -240,7 +328,10 @@ export default async (request, context) => {
       if (!logins.some((l) => l.user === who)) return new Response("Unknown login", { status: 400, headers: noStore });
       // Write an empty, newer entry rather than deleting it, so an older copy kept in a browser does not win and come back.
       const prog = getStore({ name: "builder-progress", consistency: "strong" });
-      await prog.set("user/" + encodeURIComponent(who), JSON.stringify({ v: 1, t: Date.now(), s: 0, a: {}, saved: new Date().toISOString(), cleared: true }));
+      const o0 = await prog.get("user/" + encodeURIComponent(who), { type: "json" }).catch(() => null);
+      await prog.set("user/" + encodeURIComponent(who), JSON.stringify({ v: 1, t: Date.now(), r: ((o0 && Number(o0.r)) || 0) + 1, s: 0, a: {}, saved: new Date().toISOString(), cleared: true }));
+      // Comments and the change log belong to that work, so they go too.
+      try { const rs = reviewStore(); await rs.delete("c/" + encodeURIComponent(who)); await rs.delete("l/" + encodeURIComponent(who)); } catch (_) {}
       return new Response(null, { status: 303, headers: { Location: "/downloads?cleared=" + encodeURIComponent(who), ...noStore } });
     }
     try { return await downloadsPage(logins, url.searchParams.get("cleared") || ""); } catch (_) { return new Response("Could not read the download log.", { status: 503, headers: noStore }); }
