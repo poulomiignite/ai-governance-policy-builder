@@ -21,6 +21,14 @@
 //
 // Saved work: each login's answers and text changes are kept in Netlify Blobs (store "builder-progress"),
 // one entry per username, through /api/progress. Only the signed-in user can read or write their own entry.
+//
+// Sharing for review: a signed-in owner can make two links to their own policy, "can comment" and "can edit"
+// (/?review=<token>). The token is a long random secret kept in Netlify Blobs (store "builder-shares");
+// Stop sharing deletes both, after which the links stop working. A reviewer types their name once (kept in their
+// browser) and every comment and change is saved with that name and the time (store "builder-review":
+// comments and a change log per owner). Reviewers reach only that one owner's policy, never other logins,
+// /downloads or the download log. Saves carry the revision they were based on, so two people editing at the
+// same time never overwrite each other: the builder combines both sets of changes.
 
 import { getStore } from "@netlify/blobs";
 
@@ -83,7 +91,7 @@ async function sessionUser(req, logins) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const noStore = { "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" };
 
-function page({ error = "", user = "", status = 200, note = "" } = {}) {
+function page({ error = "", user = "", status = 200, note = "", only = "" } = {}) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Sign in · AI Governance Policy Builder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
@@ -111,14 +119,14 @@ button:hover{background:#6411E0}button:focus-visible{outline:3px solid #DA3FF6;o
 </style></head><body>
 <header><img src="${LOGO}" alt="Ignite" width="108" height="44"><h1>AI Governance Policy Builder</h1></header>
 <main><div class="form">
-<h2>Sign in</h2><p class="sub">Enter the username and password you received from Ignite.</p>
+${only ? `<h2>Review link</h2><p class="sub">${esc(only)}</p>` : `<h2>Sign in</h2><p class="sub">Enter the username and password you received from Ignite.</p>
 ${note ? `<div class="note" role="status">${esc(note)}</div>` : ""}${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
 <form method="post" action="/login" autocomplete="on">
 <label for="u">Username</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${esc(user)}"${user ? "" : " autofocus"}>
 <label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required${user ? " autofocus" : ""}>
 <button type="submit">Sign in</button></form>
 <p class="foot">No login yet, or forgot your password? Contact Ignite to get access.</p>
-</div></main>
+`}</div></main>
 </body></html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", ...noStore } });
 }
@@ -162,28 +170,143 @@ async function downloadsPage(logins, cleared) {
 const json = (body, status = 200) =>
   new Response(body === null ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...noStore } });
 
-// Read or write the signed-in user's saved work. `user` comes from the signed cookie, never from the request body.
-async function progress(request, user) {
+/* ---------------- sharing for review ---------------- */
+const shareStore = () => getStore({ name: "builder-shares", consistency: "strong" });
+const reviewStore = () => getStore({ name: "builder-review", consistency: "strong" });
+const okTok = (t) => typeof t === "string" && /^[A-Za-z0-9_-]{24,64}$/.test(t);
+const newTok = () => b64u(crypto.getRandomValues(new Uint8Array(24)));
+const clip = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
+const sameOrigin = (request) => { const o = request.headers.get("origin"); return !o || o === new URL(request.url).origin; };
+// The share behind a review token, or null when it was stopped or the owner's login is gone or expired.
+async function shareFor(token, logins) {
+  if (!okTok(token)) return null;
+  const sh = await shareStore().get("t/" + token, { type: "json" });
+  if (!sh || !sh.owner || !["comment", "edit"].includes(sh.mode)) return null;
+  const l = logins.find((x) => x.user === sh.owner);
+  if (!l || expired(l)) return null;
+  return { owner: sh.owner, mode: sh.mode, login: l };
+}
+// The owner's two links. POST makes them when there are none yet; DELETE stops sharing (both links stop working).
+async function shareApi(request, user) {
+  const st = shareStore(), ok = "o/" + encodeURIComponent(user);
+  const cur = await st.get(ok, { type: "json" });
+  if (request.method === "GET") return json(cur ? { comment: cur.comment, edit: cur.edit, t: cur.t } : {});
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  if (request.method === "POST") {
+    if (cur) return json({ comment: cur.comment, edit: cur.edit, t: cur.t });
+    const rec = { comment: newTok(), edit: newTok(), t: new Date().toISOString() };
+    await st.setJSON("t/" + rec.comment, { owner: user, mode: "comment", t: rec.t });
+    await st.setJSON("t/" + rec.edit, { owner: user, mode: "edit", t: rec.t });
+    await st.setJSON(ok, rec);
+    return json(rec);
+  }
+  if (request.method === "DELETE") {
+    if (cur) { await st.delete("t/" + cur.comment); await st.delete("t/" + cur.edit); await st.delete(ok); }
+    return json({});
+  }
+  return json({ error: "method" }, 405);
+}
+// Comments on one owner's policy. Everyone with access can add and reply; the owner and editors can resolve;
+// only the owner can delete.
+async function commentsApi(request, actor) {
+  const st = reviewStore(), key = "c/" + encodeURIComponent(actor.owner);
+  const list = (await st.get(key, { type: "json" })) || [];
+  if (request.method === "GET") return json({ comments: list });
+  if (request.method !== "POST") return json({ error: "method" }, 405);
+  if (!sameOrigin(request)) return json({ error: "origin" }, 403);
+  let b = {};
+  try { b = JSON.parse((await request.text()).slice(0, 12000)); } catch (_) { return json({ error: "bad-json" }, 400); }
+  const now = new Date().toISOString(), who = { by: actor.name, role: actor.mode };
+  const find = () => list.find((c) => c.id === b.id);
+  if (b.op === "add") {
+    const text = clip(b.text, 3000), at = b.at || {};
+    if (!text) return json({ error: "empty" }, 400);
+    if (list.length >= 1000) return json({ error: "too-many" }, 413);
+    list.push({ id: newTok().slice(0, 16), at: { k: clip(at.k, 700), h: clip(at.h, 400), q: clip(at.q, 200) }, ...who, t: now, text, replies: [], done: false });
+  } else if (b.op === "reply") {
+    const c = find(), text = clip(b.text, 3000);
+    if (!c) return json({ error: "gone" }, 404);
+    if (!text) return json({ error: "empty" }, 400);
+    if (c.replies.length >= 200) return json({ error: "too-many" }, 413);
+    c.replies.push({ ...who, t: now, text });
+  } else if (b.op === "resolve") {
+    if (actor.mode === "comment") return json({ error: "not-allowed" }, 403);
+    const c = find();
+    if (!c) return json({ error: "gone" }, 404);
+    c.done = !!b.done; c.doneBy = c.done ? actor.name : ""; c.doneT = c.done ? now : "";
+  } else if (b.op === "delete") {
+    if (actor.mode !== "owner") return json({ error: "not-allowed" }, 403);
+    const i = list.findIndex((c) => c.id === b.id);
+    if (i >= 0) list.splice(i, 1);
+  } else return json({ error: "op" }, 400);
+  await st.setJSON(key, list);
+  return json({ comments: list });
+}
+// Which answers and which pieces of text a save changed, for the change log.
+function diffWork(oldA, newA) {
+  const keys = [], edits = [], J = (v) => JSON.stringify(v === undefined ? null : v);
+  const skip = new Set(["edits", "_ok", "_ex"]);
+  for (const k of new Set([...Object.keys(oldA || {}), ...Object.keys(newA || {})])) if (!skip.has(k) && J(oldA[k]) !== J(newA[k])) keys.push(k);
+  const oe = (oldA && oldA.edits) || {}, ne = (newA && newA.edits) || {};
+  for (const k of new Set([...Object.keys(oe), ...Object.keys(ne)])) if (J(oe[k]) !== J(ne[k])) edits.push(k);
+  return { keys: keys.slice(0, 60), edits: edits.slice(0, 60) };
+}
+// One line per person per sitting: saves by the same person within 15 minutes join the last line.
+async function logChange(owner, name, role, d) {
+  if (!d.keys.length && !d.edits.length) return;
+  const st = reviewStore(), key = "l/" + encodeURIComponent(owner);
+  const log = (await st.get(key, { type: "json" })) || [];
+  const now = new Date().toISOString(), last = log[log.length - 1];
+  if (last && last.by === name && last.role === role && Date.now() - Date.parse(last.t) < 15 * 60e3) {
+    last.t = now;
+    last.keys = [...new Set([...last.keys, ...d.keys])].slice(0, 120);
+    last.edits = [...new Set([...last.edits, ...d.edits])].slice(0, 120);
+  } else log.push({ t: now, by: name, role, keys: d.keys, edits: d.edits });
+  await st.setJSON(key, log.slice(-400));
+}
+
+// Read or write one owner's saved work: the signed-in owner's own, or the shared owner's for a review link.
+// The owner comes from the signed cookie or the review token, never from the request body.
+async function progress(request, actor) {
   const store = getStore({ name: "builder-progress", consistency: "strong" });
-  const key = "user/" + encodeURIComponent(user);
+  const key = "user/" + encodeURIComponent(actor.owner);
   if (request.method === "GET") {
     const data = await store.get(key, { type: "text" });
     return data ? new Response(data, { headers: { "Content-Type": "application/json", ...noStore } }) : json(null, 204);
   }
   if (request.method === "PUT" || request.method === "POST") {
+    if (actor.mode === "comment") return json({ error: "read-only" }, 403);
     // Only accept saves from the builder page itself.
-    const origin = request.headers.get("origin");
-    if (origin && origin !== new URL(request.url).origin) return json({ error: "origin" }, 403);
+    if (!sameOrigin(request)) return json({ error: "origin" }, 403);
     const text = await request.text();
     if (text.length > MAX_BYTES) return json({ error: "too-large" }, 413);
     let body;
     try { body = JSON.parse(text); } catch (_) { return json({ error: "bad-json" }, 400); }
     if (!body || typeof body.a !== "object" || body.a === null || Array.isArray(body.a)) return json({ error: "bad-data" }, 400);
-    const t = Number(body.t) || Date.now();
-    await store.set(key, JSON.stringify({ v: 1, t, s: Number(body.s) || 0, a: body.a, saved: new Date().toISOString() }));
-    return json({ ok: true, t });
+    const old = await store.get(key, { type: "json" }).catch(() => null);
+    const oldR = (old && Number(old.r)) || 0;
+    // Someone else saved since this copy was loaded: hand back the newer work so the builder can combine both.
+    if (body.base != null && Number(body.base) !== oldR) return json({ conflict: true, ...(old || {}), r: oldR }, 409);
+    const t = Number(body.t) || Date.now(), r = oldR + 1;
+    await store.set(key, JSON.stringify({ v: 1, t, r, s: Number(body.s) || 0, a: body.a, by: actor.name, saved: new Date().toISOString() }));
+    try { await logChange(actor.owner, actor.name, actor.mode, diffWork((old && old.a) || {}, body.a)); } catch (_) {}
+    return json({ ok: true, t, r });
   }
   return json({ error: "method" }, 405);
+}
+// Everything a shared page needs every few seconds, in one call: the work (only when it changed), comments and the change log.
+async function sync(url, actor) {
+  const store = getStore({ name: "builder-progress", consistency: "strong" });
+  const cur = await store.get("user/" + encodeURIComponent(actor.owner), { type: "json" });
+  const r = (cur && Number(cur.r)) || 0, have = url.searchParams.get("have");
+  const st = reviewStore(), ek = encodeURIComponent(actor.owner);
+  const [comments, log, sh] = await Promise.all([
+    st.get("c/" + ek, { type: "json" }), st.get("l/" + ek, { type: "json" }),
+    actor.mode === "owner" ? shareStore().get("o/" + ek, { type: "json" }) : null]);
+  const out = { r, comments: comments || [], log: (log || []).slice(-150) };
+  if (actor.mode === "owner") out.sharing = !!sh;
+  if (have == null || Number(have) !== r) out.doc = cur || null;
+  return json(out);
 }
 
 export default async (request, context) => {
@@ -209,9 +332,51 @@ export default async (request, context) => {
   }
 
   const signedIn = await sessionUser(request, logins);
-  if (url.pathname === API) {
+  // The spell-check dictionaries are public word lists; review pages need them too.
+  if (url.pathname.startsWith("/spell/")) {
+    const res = await context.next();
+    res.headers.set("Cache-Control", "private, max-age=604800");
+    return res;
+  }
+  if (url.pathname === API || url.pathname === "/api/comments" || url.pathname === "/api/sync") {
+    // Who is asking: a review link (rt) wins over a signed-in session, so an owner can try their own link.
+    let actor = null;
+    const rt = url.searchParams.get("rt");
+    if (rt) {
+      let sh = null;
+      try { sh = await shareFor(rt, logins); } catch (_) { return json({ error: "storage" }, 503); }
+      if (!sh) return json({ error: "share-ended" }, 410);
+      actor = { owner: sh.owner, mode: sh.mode, name: clip(url.searchParams.get("rn"), 60) || "Reviewer" };
+    } else if (signedIn) {
+      const l = logins.find((x) => x.user === signedIn) || {};
+      actor = { owner: signedIn, mode: "owner", name: l.name || signedIn };
+    } else return json({ error: "signed-out" }, 401);
+    try {
+      if (url.pathname === API) return await progress(request, actor);
+      if (url.pathname === "/api/comments") return await commentsApi(request, actor);
+      return await sync(url, actor);
+    } catch (_) { return json({ error: "storage" }, 503); }
+  }
+  if (url.pathname === "/api/share") {
     if (!signedIn) return json({ error: "signed-out" }, 401);
-    try { return await progress(request, signedIn); } catch (_) { return json({ error: "storage" }, 503); }
+    try { return await shareApi(request, signedIn); } catch (_) { return json({ error: "storage" }, 503); }
+  }
+  // A review link opens the builder on the owner's policy, signed in or not.
+  if (url.searchParams.has("review") && (url.pathname === "/" || url.pathname === "/index.html")) {
+    let sh = null;
+    try { sh = await shareFor(url.searchParams.get("review"), logins); } catch (_) { return page({ status: 503, only: "The builder could not be reached just now. Please try again in a minute." }); }
+    if (!sh) return page({ status: 410, only: "This review link no longer works. Sharing may have been stopped. Ask the person who sent it for a new link." });
+    const res = await context.next();
+    const l = sh.login;
+    const who = JSON.stringify({ user: sh.owner, name: "", company: l.company || "", website: l.website || "", owner: l.name || "", review: { mode: sh.mode, token: url.searchParams.get("review") } }).replace(/</g, "\\u003c");
+    const tag = `<script>window.__BUILDER_USER__=${who};</script>`;
+    const pg = await res.text();
+    const at = pg.indexOf("<script");
+    const html = at >= 0 ? pg.slice(0, at) + tag + pg.slice(at) : pg + tag;
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    for (const [k, v] of Object.entries(noStore)) headers.set(k, v);
+    return new Response(html, { status: res.status, headers });
   }
   if (url.pathname === "/api/log") {
     if (!signedIn) return json({ error: "signed-out" }, 401);
@@ -240,7 +405,10 @@ export default async (request, context) => {
       if (!logins.some((l) => l.user === who)) return new Response("Unknown login", { status: 400, headers: noStore });
       // Write an empty, newer entry rather than deleting it, so an older copy kept in a browser does not win and come back.
       const prog = getStore({ name: "builder-progress", consistency: "strong" });
-      await prog.set("user/" + encodeURIComponent(who), JSON.stringify({ v: 1, t: Date.now(), s: 0, a: {}, saved: new Date().toISOString(), cleared: true }));
+      const o0 = await prog.get("user/" + encodeURIComponent(who), { type: "json" }).catch(() => null);
+      await prog.set("user/" + encodeURIComponent(who), JSON.stringify({ v: 1, t: Date.now(), r: ((o0 && Number(o0.r)) || 0) + 1, s: 0, a: {}, saved: new Date().toISOString(), cleared: true }));
+      // Comments and the change log belong to that work, so they go too. Review links keep working.
+      try { const rs = reviewStore(); await rs.delete("c/" + encodeURIComponent(who)); await rs.delete("l/" + encodeURIComponent(who)); } catch (_) {}
       return new Response(null, { status: 303, headers: { Location: "/downloads?cleared=" + encodeURIComponent(who), ...noStore } });
     }
     try { return await downloadsPage(logins, url.searchParams.get("cleared") || ""); } catch (_) { return new Response("Could not read the download log.", { status: 503, headers: noStore }); }
